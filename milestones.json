@@ -38,7 +38,7 @@
     {
       "id": "M1",
       "name": "Streaming Extraction & Isolated Dual-DB Ingestion (nuScenes-mini)",
-      "status": "pending",
+      "status": "passed",
       "prerequisites": ["M0"],
       "objective": "Download v1.0-mini.tgz, selectively extract samples/CAM_* + samples/RADAR_* + meta only, and ingest into physically separate runtime & eval DuckDB stores with 4D-ready radar schema and leakage tests.",
       "deliverables": [

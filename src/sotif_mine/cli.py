@@ -4,6 +4,9 @@ from __future__ import annotations
 
 import json
 import sys
+from dataclasses import asdict
+from pathlib import Path
+from typing import Annotated
 
 import duckdb
 import httpx
@@ -13,6 +16,13 @@ import typer
 
 from sotif_mine import __version__
 from sotif_mine.config import get_settings
+from sotif_mine.ingest import (
+    NUSCENES_MINI_URL,
+    DownloadAuthRequiredError,
+    download_archive,
+    extract_selective,
+    ingest_dual_stores,
+)
 
 app = typer.Typer(
     name="sotif",
@@ -70,6 +80,87 @@ def doctor() -> None:
     typer.echo(json.dumps(report, indent=2))
     if not (cuda_available and ollama_ok):
         raise typer.Exit(code=1)
+
+
+@app.command()
+def ingest(
+    version: Annotated[
+        str, typer.Option(help="nuScenes dataset version (e.g. v1.0-mini).")
+    ] = "v1.0-mini",
+    archive: Annotated[
+        Path | None, typer.Option(help="Optional path to an already downloaded .tgz archive.")
+    ] = None,
+    skip_download: Annotated[
+        bool,
+        typer.Option(help="Skip downloading and use existing archive or extracted files."),
+    ] = False,
+    force_extract: Annotated[
+        bool,
+        typer.Option(help="Re-extract keyframes and metadata even if already present."),
+    ] = False,
+    chunk_size: Annotated[
+        int, typer.Option(min=1, help="Streaming batch size for frame/sweep ingest.")
+    ] = 256,
+    workers: Annotated[
+        int, typer.Option(min=1, help="Thread count for camera pixel statistics.")
+    ] = 4,
+) -> None:
+    """Download (if needed), selectively extract, and ingest into isolated DuckDB stores."""
+    settings = get_settings()
+    extracted_root = settings.data_extracted_dir / version
+    archive_path = archive if archive is not None else settings.data_raw_dir / f"{version}.tgz"
+
+    if not skip_download and archive is None:
+        if version != "v1.0-mini":
+            if not archive_path.is_file():
+                typer.echo(
+                    f"Archive {archive_path} not found. "
+                    "Provide --archive or place it in data/raw/.",
+                    err=True,
+                )
+                raise typer.Exit(code=2)
+        else:
+            try:
+                archive_path = download_archive(NUSCENES_MINI_URL, archive_path)
+            except DownloadAuthRequiredError as exc:
+                typer.echo(str(exc), err=True)
+                raise typer.Exit(code=2) from exc
+
+    if not archive_path.is_file() and not (extracted_root / version / "scene.json").is_file():
+        typer.echo(
+            f"Neither archive ({archive_path}) nor extracted metadata ({extracted_root}) exists.",
+            err=True,
+        )
+        raise typer.Exit(code=2)
+
+    extraction = extract_selective(
+        archive_path=archive_path,
+        dest_dir=extracted_root,
+        version=version,
+        force=force_extract,
+    )
+    ingest_summary = ingest_dual_stores(
+        extracted_root=extracted_root,
+        runtime_db_path=settings.runtime_db_path,
+        eval_db_path=settings.eval_db_path,
+        version=version,
+        chunk_size=chunk_size,
+        workers=workers,
+    )
+
+    payload = {
+        "extraction": {
+            **asdict(extraction),
+            "dest_dir": str(extraction.dest_dir),
+        },
+        "ingest": {
+            "dataset_version": ingest_summary.dataset_version,
+            "runtime": asdict(ingest_summary.runtime),
+            "eval": asdict(ingest_summary.eval),
+            "peak_rss_mb": max(extraction.peak_rss_mb, ingest_summary.peak_rss_mb),
+        },
+    }
+    typer.echo(json.dumps(payload, indent=2))
 
 
 if __name__ == "__main__":
