@@ -101,6 +101,9 @@ def test_runtime_source_modules_never_reference_eval_db_path() -> None:
             src = py_file.read_text(encoding="utf-8")
             assert "eval_db_path" not in src, f"Runtime file {py_file} references eval_db_path"
             assert "sotif_eval.duckdb" not in src, f"Runtime file {py_file} references eval DB"
+            assert "eval_scenes" not in src, f"Runtime file {py_file} references eval_scenes"
+            assert "gt_boxes_3d" not in src, f"Runtime file {py_file} references gt_boxes_3d"
+            assert "sotif_mine.eval" not in src, f"Runtime file {py_file} imports sotif_mine.eval"
 
     loader_src = (pkg_root / "ingest" / "loader.py").read_text(encoding="utf-8")
     tree = ast.parse(loader_src)

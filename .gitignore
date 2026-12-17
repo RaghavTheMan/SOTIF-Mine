@@ -12,9 +12,11 @@ build/
 # Datasets & runtime/eval stores (strictly excluded from git)
 data/raw/
 data/extracted/
+data/runtime/verifier_cache/
+experiments/*/overlays/
 *.duckdb*
 *.lance/
-logs/*.log
+logs/
 *.tgz
 *.tar
 *.tar.gz

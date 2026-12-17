@@ -105,7 +105,7 @@
     {
       "id": "M4",
       "name": "Local VLM Agentic Triage Loop & Calibrated Abstention",
-      "status": "pending",
+      "status": "passed",
       "prerequisites": ["M3"],
       "objective": "Benchmark qwen3-vl:8b (including think: false if supported) vs qwen2.5vl:7b on a 10-frame smoke set, lock the VLM, and build Query Planner, Deterministic Geometric Verifier, VLM Critic, and faithfulness scorer.",
       "deliverables": [

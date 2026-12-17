@@ -15,6 +15,11 @@ import torch
 import typer
 
 from sotif_mine import __version__
+from sotif_mine.agent import (
+    DEFAULT_VLM_MODEL,
+    DEFAULT_VLM_THINK,
+    AgenticTriagePipeline,
+)
 from sotif_mine.config import get_settings
 from sotif_mine.eval import build_eval_oracle
 from sotif_mine.geometry import build_runtime_conflicts, get_geometry_backend
@@ -411,6 +416,53 @@ def retrieve(
         raise typer.Exit(code=2)
 
     typer.echo(json.dumps([h.model_dump() for h in hits], indent=2))
+
+
+@app.command()
+def triage(
+    query: Annotated[str, typer.Option(help="Natural-language SOTIF validation query.")],
+    version: Annotated[
+        str, typer.Option(help="Dataset version filter (e.g. v1.0-mini).")
+    ] = "v1.0-mini",
+    model: Annotated[
+        str, typer.Option(help="Ollama VLM model name for planner and critic.")
+    ] = DEFAULT_VLM_MODEL,
+    think: Annotated[
+        bool | None,
+        typer.Option("--think/--no-think", help="Enable/disable Ollama thinking mode."),
+    ] = DEFAULT_VLM_THINK,
+    top_k: Annotated[
+        int, typer.Option(min=1, max=50, help="Hybrid retrieval candidate pool size.")
+    ] = 10,
+    verify_k: Annotated[
+        int, typer.Option(min=1, max=10, help="Number of top candidates to verify & critique.")
+    ] = 3,
+    output_json: Annotated[
+        Path | None, typer.Option(help="Optional path to save the full JSON triage response.")
+    ] = None,
+) -> None:
+    """Run Stage 2 agentic SOTIF triage (Planner -> Hybrid RRF -> Verifier -> VLM Critic)."""
+    settings = get_settings()
+    extracted_root = settings.data_extracted_dir / version
+    pipeline = AgenticTriagePipeline(
+        runtime_db_path=settings.runtime_db_path,
+        lance_dir=settings.lance_dir,
+        extracted_root=extracted_root,
+        model=model,
+        think=think,
+        ollama_base_url=settings.ollama_base_url,
+    )
+    response = pipeline.run(
+        query,
+        dataset_version=version,
+        top_k=top_k,
+        verify_top_n=verify_k,
+    )
+    payload = response.model_dump_json(indent=2)
+    if output_json is not None:
+        output_json.parent.mkdir(parents=True, exist_ok=True)
+        output_json.write_text(payload, encoding="utf-8")
+    typer.echo(payload)
 
 
 if __name__ == "__main__":

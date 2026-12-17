@@ -1,8 +1,8 @@
 # STATE.md — Session Handoff
 
 - **Current Phase:** Phase 3 — Milestone Execution Loop
-- **Last Completed Milestone:** M3 — Disk-Backed SigLIP2 Indexing & Hybrid Retrieval Engine (`passed`)
-- **Next Milestone:** M4 — Local VLM Agentic Triage Loop & Calibrated Abstention (pending user approval)
+- **Last Completed Milestone:** M4 — Local VLM Agentic Triage Loop & Calibrated Abstention (`passed`)
+- **Next Milestone:** M5 — Full-Scale Trainval Corpus Ingestion, Query Suite & 50-Frame Oracle Audit (pending user approval)
 - **Latest Verified Commit:** See `git log -1 --oneline`
 - **Verified Environment & M1 Ingestion Metrics:**
   - OS / Env: Windows 11 (PowerShell 5.1), Python `3.11.18` via `uv`, NVIDIA GeForce RTX 4070 (`11.99 GiB` VRAM)
@@ -17,9 +17,16 @@
 - **Verified M3 Indexing & Hybrid Retrieval Metrics (`v1.0-mini`):**
   - Stage 1 Frozen SigLIP2 Indexer (`google/siglip2-base-patch16-384`, `cuda`, `fp16=true`, `batch_size=16`, `roi_batch_size=32`, `max_rois_per_frame=4`): `2,424` full `frame_vectors` + `9,175` capped non-match `roi_vectors` (`768`-d float32 unit vectors, `36,919` `CROSS_MODAL_MATCH` rows excluded) written to `data/runtime/sotif_vectors.lance` (`35.36 MB` on disk), peak VRAM allocated `850.88 MB` (`1,222.0 MB` reserved), peak RSS `1,776.0 MB`, elapsed `181.239 s`
   - Stage 2 CPU-Only SigLIP2 Text Encoder (`CpuSiglipTextEncoder`, fresh subprocess verification): `torch.cuda.is_initialized() == False`, `0` bytes CUDA VRAM allocated (`0 MB` peak VRAM) across `VisualRetriever` and `HybridRetriever`
-  - Retrieval & Isolation Gates: `uv run ruff check .` (`0` errors), `uv run pytest -q` (`36 passed`)
+- **Verified M4 VLM Smoke Benchmark, Agentic Triage & Calibrated Abstention (`v1.0-mini`):**
+  - 10-Frame Stratified Smoke Benchmark (`experiments/m4_vlm_smoke/comparison.json`, Ollama `0.40.23`, sequential `keep_alive: 0` unload verified with `/api/ps == 0` between every run):
+    - `qwen3-vl:8b (think=False)`: `0%` JSON validity (Ollama `0.40.23` still emitted `3,626–4,083` thinking chars exhausting `num_ctx=4096`), `15,121.82 ms` median latency, `7,962.0 MB` peak GPU VRAM (`5,575.4 MB` Ollama VRAM).
+    - `qwen3-vl:8b (think=True)`: `0%` JSON validity (thinking-token exhaustion), `14,936.99 ms` median latency, `7,803.0 MB` peak GPU VRAM (`5,575.4 MB` Ollama VRAM).
+    - `qwen2.5vl:7b`: `100%` 1st-pass Pydantic JSON validity, `100%` deterministic faithfulness (`0` fabricated, `0` mismatched), `4,774.23 ms` median latency, `5,146.1 MB` Ollama VRAM, `7,130.0 MB` peak GPU VRAM (`<= 11,776 MB`).
+  - Locked Critic VLM (`configs/m4_vlm_locked.yaml`): `qwen2.5vl:7b` (`think=None`); refined prompt 10-frame verification (`experiments/m4_vlm_smoke/locked_critic_verify.json`): `100%` Pydantic JSON validity, `100%` faithfulness, `50%` calibrated oracle agreement, `5,042.98 ms` median latency, `7,254.0 MB` peak GPU VRAM.
+  - Calibrated Abstention & Stage 2 Gates: `BEYOND_RELIABLE_RANGE` (`> 50.0 m`), `LOW_VISUAL_QUALITY`, `LOW_RADAR_QUALITY`, `OUT_OF_CORPUS_OR_NO_EVIDENCE`, `LOW_RETRIEVAL_CONFIDENCE` (`min_visual_similarity=0.09`), and `min_critic_confidence=0.55`; Stage 2 PyTorch CUDA VRAM `0 MB`, total GPU VRAM `<= 11.5 GiB`.
+  - Verification Gates: `uv run ruff check .` (`0` errors), `uv run pytest -q tests/test_agent_e2e.py` (`6 passed`), `uv run pytest -q` (`42 passed`).
 - **Key Notes & Carry-Forwards:**
   - `v1.0-trainval_meta.tgz` remains untouched in workspace root (will be inspected/moved properly in M5).
-  - M4 carry-forward: benchmark `qwen3-vl:8b` (including `think: false` if supported) vs. `qwen2.5vl:7b` on 10 frames before locking critic VLM.
+  - In M6 (`dev` tuning), consider conflict-type-specialized Pydantic output schemas for the VLM critic so `qwen2.5vl:7b` cannot select `RADAR_MISS_CAMERA_CATCH` on `UNMATCHED_RADAR_IN_FRUSTUM` frames.
 - **Active Blockers:** None.
-- **Next Resume Command:** `uv run pytest -q` followed by executing Milestone 4 upon user sign-off.
+- **Next Resume Command:** `uv run pytest -q` followed by executing Milestone 5 upon user sign-off.

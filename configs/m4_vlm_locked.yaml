@@ -1,0 +1,27 @@
+# Locked Stage 2 VLM & Calibrated Abstention Configuration (Milestone 4)
+# Selected via 10-frame stratified smoke benchmark (experiments/m4_vlm_smoke/comparison.json).
+
+vlm:
+  model: "qwen2.5vl:7b"
+  think: null
+  temperature: 0.0
+  seed: 42
+  num_ctx: 4096
+  num_predict: 1024
+  keep_alive: "5m"
+
+abstention:
+  max_reliable_radar_range_m: 50.0
+  min_visual_luma: 12.0
+  max_dark_pixel_ratio_with_low_luma: 0.88
+  low_luma_with_dark_ratio: 18.0
+  max_glare_ratio: 0.25
+  min_blur_laplacian: 10.0
+  min_critic_confidence: 0.55
+  min_visual_similarity: 0.09
+
+faithfulness_tolerances:
+  range_tol_m: 0.2
+  velocity_tol_mps: 0.2
+  rcs_tol_dbsm: 0.5
+  pixel_tol_px: 5.0
