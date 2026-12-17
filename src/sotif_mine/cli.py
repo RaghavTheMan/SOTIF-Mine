@@ -18,6 +18,11 @@ from sotif_mine import __version__
 from sotif_mine.config import get_settings
 from sotif_mine.eval import build_eval_oracle
 from sotif_mine.geometry import build_runtime_conflicts, get_geometry_backend
+from sotif_mine.indexing import (
+    DEFAULT_MAX_ROIS_PER_FRAME,
+    DEFAULT_SIGLIP_MODEL_ID,
+    index_siglip_embeddings,
+)
 from sotif_mine.ingest import (
     NUSCENES_MINI_URL,
     DownloadAuthRequiredError,
@@ -26,6 +31,13 @@ from sotif_mine.ingest import (
     ingest_dual_stores,
 )
 from sotif_mine.perception import run_rtdetr_detection
+from sotif_mine.retrieval import (
+    HybridRetriever,
+    RRFConfig,
+    SqlTelemetryRetriever,
+    TelemetryFilter,
+    VisualRetriever,
+)
 
 app = typer.Typer(
     name="sotif",
@@ -254,6 +266,151 @@ def build_conflicts(
         )
         payload["eval_oracle"] = asdict(oracle_summary)
     typer.echo(json.dumps(payload, indent=2))
+
+
+@app.command()
+def index(
+    version: Annotated[
+        str, typer.Option(help="nuScenes dataset version (e.g. v1.0-mini).")
+    ] = "v1.0-mini",
+    model_id: Annotated[
+        str, typer.Option(help="HuggingFace SigLIP2 model ID.")
+    ] = DEFAULT_SIGLIP_MODEL_ID,
+    batch_size: Annotated[
+        int, typer.Option(min=1, help="GPU inference batch size for full frames.")
+    ] = 16,
+    roi_batch_size: Annotated[
+        int, typer.Option(min=1, help="GPU inference batch size for conflict ROI crops.")
+    ] = 32,
+    max_rois_per_frame: Annotated[
+        int,
+        typer.Option(
+            min=1,
+            max=5,
+            help="Max top-salience non-match conflict ROIs indexed per frame (1..5).",
+        ),
+    ] = DEFAULT_MAX_ROIS_PER_FRAME,
+    fp16: Annotated[
+        bool, typer.Option("--fp16/--no-fp16", help="Use CUDA fp16 autocast during indexing.")
+    ] = True,
+    max_frames: Annotated[
+        int | None, typer.Option(help="Optional limit on number of frames for smoke runs.")
+    ] = None,
+    overwrite: Annotated[
+        bool, typer.Option(help="Drop and recreate LanceDB vector tables before indexing.")
+    ] = False,
+) -> None:
+    """Run Stage 1 frozen SigLIP2 indexing into disk-backed LanceDB."""
+    settings = get_settings()
+    extracted_root = settings.data_extracted_dir / version
+    summary = index_siglip_embeddings(
+        extracted_root=extracted_root,
+        runtime_db_path=settings.runtime_db_path,
+        lance_dir=settings.lance_dir,
+        version=version,
+        model_id=model_id,
+        batch_size=batch_size,
+        roi_batch_size=roi_batch_size,
+        max_rois_per_frame=max_rois_per_frame,
+        fp16=fp16,
+        max_frames=max_frames,
+        overwrite=overwrite,
+    )
+    typer.echo(json.dumps(asdict(summary), indent=2))
+
+
+@app.command()
+def retrieve(
+    mode: Annotated[
+        str, typer.Option(help="Retrieval mode: hybrid, visual, or sql.")
+    ] = "hybrid",
+    query: Annotated[
+        str | None, typer.Option(help="Natural-language visual query for SigLIP2.")
+    ] = None,
+    version: Annotated[
+        str, typer.Option(help="Dataset version filter (e.g. v1.0-mini).")
+    ] = "v1.0-mini",
+    channel: Annotated[
+        list[str] | None, typer.Option(help="Optional camera channel filter (repeatable).")
+    ] = None,
+    conflict_type: Annotated[
+        list[str] | None,
+        typer.Option(help="Optional projected_conflicts type filter (repeatable)."),
+    ] = None,
+    class_name: Annotated[
+        list[str] | None,
+        typer.Option(help="Optional canonical conflict class filter (repeatable)."),
+    ] = None,
+    max_range_m: Annotated[
+        float | None, typer.Option(help="Optional max radar range in meters.")
+    ] = None,
+    min_speed_mps: Annotated[
+        float | None, typer.Option(help="Optional min compensated target speed in m/s.")
+    ] = None,
+    max_luma: Annotated[
+        float | None, typer.Option(help="Optional max mean frame luma (e.g. dark frames).")
+    ] = None,
+    require_valid_radar: Annotated[
+        bool | None, typer.Option(help="Filter by valid radar points (true/false).")
+    ] = None,
+    require_telemetry_match: Annotated[
+        bool, typer.Option(help="Hard-filter hybrid hits to SQL telemetry matches.")
+    ] = False,
+    include_rois: Annotated[
+        bool, typer.Option("--include-rois/--no-include-rois", help="Include ROI vectors.")
+    ] = True,
+    top_k: Annotated[
+        int, typer.Option(min=1, max=200, help="Number of ranked hits to return.")
+    ] = 10,
+) -> None:
+    """Query Stage 2 retrieval (CPU SigLIP2 visual, DuckDB SQL, or Hybrid RRF)."""
+    settings = get_settings()
+    mode_norm = mode.strip().lower()
+    tf = TelemetryFilter(
+        dataset_version=version,
+        channels=channel,
+        conflict_types=conflict_type,  # type: ignore[arg-type]
+        class_names=class_name,  # type: ignore[arg-type]
+        max_range_m=max_range_m,
+        min_speed_comp_mps=min_speed_mps,
+        max_mean_luma=max_luma,
+        require_valid_radar=require_valid_radar,
+    )
+
+    if mode_norm == "visual":
+        if not query or not query.strip():
+            typer.echo("--query is required when --mode visual", err=True)
+            raise typer.Exit(code=2)
+        vis = VisualRetriever(
+            lance_dir=settings.lance_dir,
+            runtime_db_path=settings.runtime_db_path,
+        )
+        hits = vis.search(
+            query,
+            top_k=top_k,
+            include_rois=include_rois,
+            dataset_version=version,
+            channels=channel,
+            conflict_types=conflict_type,
+        )
+    elif mode_norm == "sql":
+        sql = SqlTelemetryRetriever(runtime_db_path=settings.runtime_db_path)
+        hits = sql.search(tf, top_k=top_k)
+    elif mode_norm == "hybrid":
+        hyb = HybridRetriever(
+            runtime_db_path=settings.runtime_db_path,
+            lance_dir=settings.lance_dir,
+            rrf_config=RRFConfig(
+                include_roi_visual=include_rois,
+                require_telemetry_match=require_telemetry_match,
+            ),
+        )
+        hits = hyb.search(visual_query=query, telemetry_filter=tf, top_k=top_k)
+    else:
+        typer.echo(f"Unsupported --mode {mode!r}; expected hybrid, visual, or sql.", err=True)
+        raise typer.Exit(code=2)
+
+    typer.echo(json.dumps([h.model_dump() for h in hits], indent=2))
 
 
 if __name__ == "__main__":

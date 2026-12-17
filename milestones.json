@@ -84,7 +84,7 @@
     {
       "id": "M3",
       "name": "Disk-Backed SigLIP2 Indexing & Hybrid Retrieval Engine",
-      "status": "pending",
+      "status": "passed",
       "prerequisites": ["M2"],
       "objective": "Run Stage 1 google/siglip2-base-patch16-384 frame + conflict-ROI embeddings into disk-backed LanceDB; build CPU-only text encoder (0 MB VRAM in Stage 2), Visual-only, SQL-only, and Hybrid RRF retrievers.",
       "deliverables": [

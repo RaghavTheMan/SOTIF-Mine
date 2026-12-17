@@ -1,8 +1,8 @@
 # STATE.md — Session Handoff
 
 - **Current Phase:** Phase 3 — Milestone Execution Loop
-- **Last Completed Milestone:** M2 — Deterministic Geometry, Frozen RT-DETRv2 & Conflict Engine (NumPy) (`passed`)
-- **Next Milestone:** M3 — Disk-Backed SigLIP2 Indexing & Hybrid Retrieval Engine (pending user approval)
+- **Last Completed Milestone:** M3 — Disk-Backed SigLIP2 Indexing & Hybrid Retrieval Engine (`passed`)
+- **Next Milestone:** M4 — Local VLM Agentic Triage Loop & Calibrated Abstention (pending user approval)
 - **Latest Verified Commit:** See `git log -1 --oneline`
 - **Verified Environment & M1 Ingestion Metrics:**
   - OS / Env: Windows 11 (PowerShell 5.1), Python `3.11.18` via `uv`, NVIDIA GeForce RTX 4070 (`11.99 GiB` VRAM)
@@ -14,9 +14,12 @@
   - Official `nuscenes-devkit==1.2.0` Projection Parity (`60` radar-camera pairs across all 5 radar x 6 camera channels, `1,287` in-frustum points): `0` mask mismatches, max abs diff `u = 1.34e-11 px`, `v = 3.18e-12 px`, `depth = 2.98e-13 m`; 3D box projection parity across `48` fully-in-front boxes: max diff `9.78e-12 px`
   - Runtime Conflicts (`data/runtime/sotif_runtime.duckdb`, `NumPyGeometryBackend`): `80,017` `radar_clusters`, `84,523` `projected_conflicts` (`43,098` `UNMATCHED_RADAR_IN_FRUSTUM`, `4,506` `UNMATCHED_CAMERA_DETECTION`, `36,919` `CROSS_MODAL_MATCH`)
   - Isolated Eval Oracle (`eval/sotif_eval.duckdb`): `22,144` `gt_boxes_2d_proj`, `84,523` `eval_conflict_oracle` (`30,838` `CONSISTENT_AGREEMENT`, `25,448` `AMBIGUOUS_HEAVY_OCCLUSION`, `25,179` `RADAR_GHOST_CLUTTER`, `1,181` `RADAR_MISS_CAMERA_CATCH`, `1,019` `EXCLUDED_UNMAPPED_OBJECT`, `858` `CAMERA_MISS_RADAR_CATCH`)
-  - Quality Gates: `uv run ruff check .` (`0` errors), `uv run pytest -q` (`30 passed`)
+- **Verified M3 Indexing & Hybrid Retrieval Metrics (`v1.0-mini`):**
+  - Stage 1 Frozen SigLIP2 Indexer (`google/siglip2-base-patch16-384`, `cuda`, `fp16=true`, `batch_size=16`, `roi_batch_size=32`, `max_rois_per_frame=4`): `2,424` full `frame_vectors` + `9,175` capped non-match `roi_vectors` (`768`-d float32 unit vectors, `36,919` `CROSS_MODAL_MATCH` rows excluded) written to `data/runtime/sotif_vectors.lance` (`35.36 MB` on disk), peak VRAM allocated `850.88 MB` (`1,222.0 MB` reserved), peak RSS `1,776.0 MB`, elapsed `181.239 s`
+  - Stage 2 CPU-Only SigLIP2 Text Encoder (`CpuSiglipTextEncoder`, fresh subprocess verification): `torch.cuda.is_initialized() == False`, `0` bytes CUDA VRAM allocated (`0 MB` peak VRAM) across `VisualRetriever` and `HybridRetriever`
+  - Retrieval & Isolation Gates: `uv run ruff check .` (`0` errors), `uv run pytest -q` (`36 passed`)
 - **Key Notes & Carry-Forwards:**
   - `v1.0-trainval_meta.tgz` remains untouched in workspace root (will be inspected/moved properly in M5).
   - M4 carry-forward: benchmark `qwen3-vl:8b` (including `think: false` if supported) vs. `qwen2.5vl:7b` on 10 frames before locking critic VLM.
 - **Active Blockers:** None.
-- **Next Resume Command:** `uv run pytest -q` followed by executing Milestone 3 upon user sign-off.
+- **Next Resume Command:** `uv run pytest -q` followed by executing Milestone 4 upon user sign-off.

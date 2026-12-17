@@ -95,7 +95,7 @@ def test_assert_runtime_path_allowed_blocks_eval_variants() -> None:
 def test_runtime_source_modules_never_reference_eval_db_path() -> None:
     """Verify runtime packages do not touch eval_db_path or import eval modules."""
     pkg_root = PROJECT_ROOT / "src" / "sotif_mine"
-    runtime_dirs = ("retrieval", "agent", "api")
+    runtime_dirs = ("indexing", "retrieval", "agent", "api")
     for sub in runtime_dirs:
         for py_file in (pkg_root / sub).rglob("*.py"):
             src = py_file.read_text(encoding="utf-8")
