@@ -42,6 +42,20 @@ EXCLUSION_CATEGORIES: frozenset[str] = frozenset(
     }
 )
 
+COCO_TO_CANONICAL: dict[str, str] = {
+    "person": "pedestrian",
+    "bicycle": "bicycle",
+    "motorcycle": "motorcycle",
+    "car": "car",
+    "bus": "bus",
+    "truck": "truck",
+}
+
+
+def map_coco_label(coco_label: str) -> str | None:
+    """Map a COCO label string to a canonical overlapping class or `None`."""
+    return COCO_TO_CANONICAL.get(coco_label.strip().lower())
+
 
 def map_nuscenes_category(category_name: str) -> tuple[str | None, bool]:
     """Map a nuScenes category to `(canonical_class, is_exclusion_mask)`.

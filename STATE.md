@@ -1,19 +1,22 @@
 # STATE.md — Session Handoff
 
 - **Current Phase:** Phase 3 — Milestone Execution Loop
-- **Last Completed Milestone:** M1 — Streaming Extraction & Isolated Dual-DB Ingestion (`v1.0-mini`) (`passed`)
-- **Next Milestone:** M2 — Deterministic Geometry, Frozen RT-DETRv2 & Conflict Engine (NumPy) (pending user approval)
-- **Latest Verified Commit:** M1 implementation (pending commit below, see `git log -1 --oneline`)
+- **Last Completed Milestone:** M2 — Deterministic Geometry, Frozen RT-DETRv2 & Conflict Engine (NumPy) (`passed`)
+- **Next Milestone:** M3 — Disk-Backed SigLIP2 Indexing & Hybrid Retrieval Engine (pending user approval)
+- **Latest Verified Commit:** See `git log -1 --oneline`
 - **Verified Environment & M1 Ingestion Metrics:**
   - OS / Env: Windows 11 (PowerShell 5.1), Python `3.11.18` via `uv`, NVIDIA GeForce RTX 4070 (`11.99 GiB` VRAM)
   - Extracted (`data/extracted/v1.0-mini`): `13` metadata JSONs, `2,424` camera keyframes, `2,020` radar keyframes (`458.7 MB` extracted; `26,767` non-keyframe/LiDAR/map files skipped)
-  - Runtime DB (`data/runtime/sotif_runtime.duckdb`): `10` `scenes_runtime`, `404` `samples`, `110` `calibrated_sensors`, `4,444` `ego_poses`, `2,424` `camera_frames`, `2,020` `radar_sweeps`, `170,241` `radar_points` (all 18 fields + `NULL` `elevation_deg`; 21 nuScenes `NaN` empty-sweep sentinels mapped to 0 points)
-  - Eval DB (`eval/sotif_eval.duckdb`): `10` `eval_scenes`, `18,538` `gt_boxes_3d` (with 6-class canonical mapping & `is_exclusion_mask`)
-  - Parity & Memory: `170,241 / 170,241` radar points across `2,020 / 2,020` sweeps match `nuscenes-devkit` `RadarPointCloud.from_file()` (`disable_filters()`) with `0.0` max abs diff; streaming ingest peak RSS `749.73 MB` (`< 2,048 MB`)
-  - Quality Gates: `uv run ruff check .` (`0` errors), `uv run pytest -q` (`20 passed`)
+  - Runtime DB (`data/runtime/sotif_runtime.duckdb`): `10` `scenes_runtime`, `404` `samples`, `110` `calibrated_sensors`, `4,444` `ego_poses`, `2,424` `camera_frames`, `2,020` `radar_sweeps`, `170,241` `radar_points` (`0.0` max abs diff vs `nuscenes-devkit`), peak ingest RSS `749.73 MB`
+  - Eval DB (`eval/sotif_eval.duckdb`): `10` `eval_scenes`, `18,538` `gt_boxes_3d`
+- **Verified M2 Geometry, Detection & Oracle Metrics (`v1.0-mini`):**
+  - Stage 1 Frozen Detector (`PekingU/rtdetr_v2_r50vd`, `cuda`, `fp16=true`, `batch_size=8`, `score_threshold=0.25`): `2,424` frames processed, `45,412` total detections, `32,300` canonical 6-class detections, peak VRAM allocated `1,094.98 MB` (`1,662.0 MB` reserved, `< 4,096 MB` gate)
+  - Official `nuscenes-devkit==1.2.0` Projection Parity (`60` radar-camera pairs across all 5 radar x 6 camera channels, `1,287` in-frustum points): `0` mask mismatches, max abs diff `u = 1.34e-11 px`, `v = 3.18e-12 px`, `depth = 2.98e-13 m`; 3D box projection parity across `48` fully-in-front boxes: max diff `9.78e-12 px`
+  - Runtime Conflicts (`data/runtime/sotif_runtime.duckdb`, `NumPyGeometryBackend`): `80,017` `radar_clusters`, `84,523` `projected_conflicts` (`43,098` `UNMATCHED_RADAR_IN_FRUSTUM`, `4,506` `UNMATCHED_CAMERA_DETECTION`, `36,919` `CROSS_MODAL_MATCH`)
+  - Isolated Eval Oracle (`eval/sotif_eval.duckdb`): `22,144` `gt_boxes_2d_proj`, `84,523` `eval_conflict_oracle` (`30,838` `CONSISTENT_AGREEMENT`, `25,448` `AMBIGUOUS_HEAVY_OCCLUSION`, `25,179` `RADAR_GHOST_CLUTTER`, `1,181` `RADAR_MISS_CAMERA_CATCH`, `1,019` `EXCLUDED_UNMAPPED_OBJECT`, `858` `CAMERA_MISS_RADAR_CATCH`)
+  - Quality Gates: `uv run ruff check .` (`0` errors), `uv run pytest -q` (`30 passed`)
 - **Key Notes & Carry-Forwards:**
-  - `v1.0-trainval_meta.tgz` remains untouched in workspace root (read-only metadata inspection only; will be inspected/moved properly in M5).
-  - Read-only `v1.0-trainval_meta.tgz` side check: **Part 10** (`scene-1007`..`scene-1110`: 85 night, 16 rain, 16 night+rain) + **Part 06** (`scene-0535`..`scene-0655`: 56 rain) give the strongest night + rain coverage (with Part 09 / Part 05 noted for boundary/rain alternatives).
+  - `v1.0-trainval_meta.tgz` remains untouched in workspace root (will be inspected/moved properly in M5).
   - M4 carry-forward: benchmark `qwen3-vl:8b` (including `think: false` if supported) vs. `qwen2.5vl:7b` on 10 frames before locking critic VLM.
 - **Active Blockers:** None.
-- **Next Resume Command:** `uv run pytest -q` followed by executing Milestone 2 upon user sign-off.
+- **Next Resume Command:** `uv run pytest -q` followed by executing Milestone 3 upon user sign-off.

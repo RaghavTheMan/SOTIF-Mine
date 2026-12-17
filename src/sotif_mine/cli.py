@@ -16,6 +16,8 @@ import typer
 
 from sotif_mine import __version__
 from sotif_mine.config import get_settings
+from sotif_mine.eval import build_eval_oracle
+from sotif_mine.geometry import build_runtime_conflicts, get_geometry_backend
 from sotif_mine.ingest import (
     NUSCENES_MINI_URL,
     DownloadAuthRequiredError,
@@ -23,6 +25,7 @@ from sotif_mine.ingest import (
     extract_selective,
     ingest_dual_stores,
 )
+from sotif_mine.perception import run_rtdetr_detection
 
 app = typer.Typer(
     name="sotif",
@@ -160,6 +163,96 @@ def ingest(
             "peak_rss_mb": max(extraction.peak_rss_mb, ingest_summary.peak_rss_mb),
         },
     }
+    typer.echo(json.dumps(payload, indent=2))
+
+
+@app.command()
+def detect(
+    version: Annotated[
+        str, typer.Option(help="nuScenes dataset version (e.g. v1.0-mini).")
+    ] = "v1.0-mini",
+    model_id: Annotated[
+        str, typer.Option(help="HuggingFace object detection model ID.")
+    ] = "PekingU/rtdetr_v2_r50vd",
+    batch_size: Annotated[
+        int, typer.Option(min=1, help="GPU inference batch size.")
+    ] = 8,
+    score_threshold: Annotated[
+        float, typer.Option(min=0.0, max=1.0, help="Detector confidence threshold.")
+    ] = 0.25,
+    fp16: Annotated[
+        bool, typer.Option("--fp16/--no-fp16", help="Use CUDA fp16 autocast during inference.")
+    ] = True,
+    max_frames: Annotated[
+        int | None, typer.Option(help="Optional limit on number of frames for smoke runs.")
+    ] = None,
+) -> None:
+    """Run Stage 1 frozen 2D object detection over camera keyframes."""
+    settings = get_settings()
+    extracted_root = settings.data_extracted_dir / version
+    summary = run_rtdetr_detection(
+        extracted_root=extracted_root,
+        runtime_db_path=settings.runtime_db_path,
+        version=version,
+        model_id=model_id,
+        batch_size=batch_size,
+        score_threshold=score_threshold,
+        fp16=fp16,
+        max_frames=max_frames,
+    )
+    typer.echo(json.dumps(asdict(summary), indent=2))
+
+
+@app.command("build-conflicts")
+def build_conflicts(
+    version: Annotated[
+        str, typer.Option(help="nuScenes dataset version (e.g. v1.0-mini).")
+    ] = "v1.0-mini",
+    det_score_threshold: Annotated[
+        float, typer.Option(min=0.0, max=1.0, help="Canonical detector score threshold.")
+    ] = 0.45,
+    match_margin_px: Annotated[
+        float, typer.Option(min=0.0, help="2D cluster-to-box matching pixel margin.")
+    ] = 20.0,
+    max_range_m: Annotated[
+        float, typer.Option(min=1.0, help="Max ego-frame radar range in meters.")
+    ] = 80.0,
+    eps_xy: Annotated[
+        float, typer.Option(min=0.0, help="Spatial clustering threshold in meters.")
+    ] = 2.0,
+    eps_vel: Annotated[
+        float, typer.Option(min=0.0, help="Velocity clustering threshold in m/s.")
+    ] = 2.0,
+    skip_oracle: Annotated[
+        bool, typer.Option(help="Skip isolated eval oracle labeling.")
+    ] = False,
+    prefer_cpp: Annotated[
+        bool, typer.Option("--prefer-cpp/--no-prefer-cpp", help="Prefer C++ backend if compiled.")
+    ] = True,
+) -> None:
+    """Build runtime projected_conflicts and isolated eval_conflict_oracle."""
+    settings = get_settings()
+    backend = get_geometry_backend(prefer_cpp=prefer_cpp)
+    runtime_summary = build_runtime_conflicts(
+        runtime_db_path=settings.runtime_db_path,
+        version=version,
+        det_score_threshold=det_score_threshold,
+        match_margin_px=match_margin_px,
+        max_range_m=max_range_m,
+        eps_xy=eps_xy,
+        eps_vel=eps_vel,
+        backend=backend,
+    )
+    payload: dict[str, object] = {"runtime": asdict(runtime_summary)}
+    if not skip_oracle:
+        oracle_summary = build_eval_oracle(
+            runtime_db_path=settings.runtime_db_path,
+            eval_db_path=settings.eval_db_path,
+            version=version,
+            det_score_threshold=det_score_threshold,
+            backend=backend,
+        )
+        payload["eval_oracle"] = asdict(oracle_summary)
     typer.echo(json.dumps(payload, indent=2))
 
 

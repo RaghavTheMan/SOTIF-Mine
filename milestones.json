@@ -60,7 +60,7 @@
     {
       "id": "M2",
       "name": "Deterministic Geometry, Frozen RT-DETRv2 & Conflict Engine (NumPy)",
-      "status": "pending",
+      "status": "passed",
       "prerequisites": ["M1"],
       "objective": "Implement swappable GeometryBackend + NumPyGeometryBackend, run Stage 1 PekingU/rtdetr_v2_r50vd over v1.0-mini, and populate runtime projected_conflicts and isolated eval_conflict_oracle.",
       "deliverables": [
