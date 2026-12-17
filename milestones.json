@@ -1,0 +1,222 @@
+{
+  "project": "SOTIF-Mine",
+  "classification": "HYBRID",
+  "modules": {
+    "module_a_ml_rigor": true,
+    "module_b_publication_package": false
+  },
+  "milestones": [
+    {
+      "id": "M0",
+      "name": "Harness & Workspace Bootstrap",
+      "status": "passed",
+      "prerequisites": [],
+      "objective": "Initialize Git, uv Python 3.11 environment, persistent memory files, repo skeleton, and hardware/tooling smoke tests.",
+      "deliverables": [
+        "AGENTS.md (<= 120 lines)",
+        "SPEC.md",
+        "milestones.json",
+        "STATE.md",
+        "pyproject.toml",
+        ".gitignore",
+        "src/sotif_mine/ skeleton + cli.py (sotif doctor)",
+        "tests/test_env_smoke.py"
+      ],
+      "verification_commands": [
+        "uv run ruff check .",
+        "uv run pytest -q tests/test_env_smoke.py",
+        "uv run sotif doctor"
+      ],
+      "acceptance_criteria": [
+        "uv Python 3.11 environment resolves with CUDA PyTorch detecting NVIDIA RTX 4070.",
+        "DuckDB and disk-backed LanceDB pass read/write roundtrip tests.",
+        "Local Ollama HTTP /api/tags is reachable on 127.0.0.1:11434.",
+        "AGENTS.md is <= 120 lines and runtime/eval paths are physically separated.",
+        "ruff check passes with 0 errors and all smoke tests pass."
+      ]
+    },
+    {
+      "id": "M1",
+      "name": "Streaming Extraction & Isolated Dual-DB Ingestion (nuScenes-mini)",
+      "status": "pending",
+      "prerequisites": ["M0"],
+      "objective": "Download v1.0-mini.tgz, selectively extract samples/CAM_* + samples/RADAR_* + meta only, and ingest into physically separate runtime & eval DuckDB stores with 4D-ready radar schema and leakage tests.",
+      "deliverables": [
+        "src/sotif_mine/ingest/ (extractor, streaming DuckDB loader, ego-kinematics, pixel stats, 4D radar adapter interface)",
+        "tests/test_ingest.py",
+        "tests/test_leakage_isolation.py"
+      ],
+      "verification_commands": [
+        "uv run sotif ingest --version v1.0-mini",
+        "uv run pytest -q tests/test_ingest.py tests/test_leakage_isolation.py"
+      ],
+      "acceptance_criteria": [
+        "All 10 scenes and ~404 keyframes of v1.0-mini ingested without loading full sweeps/ or LIDAR_TOP.",
+        "sotif_runtime.duckdb contains zero 3D GT tables and zero scene.description columns.",
+        "All 18 nuScenes radar fields plus nullable elevation_deg are populated accurately (verified against nuscenes-devkit RadarPointCloud).",
+        "Streaming ingestion peak RSS stays under 2 GB."
+      ]
+    },
+    {
+      "id": "M2",
+      "name": "Deterministic Geometry, Frozen RT-DETRv2 & Conflict Engine (NumPy)",
+      "status": "pending",
+      "prerequisites": ["M1"],
+      "objective": "Implement swappable GeometryBackend + NumPyGeometryBackend, run Stage 1 PekingU/rtdetr_v2_r50vd over v1.0-mini, and populate runtime projected_conflicts and isolated eval_conflict_oracle.",
+      "deliverables": [
+        "src/sotif_mine/geometry/ (base.py, numpy_backend.py, clustering.py)",
+        "src/sotif_mine/perception/detector.py",
+        "src/sotif_mine/eval/oracle.py",
+        "tests/test_geometry.py",
+        "tests/test_oracle.py"
+      ],
+      "verification_commands": [
+        "uv run sotif detect --version v1.0-mini",
+        "uv run sotif build-conflicts --version v1.0-mini",
+        "uv run pytest -q tests/test_geometry.py tests/test_oracle.py"
+      ],
+      "acceptance_criteria": [
+        "NumPy 3D-radar-to-2D-camera projection matches official nuscenes-devkit map_pointcloud_to_image within 1e-4 px.",
+        "Strict 6-class COCO<->nuScenes alignment verified; movable_object.* barriers/cones/debris excluded from Camera-Miss and masked out of Radar-Ghost labels.",
+        "Stage 1 RT-DETRv2 fp16 inference completes on RTX 4070 with peak VRAM < 4 GB."
+      ]
+    },
+    {
+      "id": "M3",
+      "name": "Disk-Backed SigLIP2 Indexing & Hybrid Retrieval Engine",
+      "status": "pending",
+      "prerequisites": ["M2"],
+      "objective": "Run Stage 1 google/siglip2-base-patch16-384 frame + conflict-ROI embeddings into disk-backed LanceDB; build CPU-only text encoder (0 MB VRAM in Stage 2), Visual-only, SQL-only, and Hybrid RRF retrievers.",
+      "deliverables": [
+        "src/sotif_mine/indexing/siglip_indexer.py",
+        "src/sotif_mine/retrieval/ (visual.py, sql_telemetry.py, hybrid.py)",
+        "tests/test_retrieval.py"
+      ],
+      "verification_commands": [
+        "uv run sotif index --version v1.0-mini",
+        "uv run pytest -q tests/test_retrieval.py"
+      ],
+      "acceptance_criteria": [
+        "LanceDB disk tables created for full frames and conflict ROI crops.",
+        "Stage 2 query path runs SigLIP2 text encoding strictly on CPU (0 MB CUDA VRAM allocation).",
+        "Visual-only, Telemetry-only SQL, and Hybrid RRF retrievers return deterministic ranked results with zero eval/ access."
+      ]
+    },
+    {
+      "id": "M4",
+      "name": "Local VLM Agentic Triage Loop & Calibrated Abstention",
+      "status": "pending",
+      "prerequisites": ["M3"],
+      "objective": "Benchmark qwen3-vl:8b (including think: false if supported) vs qwen2.5vl:7b on a 10-frame smoke set, lock the VLM, and build Query Planner, Deterministic Geometric Verifier, VLM Critic, and faithfulness scorer.",
+      "deliverables": [
+        "src/sotif_mine/agent/ (schemas.py, planner.py, verifier.py, critic.py, pipeline.py)",
+        "src/sotif_mine/eval/faithfulness.py",
+        "experiments/m4_vlm_smoke/comparison.json",
+        "tests/test_agent_e2e.py"
+      ],
+      "verification_commands": [
+        "uv run python scripts/bench_vlm_smoke.py",
+        "uv run pytest -q tests/test_agent_e2e.py"
+      ],
+      "acceptance_criteria": [
+        "10-frame smoke benchmark logs JSON schema compliance, latency, and VRAM usage for qwen3-vl:8b (including think: false if supported) vs qwen2.5vl:7b.",
+        "100% Pydantic JSON validity across agent smoke queries.",
+        "Deterministic faithfulness scorer validates cited range (+-0.2 m), velocity (+-0.2 m/s), and RCS (+-0.5 dBsm) against verifier telemetry.",
+        "Calibrated abstention triggers reliably on negative/out-of-corpus queries while total VRAM stays <= 11.5 GB."
+      ]
+    },
+    {
+      "id": "M5",
+      "name": "Full-Scale Trainval Corpus Ingestion, Query Suite & 50-Frame Oracle Audit",
+      "status": "pending",
+      "prerequisites": ["M4"],
+      "objective": "Inspect v1.0-trainval_meta.tgz first to recommend 2 night/rain-rich blob parts, ingest user-downloaded blobs via streaming pipeline, create stratified scene-disjoint dev/test splits, author the 4-regime benchmark query suite, and complete the 50-frame manual oracle spot-check.",
+      "deliverables": [
+        "eval/meta_blob_analysis.json",
+        "Full-scale sotif_runtime.duckdb, sotif_vectors.lance, sotif_eval.duckdb",
+        "eval/splits.json",
+        "eval/benchmark_queries.json",
+        "eval/oracle_spotcheck_50.json",
+        "tests/test_split_integrity.py"
+      ],
+      "verification_commands": [
+        "uv run sotif inspect-meta --meta data/raw/v1.0-trainval_meta.tgz",
+        "uv run sotif ingest --version v1.0-trainval",
+        "uv run pytest -q tests/test_split_integrity.py"
+      ],
+      "acceptance_criteria": [
+        "Meta-first analysis recommends 2 optimal v1.0-trainval blobs maximizing night + rain scene diversity.",
+        "0 overlapping scenes between dev and test; both splits contain night and rain scenes.",
+        "Streaming ingestion peak RAM < 10 GB.",
+        "Manual 50-frame stratified oracle spot-check achieves >= 85% precision before M6 evaluation."
+      ]
+    },
+    {
+      "id": "M6",
+      "name": "Module A Scientific Evaluation, Controlled Ablations & Error Analysis",
+      "status": "pending",
+      "prerequisites": ["M5"],
+      "objective": "Tune thresholds/prompts/RRF strictly on dev, freeze config, execute B1/B2/B3/S4 ablations on Held-Out Test, compute all metrics with bootstrap 95% CIs, generate plots, and write categorized failure analysis.",
+      "deliverables": [
+        "configs/frozen_test.yaml",
+        "src/sotif_mine/eval/ (runner.py, metrics.py, plots.py)",
+        "experiments/<exp_id>/ (raw JSONL predictions, configs, git SHA, hardware specs, summary tables, PNG plots)",
+        "research/eval_report.md"
+      ],
+      "verification_commands": [
+        "uv run sotif eval --split test --config configs/frozen_test.yaml"
+      ],
+      "acceptance_criteria": [
+        "All 4 ablation systems (B1, B2, B3, S4) complete on frozen Held-Out Test with real logged outputs (zero mocked numbers).",
+        "Reports Recall@5/10/20, MRR, mAP (overall + per regime), Attribution F1, Numeric/Spatial Faithfulness, Abstention Accuracy, latency, and bootstrap 95% CIs.",
+        "research/eval_report.md documents >= 10 categorized failure cases from real test predictions."
+      ]
+    },
+    {
+      "id": "M7",
+      "name": "C++17 pybind11 Deterministic Projection & Conflict Kernel",
+      "status": "pending",
+      "prerequisites": ["M6"],
+      "objective": "Implement drop-in C++17 pybind11 backend matching GeometryBackend protocol with automatic NumPy fallback; verify atol=1e-6 numerical parity and benchmark C++17 vs NumPy latency.",
+      "deliverables": [
+        "cpp/ (CMakeLists.txt, sotif_geom.hpp, sotif_geom.cpp, bindings.cpp)",
+        "src/sotif_mine/geometry/cpp_backend.py",
+        "tests/test_cpp_parity.py",
+        "scripts/bench_geometry.py",
+        "experiments/geom_benchmark/results.json"
+      ],
+      "verification_commands": [
+        "uv run pytest -q tests/test_cpp_parity.py",
+        "uv run python scripts/bench_geometry.py"
+      ],
+      "acceptance_criteria": [
+        "C++17 backend matches NumPyGeometryBackend within atol=1e-6 across 100+ real nuScenes radar-camera frames.",
+        "Automatic fallback to NumPyGeometryBackend verified when compiled extension is absent.",
+        "Real C++17 vs NumPy latency benchmark results logged to experiments/geom_benchmark/results.json."
+      ]
+    },
+    {
+      "id": "M8",
+      "name": "FastAPI + Single-Page Foxglove-Style Inspector UI & Final Delivery Audit",
+      "status": "pending",
+      "prerequisites": ["M7"],
+      "objective": "Build FastAPI backend + lean single-page React/TypeScript inspector (clickable projected radar/camera overlay + synchronized BEV + grounded agent trace) served as static assets from FastAPI; finalize README.md and run Final Delivery Gate.",
+      "deliverables": [
+        "src/sotif_mine/api/server.py",
+        "web/ (Vite + React + TS + Canvas/BEV static bundle)",
+        "tests/test_api.py",
+        "README.md"
+      ],
+      "verification_commands": [
+        "npm run build",
+        "uv run pytest -q tests/test_api.py",
+        "uv run sotif serve"
+      ],
+      "acceptance_criteria": [
+        "Frontend builds cleanly with 0 TypeScript errors into static bundle served by FastAPI (single lightweight Python process alongside Ollama, no resident Node dev server).",
+        "Inspector renders interactive camera overlay with clickable radar detections/Doppler/RCS, synchronized BEV, and grounded agent triage trace.",
+        "Full end-to-end clean-state integration audit passes and README.md documents reproducible setup and verified metrics."
+      ]
+    }
+  ]
+}
