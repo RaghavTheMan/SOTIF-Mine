@@ -1,0 +1,390 @@
+{
+  "schema_version": "1.0",
+  "dataset_version": "v1.0-trainval",
+  "meta_source": "G:\\My Projects innit\\WNC3\\data\\raw\\v1.0-trainval_meta.tgz",
+  "total_scenes_in_meta": 850,
+  "total_logs_in_meta": 68,
+  "parts": [
+    {
+      "part_id": 1,
+      "blob_filename": "v1.0-trainval01_blobs.tgz",
+      "scene_count": 85,
+      "first_scene": "scene-0001",
+      "last_scene": "scene-0102",
+      "total_keyframes": 3376,
+      "est_camera_frames": 20256,
+      "est_radar_sweeps": 16880,
+      "night_scenes": 0,
+      "rain_scenes": 0,
+      "night_rain_scenes": 0,
+      "day_dry_scenes": 85,
+      "locations": [
+        "boston-seaport",
+        "singapore-onenorth"
+      ],
+      "local_archive_present": false,
+      "local_archive_bytes": 0
+    },
+    {
+      "part_id": 2,
+      "blob_filename": "v1.0-trainval02_blobs.tgz",
+      "scene_count": 85,
+      "first_scene": "scene-0103",
+      "last_scene": "scene-0219",
+      "total_keyframes": 3367,
+      "est_camera_frames": 20202,
+      "est_radar_sweeps": 16835,
+      "night_scenes": 0,
+      "rain_scenes": 0,
+      "night_rain_scenes": 0,
+      "day_dry_scenes": 85,
+      "locations": [
+        "boston-seaport",
+        "singapore-onenorth",
+        "singapore-queenstown"
+      ],
+      "local_archive_present": false,
+      "local_archive_bytes": 0
+    },
+    {
+      "part_id": 3,
+      "blob_filename": "v1.0-trainval03_blobs.tgz",
+      "scene_count": 85,
+      "first_scene": "scene-0220",
+      "last_scene": "scene-0323",
+      "total_keyframes": 3377,
+      "est_camera_frames": 20262,
+      "est_radar_sweeps": 16885,
+      "night_scenes": 0,
+      "rain_scenes": 0,
+      "night_rain_scenes": 0,
+      "day_dry_scenes": 85,
+      "locations": [
+        "boston-seaport",
+        "singapore-onenorth",
+        "singapore-queenstown"
+      ],
+      "local_archive_present": false,
+      "local_archive_bytes": 0
+    },
+    {
+      "part_id": 4,
+      "blob_filename": "v1.0-trainval04_blobs.tgz",
+      "scene_count": 85,
+      "first_scene": "scene-0324",
+      "last_scene": "scene-0425",
+      "total_keyframes": 3409,
+      "est_camera_frames": 20454,
+      "est_radar_sweeps": 17045,
+      "night_scenes": 0,
+      "rain_scenes": 0,
+      "night_rain_scenes": 0,
+      "day_dry_scenes": 85,
+      "locations": [
+        "boston-seaport",
+        "singapore-hollandvillage",
+        "singapore-onenorth",
+        "singapore-queenstown"
+      ],
+      "local_archive_present": false,
+      "local_archive_bytes": 0
+    },
+    {
+      "part_id": 5,
+      "blob_filename": "v1.0-trainval05_blobs.tgz",
+      "scene_count": 85,
+      "first_scene": "scene-0426",
+      "last_scene": "scene-0534",
+      "total_keyframes": 3445,
+      "est_camera_frames": 20670,
+      "est_radar_sweeps": 17225,
+      "night_scenes": 0,
+      "rain_scenes": 37,
+      "night_rain_scenes": 0,
+      "day_dry_scenes": 48,
+      "locations": [
+        "boston-seaport",
+        "singapore-queenstown"
+      ],
+      "local_archive_present": false,
+      "local_archive_bytes": 0
+    },
+    {
+      "part_id": 6,
+      "blob_filename": "v1.0-trainval06_blobs.tgz",
+      "scene_count": 85,
+      "first_scene": "scene-0535",
+      "last_scene": "scene-0655",
+      "total_keyframes": 3444,
+      "est_camera_frames": 20664,
+      "est_radar_sweeps": 17220,
+      "night_scenes": 0,
+      "rain_scenes": 56,
+      "night_rain_scenes": 0,
+      "day_dry_scenes": 29,
+      "locations": [
+        "boston-seaport"
+      ],
+      "local_archive_present": true,
+      "local_archive_bytes": 27516468993
+    },
+    {
+      "part_id": 7,
+      "blob_filename": "v1.0-trainval07_blobs.tgz",
+      "scene_count": 85,
+      "first_scene": "scene-0656",
+      "last_scene": "scene-0765",
+      "total_keyframes": 3441,
+      "est_camera_frames": 20646,
+      "est_radar_sweeps": 17205,
+      "night_scenes": 0,
+      "rain_scenes": 0,
+      "night_rain_scenes": 0,
+      "day_dry_scenes": 85,
+      "locations": [
+        "boston-seaport"
+      ],
+      "local_archive_present": false,
+      "local_archive_bytes": 0
+    },
+    {
+      "part_id": 8,
+      "blob_filename": "v1.0-trainval08_blobs.tgz",
+      "scene_count": 85,
+      "first_scene": "scene-0767",
+      "last_scene": "scene-0893",
+      "total_keyframes": 3432,
+      "est_camera_frames": 20592,
+      "est_radar_sweeps": 17160,
+      "night_scenes": 0,
+      "rain_scenes": 34,
+      "night_rain_scenes": 0,
+      "day_dry_scenes": 51,
+      "locations": [
+        "boston-seaport",
+        "singapore-queenstown"
+      ],
+      "local_archive_present": false,
+      "local_archive_bytes": 0
+    },
+    {
+      "part_id": 9,
+      "blob_filename": "v1.0-trainval09_blobs.tgz",
+      "scene_count": 85,
+      "first_scene": "scene-0894",
+      "last_scene": "scene-1006",
+      "total_keyframes": 3438,
+      "est_camera_frames": 20628,
+      "est_radar_sweeps": 17190,
+      "night_scenes": 14,
+      "rain_scenes": 22,
+      "night_rain_scenes": 0,
+      "day_dry_scenes": 49,
+      "locations": [
+        "boston-seaport",
+        "singapore-onenorth",
+        "singapore-queenstown"
+      ],
+      "local_archive_present": false,
+      "local_archive_bytes": 0
+    },
+    {
+      "part_id": 10,
+      "blob_filename": "v1.0-trainval10_blobs.tgz",
+      "scene_count": 85,
+      "first_scene": "scene-1007",
+      "last_scene": "scene-1110",
+      "total_keyframes": 3420,
+      "est_camera_frames": 20520,
+      "est_radar_sweeps": 17100,
+      "night_scenes": 85,
+      "rain_scenes": 16,
+      "night_rain_scenes": 16,
+      "day_dry_scenes": 0,
+      "locations": [
+        "singapore-hollandvillage",
+        "singapore-queenstown"
+      ],
+      "local_archive_present": true,
+      "local_archive_bytes": 41727447974
+    }
+  ],
+  "recommended_pair": {
+    "parts": [
+      6,
+      10
+    ],
+    "blobs": [
+      "v1.0-trainval06_blobs.tgz",
+      "v1.0-trainval10_blobs.tgz"
+    ],
+    "total_scenes": 170,
+    "total_keyframes": 6864,
+    "est_camera_frames": 41184,
+    "est_radar_sweeps": 34320,
+    "night_scenes": 85,
+    "rain_scenes": 72,
+    "night_rain_scenes": 16,
+    "day_dry_scenes": 29,
+    "cities": [
+      "boston",
+      "singapore"
+    ],
+    "locations": [
+      "boston-seaport",
+      "singapore-hollandvillage",
+      "singapore-queenstown"
+    ],
+    "both_local_present": true,
+    "diversity_score": 535.1
+  },
+  "top_5_pairs": [
+    {
+      "parts": [
+        6,
+        10
+      ],
+      "blobs": [
+        "v1.0-trainval06_blobs.tgz",
+        "v1.0-trainval10_blobs.tgz"
+      ],
+      "total_scenes": 170,
+      "total_keyframes": 6864,
+      "est_camera_frames": 41184,
+      "est_radar_sweeps": 34320,
+      "night_scenes": 85,
+      "rain_scenes": 72,
+      "night_rain_scenes": 16,
+      "day_dry_scenes": 29,
+      "cities": [
+        "boston",
+        "singapore"
+      ],
+      "locations": [
+        "boston-seaport",
+        "singapore-hollandvillage",
+        "singapore-queenstown"
+      ],
+      "both_local_present": true,
+      "diversity_score": 535.1
+    },
+    {
+      "parts": [
+        5,
+        10
+      ],
+      "blobs": [
+        "v1.0-trainval05_blobs.tgz",
+        "v1.0-trainval10_blobs.tgz"
+      ],
+      "total_scenes": 170,
+      "total_keyframes": 6865,
+      "est_camera_frames": 41190,
+      "est_radar_sweeps": 34325,
+      "night_scenes": 85,
+      "rain_scenes": 53,
+      "night_rain_scenes": 16,
+      "day_dry_scenes": 48,
+      "cities": [
+        "boston",
+        "singapore"
+      ],
+      "locations": [
+        "boston-seaport",
+        "singapore-hollandvillage",
+        "singapore-queenstown"
+      ],
+      "both_local_present": false,
+      "diversity_score": 453.4
+    },
+    {
+      "parts": [
+        8,
+        10
+      ],
+      "blobs": [
+        "v1.0-trainval08_blobs.tgz",
+        "v1.0-trainval10_blobs.tgz"
+      ],
+      "total_scenes": 170,
+      "total_keyframes": 6852,
+      "est_camera_frames": 41112,
+      "est_radar_sweeps": 34260,
+      "night_scenes": 85,
+      "rain_scenes": 50,
+      "night_rain_scenes": 16,
+      "day_dry_scenes": 51,
+      "cities": [
+        "boston",
+        "singapore"
+      ],
+      "locations": [
+        "boston-seaport",
+        "singapore-hollandvillage",
+        "singapore-queenstown"
+      ],
+      "both_local_present": false,
+      "diversity_score": 440.5
+    },
+    {
+      "parts": [
+        9,
+        10
+      ],
+      "blobs": [
+        "v1.0-trainval09_blobs.tgz",
+        "v1.0-trainval10_blobs.tgz"
+      ],
+      "total_scenes": 170,
+      "total_keyframes": 6858,
+      "est_camera_frames": 41148,
+      "est_radar_sweeps": 34290,
+      "night_scenes": 99,
+      "rain_scenes": 38,
+      "night_rain_scenes": 16,
+      "day_dry_scenes": 49,
+      "cities": [
+        "boston",
+        "singapore"
+      ],
+      "locations": [
+        "boston-seaport",
+        "singapore-hollandvillage",
+        "singapore-onenorth",
+        "singapore-queenstown"
+      ],
+      "both_local_present": false,
+      "diversity_score": 409.9
+    },
+    {
+      "parts": [
+        1,
+        10
+      ],
+      "blobs": [
+        "v1.0-trainval01_blobs.tgz",
+        "v1.0-trainval10_blobs.tgz"
+      ],
+      "total_scenes": 170,
+      "total_keyframes": 6796,
+      "est_camera_frames": 40776,
+      "est_radar_sweeps": 33980,
+      "night_scenes": 85,
+      "rain_scenes": 16,
+      "night_rain_scenes": 16,
+      "day_dry_scenes": 85,
+      "cities": [
+        "boston",
+        "singapore"
+      ],
+      "locations": [
+        "boston-seaport",
+        "singapore-hollandvillage",
+        "singapore-onenorth",
+        "singapore-queenstown"
+      ],
+      "both_local_present": false,
+      "diversity_score": 294.3
+    }
+  ]
+}

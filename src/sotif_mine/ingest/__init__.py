@@ -8,6 +8,7 @@ from sotif_mine.ingest.downloader import (
 from sotif_mine.ingest.extractor import (
     ExtractionSummary,
     extract_selective,
+    extract_selective_many,
     should_extract_member,
 )
 from sotif_mine.ingest.kinematics import compute_channel_kinematics, quaternion_to_yaw
@@ -46,6 +47,7 @@ __all__ = [
     "compute_channel_kinematics",
     "download_archive",
     "extract_selective",
+    "extract_selective_many",
     "ingest_dual_stores",
     "ingest_eval_store",
     "ingest_runtime_store",

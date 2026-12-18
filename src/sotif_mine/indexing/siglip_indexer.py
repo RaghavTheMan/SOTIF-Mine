@@ -3,10 +3,15 @@
 from __future__ import annotations
 
 import gc
+import json
 import math
+import os
+import re
+import sys
 import time
 from collections import defaultdict
 from collections.abc import Mapping, Sequence
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Protocol
@@ -277,14 +282,66 @@ class IndexingSummary:
     peak_rss_mb: float
     elapsed_sec: float
     lance_dir: str
+    scenes_skipped: int = 0
 
 
 def _sql_escape(value: str) -> str:
     return value.replace("'", "''")
 
 
+def _safe_slug(value: str) -> str:
+    return re.sub(r"[^a-zA-Z0-9_-]+", "_", value).strip("_") or "default"
+
+
 def _table_exists(db: lancedb.DBConnection, table_name: str) -> bool:
     return bool(db.table_exists([table_name]))
+
+
+def _load_rgb_image(path: Path) -> Image.Image:
+    with Image.open(path) as im:
+        return im.convert("RGB")
+
+
+def _load_index_checkpoint(
+    ckpt_path: Path,
+    *,
+    version: str,
+    model_id: str,
+    max_rois_per_frame: int,
+) -> list[str]:
+    if not ckpt_path.is_file():
+        return []
+    try:
+        data = json.loads(ckpt_path.read_text(encoding="utf-8"))
+        if (
+            data.get("version") == version
+            and data.get("model_id") == model_id
+            and int(data.get("max_rois_per_frame", -1)) == int(max_rois_per_frame)
+            and isinstance(data.get("completed_scenes"), list)
+        ):
+            return [str(s) for s in data["completed_scenes"]]
+    except Exception:  # noqa: BLE001
+        return []
+    return []
+
+
+def _write_index_checkpoint(
+    ckpt_path: Path,
+    *,
+    version: str,
+    model_id: str,
+    max_rois_per_frame: int,
+    completed_scenes: list[str],
+) -> None:
+    tmp_path = ckpt_path.with_suffix(".json.tmp")
+    payload = {
+        "version": version,
+        "model_id": model_id,
+        "max_rois_per_frame": int(max_rois_per_frame),
+        "completed_scenes": completed_scenes,
+    }
+    tmp_path.write_text(json.dumps(payload, indent=2), encoding="utf-8")
+    os.replace(tmp_path, ckpt_path)
 
 
 def _encode_batched(
@@ -305,6 +362,19 @@ def _encode_batched(
     return rows
 
 
+def _count_version_rows(table: lancedb.table.Table | None, version_pred: str) -> int:
+    if table is None:
+        return 0
+    try:
+        return int(table.count_rows(filter=version_pred))
+    except TypeError:
+        tbl = table.to_arrow()
+        if tbl.num_rows == 0:
+            return 0
+        # Fallback filter if LanceDB version does not accept filter= in count_rows
+        return len(table.search().where(version_pred).to_list())
+
+
 def index_siglip_embeddings(
     extracted_root: Path,
     runtime_db_path: Path,
@@ -319,15 +389,19 @@ def index_siglip_embeddings(
     max_frames: int | None = None,
     flush_interval_frames: int = 128,
     overwrite: bool = False,
+    resume: bool = False,
+    checkpoint_scenes: int = 5,
+    num_io_workers: int = 4,
     encoder: ImageEncoder | None = None,
 ) -> IndexingSummary:
     """Index full camera frames and top-K salient conflict ROIs into disk-backed LanceDB."""
     if max_rois_per_frame < 1:
         raise ValueError(f"max_rois_per_frame must be >= 1, got {max_rois_per_frame}")
+    _ = flush_interval_frames
 
     safe_db_path = assert_runtime_path_allowed(runtime_db_path)
     safe_lance_dir = assert_runtime_path_allowed(lance_dir)
-    safe_lance_dir.parent.mkdir(parents=True, exist_ok=True)
+    safe_lance_dir.mkdir(parents=True, exist_ok=True)
 
     t0 = time.perf_counter()
     proc = psutil.Process()
@@ -342,7 +416,6 @@ def index_siglip_embeddings(
             """
         ).fetchone()
         if init_runtime_schema_check is None or int(init_runtime_schema_check[0]) < 2:
-            # Ensure schema exists if DB was freshly created without tables.
             conn.close()
             rw_conn = duckdb.connect(str(safe_db_path))
             try:
@@ -401,6 +474,69 @@ def index_siglip_embeddings(
             peak_rss_mb=round(peak_rss_mb, 2),
             elapsed_sec=round(time.perf_counter() - t0, 3),
             lance_dir=str(safe_lance_dir),
+            scenes_skipped=0,
+        )
+
+    frames_by_scene: dict[str, list[tuple[Any, ...]]] = defaultdict(list)
+    scene_order: list[str] = []
+    for row in frame_rows:
+        sc_tok = str(row[2])
+        if sc_tok not in frames_by_scene:
+            scene_order.append(sc_tok)
+        frames_by_scene[sc_tok].append(row)
+
+    db = lancedb.connect(str(safe_lance_dir))
+    escaped_version = _sql_escape(version)
+    version_pred = f"dataset_version = '{escaped_version}'"
+    ckpt_path = safe_lance_dir / f".index_checkpoint_{_safe_slug(version)}.json"
+
+    can_resume = bool(resume and not overwrite and max_frames is None)
+    completed_list: list[str] = []
+    if can_resume and _table_exists(db, FRAME_VECTORS_TABLE):
+        completed_list = _load_index_checkpoint(
+            ckpt_path,
+            version=version,
+            model_id=model_id,
+            max_rois_per_frame=max_rois_per_frame,
+        )
+    elif ckpt_path.is_file() and (overwrite or not can_resume):
+        ckpt_path.unlink(missing_ok=True)
+
+    completed_set = set(completed_list)
+    pending_scenes = [s for s in scene_order if s not in completed_set]
+    scenes_skipped = len(scene_order) - len(pending_scenes)
+
+    if can_resume and not pending_scenes:
+        frame_table = db.open_table(FRAME_VECTORS_TABLE)
+        roi_table = (
+            db.open_table(ROI_VECTORS_TABLE) if _table_exists(db, ROI_VECTORS_TABLE) else None
+        )
+        frames_indexed = _count_version_rows(frame_table, version_pred)
+        rois_indexed = _count_version_rows(roi_table, version_pred)
+        emb_dim = 768
+        try:
+            vec_field = frame_table.schema.field("vector")
+            if hasattr(vec_field.type, "list_size"):
+                emb_dim = int(vec_field.type.list_size)
+        except Exception:  # noqa: BLE001
+            pass
+        return IndexingSummary(
+            dataset_version=version,
+            model_id=model_id,
+            device="cached",
+            fp16=fp16,
+            embedding_dim=emb_dim,
+            max_rois_per_frame=max_rois_per_frame,
+            frames_indexed=frames_indexed,
+            rois_indexed=rois_indexed,
+            total_observable_conflicts=total_observable_conflicts,
+            excluded_cross_modal_matches=excluded_cross_modal,
+            peak_vram_mb=0.0,
+            peak_vram_reserved_mb=0.0,
+            peak_rss_mb=round(peak_rss_mb, 2),
+            elapsed_sec=round(time.perf_counter() - t0, 3),
+            lance_dir=str(safe_lance_dir),
+            scenes_skipped=scenes_skipped,
         )
 
     owns_encoder = encoder is None
@@ -411,19 +547,23 @@ def index_siglip_embeddings(
     f_schema = frame_vectors_schema(emb_dim)
     r_schema = roi_vectors_schema(emb_dim)
 
-    db = lancedb.connect(str(safe_lance_dir))
-    escaped_version = _sql_escape(version)
-    version_pred = f"dataset_version = '{escaped_version}'"
-
     if overwrite:
         for tbl_name in (FRAME_VECTORS_TABLE, ROI_VECTORS_TABLE):
             if _table_exists(db, tbl_name):
                 db.drop_table(tbl_name)
-    else:
+        completed_list = []
+        completed_set = set()
+        pending_scenes = list(scene_order)
+        scenes_skipped = 0
+    elif not can_resume or not completed_list:
         for tbl_name in (FRAME_VECTORS_TABLE, ROI_VECTORS_TABLE):
             if _table_exists(db, tbl_name):
                 tbl = db.open_table(tbl_name)
                 tbl.delete(version_pred)
+        completed_list = []
+        completed_set = set()
+        pending_scenes = list(scene_order)
+        scenes_skipped = 0
 
     frame_table = (
         db.open_table(FRAME_VECTORS_TABLE) if _table_exists(db, FRAME_VECTORS_TABLE) else None
@@ -432,155 +572,212 @@ def index_siglip_embeddings(
         db.open_table(ROI_VECTORS_TABLE) if _table_exists(db, ROI_VECTORS_TABLE) else None
     )
 
-    frames_indexed = 0
-    rois_indexed = 0
-    chunk_step = max(1, flush_interval_frames)
+    pending_frames_total = sum(len(frames_by_scene[s]) for s in pending_scenes)
+    pending_frames_done = 0
+    ckpt_step = max(1, checkpoint_scenes)
+    io_workers = max(1, num_io_workers)
 
     conn = duckdb.connect(str(safe_db_path), read_only=True)
     try:
-        for start in range(0, len(frame_rows), chunk_step):
-            chunk_frames = frame_rows[start : start + chunk_step]
-            sd_tokens = [str(r[0]) for r in chunk_frames]
-            placeholders = ", ".join(["?"] * len(sd_tokens))
+        with ThreadPoolExecutor(max_workers=io_workers) as io_pool:
+            for g_start in range(0, len(pending_scenes), ckpt_step):
+                scene_group = pending_scenes[g_start : g_start + ckpt_step]
+                chunk_frames = [
+                    row for sc_tok in scene_group for row in frames_by_scene[sc_tok]
+                ]
+                sd_tokens = [str(r[0]) for r in chunk_frames]
+                placeholders = ", ".join(["?"] * len(sd_tokens))
 
-            conflict_rows = conn.execute(
-                f"""
-                SELECT
-                    conflict_id, sample_data_token, sample_token, scene_token,
-                    camera_channel, conflict_type, class_name,
-                    roi_x1, roi_y1, roi_x2, roi_y2,
-                    range_m, speed_comp_mps, max_rcs, det_score,
-                    cluster_point_count, valid_point_count, dominant_invalid_state
-                FROM projected_conflicts
-                WHERE dataset_version = ?
-                  AND sample_data_token IN ({placeholders})
-                  AND conflict_type IN ('UNMATCHED_RADAR_IN_FRUSTUM', 'UNMATCHED_CAMERA_DETECTION')
-                ORDER BY sample_data_token, conflict_id;
-                """,
-                [version, *sd_tokens],
-            ).fetchall()
+                conflict_rows = conn.execute(
+                    f"""
+                    SELECT
+                        conflict_id, sample_data_token, sample_token, scene_token,
+                        camera_channel, conflict_type, class_name,
+                        roi_x1, roi_y1, roi_x2, roi_y2,
+                        range_m, speed_comp_mps, max_rcs, det_score,
+                        cluster_point_count, valid_point_count, dominant_invalid_state
+                    FROM projected_conflicts
+                    WHERE dataset_version = ?
+                      AND sample_data_token IN ({placeholders})
+                      AND conflict_type IN (
+                          'UNMATCHED_RADAR_IN_FRUSTUM',
+                          'UNMATCHED_CAMERA_DETECTION'
+                      )
+                    ORDER BY sample_data_token, conflict_id;
+                    """,
+                    [version, *sd_tokens],
+                ).fetchall()
 
-            conflicts_by_frame: dict[str, list[dict[str, Any]]] = defaultdict(list)
-            for cr in conflict_rows:
-                conflicts_by_frame[str(cr[1])].append(
-                    {
-                        "conflict_id": str(cr[0]),
-                        "sample_data_token": str(cr[1]),
-                        "sample_token": str(cr[2]),
-                        "scene_token": str(cr[3]),
-                        "camera_channel": str(cr[4]),
-                        "conflict_type": str(cr[5]),
-                        "class_name": str(cr[6]) if cr[6] is not None else None,
-                        "roi_x1": float(cr[7]),
-                        "roi_y1": float(cr[8]),
-                        "roi_x2": float(cr[9]),
-                        "roi_y2": float(cr[10]),
-                        "range_m": float(cr[11]) if cr[11] is not None else None,
-                        "speed_comp_mps": float(cr[12]) if cr[12] is not None else None,
-                        "max_rcs": float(cr[13]) if cr[13] is not None else None,
-                        "det_score": float(cr[14]) if cr[14] is not None else None,
-                        "cluster_point_count": int(cr[15]) if cr[15] is not None else None,
-                        "valid_point_count": int(cr[16]) if cr[16] is not None else None,
-                        "dominant_invalid_state": int(cr[17]) if cr[17] is not None else None,
-                    }
-                )
-
-            frame_items: list[tuple[dict[str, Any], Image.Image]] = []
-            roi_items: list[tuple[dict[str, Any], Image.Image]] = []
-
-            for sd_tok, sample_tok, scene_tok, channel, ts, filename in chunk_frames:
-                sd_str = str(sd_tok)
-                img_path = extracted_root / str(filename)
-                with Image.open(img_path) as im:
-                    rgb_img = im.convert("RGB")
-
-                frame_meta = {
-                    "sample_data_token": sd_str,
-                    "sample_token": str(sample_tok),
-                    "scene_token": str(scene_tok),
-                    "dataset_version": version,
-                    "channel": str(channel),
-                    "timestamp": int(ts),
-                    "filename": str(filename),
-                    "model_id": model_id,
-                }
-                frame_items.append((frame_meta, rgb_img))
-
-                top_conflicts = select_salient_conflicts(
-                    conflicts_by_frame.get(sd_str, []),
-                    max_rois_per_frame=max_rois_per_frame,
-                )
-                for cf in top_conflicts:
-                    crop = crop_roi_image(
-                        rgb_img,
-                        float(cf["roi_x1"]),
-                        float(cf["roi_y1"]),
-                        float(cf["roi_x2"]),
-                        float(cf["roi_y2"]),
+                conflicts_by_frame: dict[str, list[dict[str, Any]]] = defaultdict(list)
+                for cr in conflict_rows:
+                    conflicts_by_frame[str(cr[1])].append(
+                        {
+                            "conflict_id": str(cr[0]),
+                            "sample_data_token": str(cr[1]),
+                            "sample_token": str(cr[2]),
+                            "scene_token": str(cr[3]),
+                            "camera_channel": str(cr[4]),
+                            "conflict_type": str(cr[5]),
+                            "class_name": str(cr[6]) if cr[6] is not None else None,
+                            "roi_x1": float(cr[7]),
+                            "roi_y1": float(cr[8]),
+                            "roi_x2": float(cr[9]),
+                            "roi_y2": float(cr[10]),
+                            "range_m": float(cr[11]) if cr[11] is not None else None,
+                            "speed_comp_mps": float(cr[12]) if cr[12] is not None else None,
+                            "max_rcs": float(cr[13]) if cr[13] is not None else None,
+                            "det_score": float(cr[14]) if cr[14] is not None else None,
+                            "cluster_point_count": int(cr[15]) if cr[15] is not None else None,
+                            "valid_point_count": int(cr[16]) if cr[16] is not None else None,
+                            "dominant_invalid_state": int(cr[17]) if cr[17] is not None else None,
+                        }
                     )
-                    if crop is None:
-                        continue
-                    roi_meta = {
-                        "conflict_id": str(cf["conflict_id"]),
+
+                img_paths = [extracted_root / str(r[5]) for r in chunk_frames]
+                if io_workers > 1 and len(img_paths) > 1:
+                    loaded_imgs = list(io_pool.map(_load_rgb_image, img_paths))
+                else:
+                    loaded_imgs = [_load_rgb_image(p) for p in img_paths]
+
+                frame_items: list[tuple[dict[str, Any], Image.Image]] = []
+                roi_items: list[tuple[dict[str, Any], Image.Image]] = []
+
+                for (sd_tok, sample_tok, scene_tok, channel, ts, filename), rgb_img in zip(
+                    chunk_frames, loaded_imgs, strict=True
+                ):
+                    sd_str = str(sd_tok)
+                    frame_meta = {
                         "sample_data_token": sd_str,
-                        "sample_token": str(cf["sample_token"]),
-                        "scene_token": str(cf["scene_token"]),
+                        "sample_token": str(sample_tok),
+                        "scene_token": str(scene_tok),
                         "dataset_version": version,
-                        "camera_channel": str(cf["camera_channel"]),
-                        "conflict_type": str(cf["conflict_type"]),
-                        "class_name": cf["class_name"],
-                        "salience_score": float(cf["salience_score"]),
-                        "roi_x1": float(cf["roi_x1"]),
-                        "roi_y1": float(cf["roi_y1"]),
-                        "roi_x2": float(cf["roi_x2"]),
-                        "roi_y2": float(cf["roi_y2"]),
-                        "range_m": cf["range_m"],
-                        "speed_comp_mps": cf["speed_comp_mps"],
-                        "max_rcs": cf["max_rcs"],
-                        "det_score": cf["det_score"],
+                        "channel": str(channel),
+                        "timestamp": int(ts),
+                        "filename": str(filename),
                         "model_id": model_id,
                     }
-                    roi_items.append((roi_meta, crop))
+                    frame_items.append((frame_meta, rgb_img))
 
-            encoded_frames = _encode_batched(active_encoder, frame_items, batch_size=batch_size)
-            encoded_rois = _encode_batched(active_encoder, roi_items, batch_size=roi_batch_size)
-
-            for _, im_obj in frame_items:
-                im_obj.close()
-            for _, im_obj in roi_items:
-                im_obj.close()
-            frame_items.clear()
-            roi_items.clear()
-
-            if encoded_frames:
-                pa_frames = pa.Table.from_pylist(encoded_frames, schema=f_schema)
-                if frame_table is None:
-                    frame_table = db.create_table(
-                        FRAME_VECTORS_TABLE, data=pa_frames, schema=f_schema, mode="overwrite"
+                    top_conflicts = select_salient_conflicts(
+                        conflicts_by_frame.get(sd_str, []),
+                        max_rois_per_frame=max_rois_per_frame,
                     )
-                else:
-                    frame_table.add(pa_frames)
-                frames_indexed += len(encoded_frames)
+                    for cf in top_conflicts:
+                        crop = crop_roi_image(
+                            rgb_img,
+                            float(cf["roi_x1"]),
+                            float(cf["roi_y1"]),
+                            float(cf["roi_x2"]),
+                            float(cf["roi_y2"]),
+                        )
+                        if crop is None:
+                            continue
+                        roi_meta = {
+                            "conflict_id": str(cf["conflict_id"]),
+                            "sample_data_token": sd_str,
+                            "sample_token": str(cf["sample_token"]),
+                            "scene_token": str(cf["scene_token"]),
+                            "dataset_version": version,
+                            "camera_channel": str(cf["camera_channel"]),
+                            "conflict_type": str(cf["conflict_type"]),
+                            "class_name": cf["class_name"],
+                            "salience_score": float(cf["salience_score"]),
+                            "roi_x1": float(cf["roi_x1"]),
+                            "roi_y1": float(cf["roi_y1"]),
+                            "roi_x2": float(cf["roi_x2"]),
+                            "roi_y2": float(cf["roi_y2"]),
+                            "range_m": cf["range_m"],
+                            "speed_comp_mps": cf["speed_comp_mps"],
+                            "max_rcs": cf["max_rcs"],
+                            "det_score": cf["det_score"],
+                            "model_id": model_id,
+                        }
+                        roi_items.append((roi_meta, crop))
 
-            if encoded_rois:
-                pa_rois = pa.Table.from_pylist(encoded_rois, schema=r_schema)
-                if roi_table is None:
-                    roi_table = db.create_table(
-                        ROI_VECTORS_TABLE, data=pa_rois, schema=r_schema, mode="overwrite"
+                encoded_frames = _encode_batched(active_encoder, frame_items, batch_size=batch_size)
+                encoded_rois = _encode_batched(active_encoder, roi_items, batch_size=roi_batch_size)
+
+                for _, im_obj in frame_items:
+                    im_obj.close()
+                for _, im_obj in roi_items:
+                    im_obj.close()
+                frame_items.clear()
+                roi_items.clear()
+
+                # Delete any partial rows for these scene tokens before appending (crash-safe).
+                escaped_scenes = ", ".join(f"'{_sql_escape(s)}'" for s in scene_group)
+                scene_pred = f"{version_pred} AND scene_token IN ({escaped_scenes})"
+                if can_resume:
+                    if frame_table is not None:
+                        frame_table.delete(scene_pred)
+                    if roi_table is not None:
+                        roi_table.delete(scene_pred)
+
+                if encoded_frames:
+                    pa_frames = pa.Table.from_pylist(encoded_frames, schema=f_schema)
+                    if frame_table is None:
+                        frame_table = db.create_table(
+                            FRAME_VECTORS_TABLE, data=pa_frames, schema=f_schema, mode="overwrite"
+                        )
+                    else:
+                        frame_table.add(pa_frames)
+
+                if encoded_rois:
+                    pa_rois = pa.Table.from_pylist(encoded_rois, schema=r_schema)
+                    if roi_table is None:
+                        roi_table = db.create_table(
+                            ROI_VECTORS_TABLE, data=pa_rois, schema=r_schema, mode="overwrite"
+                        )
+                    else:
+                        roi_table.add(pa_rois)
+
+                if max_frames is None:
+                    for sc_tok in scene_group:
+                        if sc_tok not in completed_set:
+                            completed_set.add(sc_tok)
+                            completed_list.append(sc_tok)
+                    _write_index_checkpoint(
+                        ckpt_path,
+                        version=version,
+                        model_id=model_id,
+                        max_rois_per_frame=max_rois_per_frame,
+                        completed_scenes=completed_list,
                     )
-                else:
-                    roi_table.add(pa_rois)
-                rois_indexed += len(encoded_rois)
 
-            rss_now = proc.memory_info().rss / (1024.0 * 1024.0)
-            if rss_now > peak_rss_mb:
-                peak_rss_mb = rss_now
+                pending_frames_done += len(chunk_frames)
+                rss_now = proc.memory_info().rss / (1024.0 * 1024.0)
+                if rss_now > peak_rss_mb:
+                    peak_rss_mb = rss_now
+
+                scenes_done_now = min(len(pending_scenes), g_start + len(scene_group))
+                elapsed = max(1e-6, time.perf_counter() - t0)
+                fps = pending_frames_done / elapsed
+                eta_s = (pending_frames_total - pending_frames_done) / max(fps, 1e-6)
+                print(
+                    f"[index:{version}] scenes={scenes_done_now}/{len(pending_scenes)} "
+                    f"(skipped={scenes_skipped}) "
+                    f"frames={pending_frames_done}/{pending_frames_total} "
+                    f"fps={fps:.1f} eta={eta_s:.0f}s rss={rss_now:.0f}MB",
+                    file=sys.stderr,
+                )
     finally:
         conn.close()
 
     if roi_table is None:
         empty_rois = pa.Table.from_pylist([], schema=r_schema)
-        db.create_table(ROI_VECTORS_TABLE, data=empty_rois, schema=r_schema, mode="overwrite")
+        roi_table = db.create_table(
+            ROI_VECTORS_TABLE, data=empty_rois, schema=r_schema, mode="overwrite"
+        )
+
+    for tbl in (frame_table, roi_table):
+        if tbl is not None and hasattr(tbl, "optimize"):
+            try:
+                tbl.optimize()
+            except Exception:  # noqa: BLE001
+                pass
+
+    frames_indexed = _count_version_rows(frame_table, version_pred)
+    rois_indexed = _count_version_rows(roi_table, version_pred)
 
     use_cuda = owns_encoder and torch.cuda.is_available()
     peak_vram_mb = (
@@ -615,4 +812,5 @@ def index_siglip_embeddings(
         peak_rss_mb=round(peak_rss_mb, 2),
         elapsed_sec=round(time.perf_counter() - t0, 3),
         lance_dir=str(safe_lance_dir),
+        scenes_skipped=scenes_skipped,
     )

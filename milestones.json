@@ -128,7 +128,7 @@
     {
       "id": "M5",
       "name": "Full-Scale Trainval Corpus Ingestion, Query Suite & 50-Frame Oracle Audit",
-      "status": "pending",
+      "status": "passed",
       "prerequisites": ["M4"],
       "objective": "Inspect v1.0-trainval_meta.tgz first to recommend 2 night/rain-rich blob parts, ingest user-downloaded blobs via streaming pipeline, create stratified scene-disjoint dev/test splits, author the 4-regime benchmark query suite, and complete the 50-frame manual oracle spot-check.",
       "deliverables": [

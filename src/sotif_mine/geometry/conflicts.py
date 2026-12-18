@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import sys
 from collections import defaultdict
 from dataclasses import dataclass
 from pathlib import Path
@@ -635,6 +636,15 @@ def build_runtime_conflicts(
                 _bulk_insert_arrow(
                     conn, "projected_conflicts", batch_conflict_rows, _PROJECTED_CONFLICT_SCHEMA
                 )
+                done_samples = min(len(sample_tokens), start + len(batch_samples))
+                chunk_idx = (start // max(1, chunk_samples)) + 1
+                if chunk_idx % 10 == 0 or done_samples == len(sample_tokens):
+                    print(
+                        f"[build-conflicts:runtime:{version}] "
+                        f"samples={done_samples}/{len(sample_tokens)} "
+                        f"clusters={total_clusters} conflicts={total_conflicts}",
+                        file=sys.stderr,
+                    )
 
             conn.commit()
         except Exception:

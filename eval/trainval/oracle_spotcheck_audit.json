@@ -1,0 +1,256 @@
+{
+  "schema_version": "1.0",
+  "dataset_version": "v1.0-trainval",
+  "reviewer": "human",
+  "exported_at": "2026-12-18T15:25:14.305Z",
+  "spotcheck_path": "G:\\My Projects innit\\WNC3\\eval\\trainval\\oracle_spotcheck_50.json",
+  "manifest_path": "G:\\My Projects innit\\WNC3\\eval\\trainval\\oracle_spotcheck_manifest.json",
+  "total": 50,
+  "reviewed": 50,
+  "correct": 39,
+  "incorrect": 4,
+  "uncertain": 7,
+  "decided": 43,
+  "decided_precision": 0.907,
+  "decided_wilson_95_ci": [
+    0.784,
+    0.9632
+  ],
+  "strict_all_frame_rate": 0.78,
+  "strict_wilson_95_ci": [
+    0.6476,
+    0.8725
+  ],
+  "passes_85pct_gate": true,
+  "per_label": {
+    "CAMERA_MISS_RADAR_CATCH": {
+      "total": 15,
+      "correct": 13,
+      "incorrect": 0,
+      "uncertain": 2,
+      "decided": 13,
+      "decided_precision": 1.0,
+      "decided_wilson_95_ci": [
+        0.7719,
+        1.0
+      ],
+      "strict_all_frame_rate": 0.8667
+    },
+    "RADAR_GHOST_CLUTTER": {
+      "total": 15,
+      "correct": 11,
+      "incorrect": 1,
+      "uncertain": 3,
+      "decided": 12,
+      "decided_precision": 0.9167,
+      "decided_wilson_95_ci": [
+        0.6461,
+        0.9851
+      ],
+      "strict_all_frame_rate": 0.7333
+    },
+    "RADAR_MISS_CAMERA_CATCH": {
+      "total": 10,
+      "correct": 8,
+      "incorrect": 2,
+      "uncertain": 0,
+      "decided": 10,
+      "decided_precision": 0.8,
+      "decided_wilson_95_ci": [
+        0.4902,
+        0.9433
+      ],
+      "strict_all_frame_rate": 0.8
+    },
+    "CONSISTENT_AGREEMENT": {
+      "total": 5,
+      "correct": 3,
+      "incorrect": 1,
+      "uncertain": 1,
+      "decided": 4,
+      "decided_precision": 0.75,
+      "decided_wilson_95_ci": [
+        0.3006,
+        0.9544
+      ],
+      "strict_all_frame_rate": 0.6
+    },
+    "EXCLUDED_UNMAPPED_OBJECT": {
+      "total": 5,
+      "correct": 4,
+      "incorrect": 0,
+      "uncertain": 1,
+      "decided": 4,
+      "decided_precision": 1.0,
+      "decided_wilson_95_ci": [
+        0.5101,
+        1.0
+      ],
+      "strict_all_frame_rate": 0.8
+    }
+  },
+  "per_condition": {
+    "day_dry": {
+      "total": 11,
+      "correct": 11,
+      "incorrect": 0,
+      "uncertain": 0
+    },
+    "day_rain": {
+      "total": 13,
+      "correct": 12,
+      "incorrect": 1,
+      "uncertain": 0
+    },
+    "night_dry": {
+      "total": 13,
+      "correct": 9,
+      "incorrect": 2,
+      "uncertain": 2
+    },
+    "night_rain": {
+      "total": 13,
+      "correct": 7,
+      "incorrect": 1,
+      "uncertain": 5
+    }
+  },
+  "flagged_items": [
+    {
+      "spotcheck_id": "sc_03",
+      "spotcheck_idx": 3,
+      "verdict": "uncertain",
+      "oracle_label": "CAMERA_MISS_RADAR_CATCH",
+      "oracle_reason": "visible_canonical_gt_missed_by_camera",
+      "condition": "night_rain",
+      "scene_name": "scene-1067",
+      "camera_channel": "CAM_FRONT",
+      "split": "dev",
+      "note": ""
+    },
+    {
+      "spotcheck_id": "sc_12",
+      "spotcheck_idx": 12,
+      "verdict": "uncertain",
+      "oracle_label": "CAMERA_MISS_RADAR_CATCH",
+      "oracle_reason": "visible_canonical_gt_missed_by_camera",
+      "condition": "night_rain",
+      "scene_name": "scene-1107",
+      "camera_channel": "CAM_BACK_RIGHT",
+      "split": "test",
+      "note": "My eyes can't differentiate clearly."
+    },
+    {
+      "spotcheck_id": "sc_22",
+      "spotcheck_idx": 22,
+      "verdict": "uncertain",
+      "oracle_label": "RADAR_GHOST_CLUTTER",
+      "oracle_reason": "no_gt_object_within_eval_radius",
+      "condition": "night_rain",
+      "scene_name": "scene-1065",
+      "camera_channel": "CAM_BACK",
+      "split": "test",
+      "note": ""
+    },
+    {
+      "spotcheck_id": "sc_25",
+      "spotcheck_idx": 25,
+      "verdict": "incorrect",
+      "oracle_label": "RADAR_GHOST_CLUTTER",
+      "oracle_reason": "no_gt_object_within_eval_radius",
+      "condition": "night_dry",
+      "scene_name": "scene-1014",
+      "camera_channel": "CAM_FRONT_RIGHT",
+      "split": "test",
+      "note": ""
+    },
+    {
+      "spotcheck_id": "sc_27",
+      "spotcheck_idx": 27,
+      "verdict": "uncertain",
+      "oracle_label": "RADAR_GHOST_CLUTTER",
+      "oracle_reason": "no_gt_object_within_eval_radius",
+      "condition": "night_dry",
+      "scene_name": "scene-1051",
+      "camera_channel": "CAM_BACK",
+      "split": "dev",
+      "note": ""
+    },
+    {
+      "spotcheck_id": "sc_30",
+      "spotcheck_idx": 30,
+      "verdict": "uncertain",
+      "oracle_label": "RADAR_GHOST_CLUTTER",
+      "oracle_reason": "no_gt_object_within_eval_radius",
+      "condition": "night_rain",
+      "scene_name": "scene-1060",
+      "camera_channel": "CAM_FRONT",
+      "split": "test",
+      "note": ""
+    },
+    {
+      "spotcheck_id": "sc_35",
+      "spotcheck_idx": 35,
+      "verdict": "incorrect",
+      "oracle_label": "RADAR_MISS_CAMERA_CATCH",
+      "oracle_reason": "visible_canonical_gt_missed_by_radar",
+      "condition": "night_dry",
+      "scene_name": "scene-1045",
+      "camera_channel": "CAM_FRONT",
+      "split": "test",
+      "note": "2D depth-overlap mismatch: foreground DET:car paired with occluded background GT:bus (v2)"
+    },
+    {
+      "spotcheck_id": "sc_37",
+      "spotcheck_idx": 37,
+      "verdict": "incorrect",
+      "oracle_label": "RADAR_MISS_CAMERA_CATCH",
+      "oracle_reason": "visible_canonical_gt_missed_by_radar",
+      "condition": "night_rain",
+      "scene_name": "scene-1053",
+      "camera_channel": "CAM_BACK_RIGHT",
+      "split": "test",
+      "note": "Fast-passing motion blur / radar-camera timestamp lag shifted radar dot just outside DET box"
+    },
+    {
+      "spotcheck_id": "sc_42",
+      "spotcheck_idx": 42,
+      "verdict": "uncertain",
+      "oracle_label": "CONSISTENT_AGREEMENT",
+      "oracle_reason": "cross_modal_verified_canonical_gt",
+      "condition": "night_dry",
+      "scene_name": "scene-1008",
+      "camera_channel": "CAM_FRONT",
+      "split": "dev",
+      "note": "Too dark under overhang to confirm rider vs parked scooter; also 9.1m vs 37.6m radar depth ambiguity"
+    },
+    {
+      "spotcheck_id": "sc_45",
+      "spotcheck_idx": 45,
+      "verdict": "incorrect",
+      "oracle_label": "CONSISTENT_AGREEMENT",
+      "oracle_reason": "radar_present_in_bev_margin",
+      "condition": "day_rain",
+      "scene_name": "scene-0632",
+      "camera_channel": "CAM_FRONT_RIGHT",
+      "split": "dev",
+      "note": "R=0 and no radar on car; 51.3m return above roof triggered bev_margin false agreement"
+    },
+    {
+      "spotcheck_id": "sc_49",
+      "spotcheck_idx": 49,
+      "verdict": "uncertain",
+      "oracle_label": "EXCLUDED_UNMAPPED_OBJECT",
+      "oracle_reason": "barrier_cone_exclusion_mask",
+      "condition": "night_rain",
+      "scene_name": "scene-1081",
+      "camera_channel": "CAM_BACK_LEFT",
+      "split": "test",
+      "note": "Pitch-black night rain (luma=10.58); L=43/R=3/22.5 dBsm confirms solid roadside object"
+    }
+  ],
+  "caveats": [
+    "Single-annotator 50-frame visual audit across 50 unique scenes.",
+    "Observed edge cases: 2D depth-overlap occlusion (sc_35), motion-blur/radar-camera timestamp lag (sc_37), bev_margin false agreement (sc_45), and dark/low-luma night visual ambiguity (7/7 uncertain frames at night, 5/7 in night_rain)."
+  ]
+}

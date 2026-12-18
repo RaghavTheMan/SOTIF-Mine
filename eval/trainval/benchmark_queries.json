@@ -1,0 +1,1068 @@
+{
+  "schema_version": "1.0",
+  "dataset_version": "v1.0-trainval",
+  "total_queries": 80,
+  "regime_counts": {
+    "cross_modal_conflict": 20,
+    "kinematic_radar": 20,
+    "unanswerable_abstention": 20,
+    "visual_semantic": 20
+  },
+  "queries": [
+    {
+      "query_id": "vis_01",
+      "regime": "visual_semantic",
+      "query_text": "dark night urban driving scene with headlights",
+      "expected_abstain": false,
+      "expected_abstention_reasons": [],
+      "target_oracle_labels": [],
+      "oracle_sql_template": "SELECT DISTINCT cf.sample_data_token FROM rt.camera_frames cf JOIN eval_scenes es ON es.scene_token = cf.scene_token AND es.dataset_version = cf.dataset_version WHERE cf.dataset_version = '{version}' AND es.split = '{split}' AND (es.is_night = true) ORDER BY cf.sample_data_token;",
+      "dev_gt_frame_count": 8196,
+      "test_gt_frame_count": 12324,
+      "notes": "Night frames across all camera channels."
+    },
+    {
+      "query_id": "vis_02",
+      "regime": "visual_semantic",
+      "query_text": "rainy wet road with raindrops on camera view",
+      "expected_abstain": false,
+      "expected_abstention_reasons": [],
+      "target_oracle_labels": [],
+      "oracle_sql_template": "SELECT DISTINCT cf.sample_data_token FROM rt.camera_frames cf JOIN eval_scenes es ON es.scene_token = cf.scene_token AND es.dataset_version = cf.dataset_version WHERE cf.dataset_version = '{version}' AND es.split = '{split}' AND (es.is_rain = true) ORDER BY cf.sample_data_token;",
+      "dev_gt_frame_count": 6792,
+      "test_gt_frame_count": 10674,
+      "notes": "Rainy scenes across all camera channels."
+    },
+    {
+      "query_id": "vis_03",
+      "regime": "visual_semantic",
+      "query_text": "nighttime rain driving on wet dark city street",
+      "expected_abstain": false,
+      "expected_abstention_reasons": [],
+      "target_oracle_labels": [],
+      "oracle_sql_template": "SELECT DISTINCT cf.sample_data_token FROM rt.camera_frames cf JOIN eval_scenes es ON es.scene_token = cf.scene_token AND es.dataset_version = cf.dataset_version WHERE cf.dataset_version = '{version}' AND es.split = '{split}' AND (es.is_night = true AND es.is_rain = true) ORDER BY cf.sample_data_token;",
+      "dev_gt_frame_count": 1440,
+      "test_gt_frame_count": 2412,
+      "notes": "Night + rain frames."
+    },
+    {
+      "query_id": "vis_04",
+      "regime": "visual_semantic",
+      "query_text": "bright daytime dry urban intersection",
+      "expected_abstain": false,
+      "expected_abstention_reasons": [],
+      "target_oracle_labels": [],
+      "oracle_sql_template": "SELECT DISTINCT cf.sample_data_token FROM rt.camera_frames cf JOIN eval_scenes es ON es.scene_token = cf.scene_token AND es.dataset_version = cf.dataset_version WHERE cf.dataset_version = '{version}' AND es.split = '{split}' AND (es.is_night = false AND es.is_rain = false AND cf.mean_luma >= 95.0) ORDER BY cf.sample_data_token;",
+      "dev_gt_frame_count": 2792,
+      "test_gt_frame_count": 3804,
+      "notes": "Bright dry daytime frames."
+    },
+    {
+      "query_id": "vis_05",
+      "regime": "visual_semantic",
+      "query_text": "pedestrian crossing street at night",
+      "expected_abstain": false,
+      "expected_abstention_reasons": [],
+      "target_oracle_labels": [],
+      "oracle_sql_template": "SELECT DISTINCT cf.sample_data_token FROM rt.camera_frames cf JOIN eval_scenes es ON es.scene_token = cf.scene_token AND es.dataset_version = cf.dataset_version WHERE cf.dataset_version = '{version}' AND es.split = '{split}' AND (es.is_night = true AND EXISTS (SELECT 1 FROM gt_boxes_2d_proj g WHERE g.sample_data_token = cf.sample_data_token AND g.canonical_class = 'pedestrian' AND g.visibility_level >= 2 AND g.area_px >= 400.0 AND g.range_m <= 50.0)) ORDER BY cf.sample_data_token;",
+      "dev_gt_frame_count": 1519,
+      "test_gt_frame_count": 2259,
+      "notes": "Night frames containing visible nearby pedestrian GT."
+    },
+    {
+      "query_id": "vis_06",
+      "regime": "visual_semantic",
+      "query_text": "pedestrian walking in rain on wet sidewalk or street",
+      "expected_abstain": false,
+      "expected_abstention_reasons": [],
+      "target_oracle_labels": [],
+      "oracle_sql_template": "SELECT DISTINCT cf.sample_data_token FROM rt.camera_frames cf JOIN eval_scenes es ON es.scene_token = cf.scene_token AND es.dataset_version = cf.dataset_version WHERE cf.dataset_version = '{version}' AND es.split = '{split}' AND (es.is_rain = true AND EXISTS (SELECT 1 FROM gt_boxes_2d_proj g WHERE g.sample_data_token = cf.sample_data_token AND g.canonical_class = 'pedestrian' AND g.visibility_level >= 2 AND g.area_px >= 400.0 AND g.range_m <= 50.0)) ORDER BY cf.sample_data_token;",
+      "dev_gt_frame_count": 1042,
+      "test_gt_frame_count": 1673,
+      "notes": "Rain frames containing visible nearby pedestrian GT."
+    },
+    {
+      "query_id": "vis_07",
+      "regime": "visual_semantic",
+      "query_text": "multiple pedestrians in dense urban crosswalk or sidewalk",
+      "expected_abstain": false,
+      "expected_abstention_reasons": [],
+      "target_oracle_labels": [],
+      "oracle_sql_template": "SELECT DISTINCT cf.sample_data_token FROM rt.camera_frames cf JOIN eval_scenes es ON es.scene_token = cf.scene_token AND es.dataset_version = cf.dataset_version WHERE cf.dataset_version = '{version}' AND es.split = '{split}' AND ((SELECT COUNT(*) FROM gt_boxes_2d_proj g WHERE g.sample_data_token = cf.sample_data_token AND g.canonical_class = 'pedestrian' AND g.visibility_level >= 2 AND g.area_px >= 300.0) >= 3) ORDER BY cf.sample_data_token;",
+      "dev_gt_frame_count": 858,
+      "test_gt_frame_count": 1183,
+      "notes": "Frames with >= 3 visible pedestrian GT boxes."
+    },
+    {
+      "query_id": "vis_08",
+      "regime": "visual_semantic",
+      "query_text": "bicycle rider on city road",
+      "expected_abstain": false,
+      "expected_abstention_reasons": [],
+      "target_oracle_labels": [],
+      "oracle_sql_template": "SELECT DISTINCT cf.sample_data_token FROM rt.camera_frames cf JOIN eval_scenes es ON es.scene_token = cf.scene_token AND es.dataset_version = cf.dataset_version WHERE cf.dataset_version = '{version}' AND es.split = '{split}' AND (EXISTS (SELECT 1 FROM gt_boxes_2d_proj g WHERE g.sample_data_token = cf.sample_data_token AND g.canonical_class = 'bicycle' AND g.visibility_level >= 2 AND g.area_px >= 300.0 AND g.range_m <= 50.0)) ORDER BY cf.sample_data_token;",
+      "dev_gt_frame_count": 245,
+      "test_gt_frame_count": 494,
+      "notes": "Frames with visible bicycle GT."
+    },
+    {
+      "query_id": "vis_09",
+      "regime": "visual_semantic",
+      "query_text": "motorcycle rider in traffic lane",
+      "expected_abstain": false,
+      "expected_abstention_reasons": [],
+      "target_oracle_labels": [],
+      "oracle_sql_template": "SELECT DISTINCT cf.sample_data_token FROM rt.camera_frames cf JOIN eval_scenes es ON es.scene_token = cf.scene_token AND es.dataset_version = cf.dataset_version WHERE cf.dataset_version = '{version}' AND es.split = '{split}' AND (EXISTS (SELECT 1 FROM gt_boxes_2d_proj g WHERE g.sample_data_token = cf.sample_data_token AND g.canonical_class = 'motorcycle' AND g.visibility_level >= 2 AND g.area_px >= 300.0 AND g.range_m <= 50.0)) ORDER BY cf.sample_data_token;",
+      "dev_gt_frame_count": 812,
+      "test_gt_frame_count": 722,
+      "notes": "Frames with visible motorcycle GT."
+    },
+    {
+      "query_id": "vis_10",
+      "regime": "visual_semantic",
+      "query_text": "large city transit bus ahead in traffic",
+      "expected_abstain": false,
+      "expected_abstention_reasons": [],
+      "target_oracle_labels": [],
+      "oracle_sql_template": "SELECT DISTINCT cf.sample_data_token FROM rt.camera_frames cf JOIN eval_scenes es ON es.scene_token = cf.scene_token AND es.dataset_version = cf.dataset_version WHERE cf.dataset_version = '{version}' AND es.split = '{split}' AND (EXISTS (SELECT 1 FROM gt_boxes_2d_proj g WHERE g.sample_data_token = cf.sample_data_token AND g.canonical_class = 'bus' AND g.visibility_level >= 2 AND g.area_px >= 1200.0 AND g.range_m <= 60.0)) ORDER BY cf.sample_data_token;",
+      "dev_gt_frame_count": 1079,
+      "test_gt_frame_count": 1707,
+      "notes": "Frames with visible bus GT."
+    },
+    {
+      "query_id": "vis_11",
+      "regime": "visual_semantic",
+      "query_text": "heavy truck or construction vehicle in traffic",
+      "expected_abstain": false,
+      "expected_abstention_reasons": [],
+      "target_oracle_labels": [],
+      "oracle_sql_template": "SELECT DISTINCT cf.sample_data_token FROM rt.camera_frames cf JOIN eval_scenes es ON es.scene_token = cf.scene_token AND es.dataset_version = cf.dataset_version WHERE cf.dataset_version = '{version}' AND es.split = '{split}' AND (EXISTS (SELECT 1 FROM gt_boxes_2d_proj g WHERE g.sample_data_token = cf.sample_data_token AND g.canonical_class = 'truck' AND g.visibility_level >= 2 AND g.area_px >= 1200.0 AND g.range_m <= 60.0)) ORDER BY cf.sample_data_token;",
+      "dev_gt_frame_count": 3454,
+      "test_gt_frame_count": 5872,
+      "notes": "Frames with visible truck GT."
+    },
+    {
+      "query_id": "vis_12",
+      "regime": "visual_semantic",
+      "query_text": "truck driving at night with headlights and tail lights",
+      "expected_abstain": false,
+      "expected_abstention_reasons": [],
+      "target_oracle_labels": [],
+      "oracle_sql_template": "SELECT DISTINCT cf.sample_data_token FROM rt.camera_frames cf JOIN eval_scenes es ON es.scene_token = cf.scene_token AND es.dataset_version = cf.dataset_version WHERE cf.dataset_version = '{version}' AND es.split = '{split}' AND (es.is_night = true AND EXISTS (SELECT 1 FROM gt_boxes_2d_proj g WHERE g.sample_data_token = cf.sample_data_token AND g.canonical_class = 'truck' AND g.visibility_level >= 2 AND g.area_px >= 800.0)) ORDER BY cf.sample_data_token;",
+      "dev_gt_frame_count": 489,
+      "test_gt_frame_count": 366,
+      "notes": "Night frames with visible truck GT."
+    },
+    {
+      "query_id": "vis_13",
+      "regime": "visual_semantic",
+      "query_text": "traffic cones and road construction barriers along lane",
+      "expected_abstain": false,
+      "expected_abstention_reasons": [],
+      "target_oracle_labels": [],
+      "oracle_sql_template": "SELECT DISTINCT cf.sample_data_token FROM rt.camera_frames cf JOIN eval_scenes es ON es.scene_token = cf.scene_token AND es.dataset_version = cf.dataset_version WHERE cf.dataset_version = '{version}' AND es.split = '{split}' AND (EXISTS (SELECT 1 FROM gt_boxes_2d_proj g WHERE g.sample_data_token = cf.sample_data_token AND g.category_name IN ('movable_object.barrier', 'movable_object.trafficcone') AND g.visibility_level >= 2 AND g.area_px >= 300.0 AND g.range_m <= 45.0)) ORDER BY cf.sample_data_token;",
+      "dev_gt_frame_count": 2687,
+      "test_gt_frame_count": 3660,
+      "notes": "Frames with visible traffic cones or barriers."
+    },
+    {
+      "query_id": "vis_14",
+      "regime": "visual_semantic",
+      "query_text": "glare or bright reflection on wet road surface",
+      "expected_abstain": false,
+      "expected_abstention_reasons": [],
+      "target_oracle_labels": [],
+      "oracle_sql_template": "SELECT DISTINCT cf.sample_data_token FROM rt.camera_frames cf JOIN eval_scenes es ON es.scene_token = cf.scene_token AND es.dataset_version = cf.dataset_version WHERE cf.dataset_version = '{version}' AND es.split = '{split}' AND (cf.glare_ratio >= 0.04 AND es.is_rain = true) ORDER BY cf.sample_data_token;",
+      "dev_gt_frame_count": 651,
+      "test_gt_frame_count": 1215,
+      "notes": "Rain frames with elevated pixel glare ratio."
+    },
+    {
+      "query_id": "vis_15",
+      "regime": "visual_semantic",
+      "query_text": "very dark poorly lit roadway with low camera brightness",
+      "expected_abstain": false,
+      "expected_abstention_reasons": [],
+      "target_oracle_labels": [],
+      "oracle_sql_template": "SELECT DISTINCT cf.sample_data_token FROM rt.camera_frames cf JOIN eval_scenes es ON es.scene_token = cf.scene_token AND es.dataset_version = cf.dataset_version WHERE cf.dataset_version = '{version}' AND es.split = '{split}' AND (es.is_night = true AND cf.mean_luma <= 40.0) ORDER BY cf.sample_data_token;",
+      "dev_gt_frame_count": 5824,
+      "test_gt_frame_count": 9466,
+      "notes": "Low-luma night frames."
+    },
+    {
+      "query_id": "vis_16",
+      "regime": "visual_semantic",
+      "query_text": "dense multi-vehicle car traffic congestion ahead",
+      "expected_abstain": false,
+      "expected_abstention_reasons": [],
+      "target_oracle_labels": [],
+      "oracle_sql_template": "SELECT DISTINCT cf.sample_data_token FROM rt.camera_frames cf JOIN eval_scenes es ON es.scene_token = cf.scene_token AND es.dataset_version = cf.dataset_version WHERE cf.dataset_version = '{version}' AND es.split = '{split}' AND (cf.channel = 'CAM_FRONT' AND (SELECT COUNT(*) FROM gt_boxes_2d_proj g WHERE g.sample_data_token = cf.sample_data_token AND g.canonical_class = 'car' AND g.visibility_level >= 2 AND g.area_px >= 400.0) >= 4) ORDER BY cf.sample_data_token;",
+      "dev_gt_frame_count": 925,
+      "test_gt_frame_count": 1273,
+      "notes": "Front camera frames with >= 4 visible cars."
+    },
+    {
+      "query_id": "vis_17",
+      "regime": "visual_semantic",
+      "query_text": "rear camera view of following cars behind ego vehicle",
+      "expected_abstain": false,
+      "expected_abstention_reasons": [],
+      "target_oracle_labels": [],
+      "oracle_sql_template": "SELECT DISTINCT cf.sample_data_token FROM rt.camera_frames cf JOIN eval_scenes es ON es.scene_token = cf.scene_token AND es.dataset_version = cf.dataset_version WHERE cf.dataset_version = '{version}' AND es.split = '{split}' AND (cf.channel = 'CAM_BACK' AND EXISTS (SELECT 1 FROM gt_boxes_2d_proj g WHERE g.sample_data_token = cf.sample_data_token AND g.canonical_class = 'car' AND g.visibility_level >= 2 AND g.area_px >= 1000.0 AND g.range_m <= 40.0)) ORDER BY cf.sample_data_token;",
+      "dev_gt_frame_count": 2174,
+      "test_gt_frame_count": 3223,
+      "notes": "CAM_BACK frames with close visible car GT."
+    },
+    {
+      "query_id": "vis_18",
+      "regime": "visual_semantic",
+      "query_text": "side camera view of vehicle overtaking or adjacent lane car",
+      "expected_abstain": false,
+      "expected_abstention_reasons": [],
+      "target_oracle_labels": [],
+      "oracle_sql_template": "SELECT DISTINCT cf.sample_data_token FROM rt.camera_frames cf JOIN eval_scenes es ON es.scene_token = cf.scene_token AND es.dataset_version = cf.dataset_version WHERE cf.dataset_version = '{version}' AND es.split = '{split}' AND (cf.channel IN ('CAM_FRONT_LEFT', 'CAM_FRONT_RIGHT', 'CAM_BACK_LEFT', 'CAM_BACK_RIGHT') AND EXISTS (SELECT 1 FROM gt_boxes_2d_proj g WHERE g.sample_data_token = cf.sample_data_token AND g.canonical_class = 'car' AND g.visibility_level >= 2 AND g.area_px >= 1200.0 AND g.range_m <= 30.0)) ORDER BY cf.sample_data_token;",
+      "dev_gt_frame_count": 4468,
+      "test_gt_frame_count": 6278,
+      "notes": "Side camera frames with nearby vehicle."
+    },
+    {
+      "query_id": "vis_19",
+      "regime": "visual_semantic",
+      "query_text": "pedestrian near ego vehicle in front camera at close range",
+      "expected_abstain": false,
+      "expected_abstention_reasons": [],
+      "target_oracle_labels": [],
+      "oracle_sql_template": "SELECT DISTINCT cf.sample_data_token FROM rt.camera_frames cf JOIN eval_scenes es ON es.scene_token = cf.scene_token AND es.dataset_version = cf.dataset_version WHERE cf.dataset_version = '{version}' AND es.split = '{split}' AND (cf.channel = 'CAM_FRONT' AND EXISTS (SELECT 1 FROM gt_boxes_2d_proj g WHERE g.sample_data_token = cf.sample_data_token AND g.canonical_class = 'pedestrian' AND g.visibility_level >= 2 AND g.range_m <= 20.0 AND g.area_px >= 600.0)) ORDER BY cf.sample_data_token;",
+      "dev_gt_frame_count": 322,
+      "test_gt_frame_count": 298,
+      "notes": "Front camera close-range visible pedestrian."
+    },
+    {
+      "query_id": "vis_20",
+      "regime": "visual_semantic",
+      "query_text": "rainy night traffic with bright streetlights and reflections",
+      "expected_abstain": false,
+      "expected_abstention_reasons": [],
+      "target_oracle_labels": [],
+      "oracle_sql_template": "SELECT DISTINCT cf.sample_data_token FROM rt.camera_frames cf JOIN eval_scenes es ON es.scene_token = cf.scene_token AND es.dataset_version = cf.dataset_version WHERE cf.dataset_version = '{version}' AND es.split = '{split}' AND (es.is_night = true AND es.is_rain = true AND cf.glare_ratio >= 0.01) ORDER BY cf.sample_data_token;",
+      "dev_gt_frame_count": 346,
+      "test_gt_frame_count": 358,
+      "notes": "Night + rain frames with specular/streetlight glare."
+    },
+    {
+      "query_id": "kin_01",
+      "regime": "kinematic_radar",
+      "query_text": "ego vehicle hard braking event with strong negative longitudinal acceleration",
+      "expected_abstain": false,
+      "expected_abstention_reasons": [],
+      "target_oracle_labels": [],
+      "oracle_sql_template": "SELECT DISTINCT cf.sample_data_token FROM rt.camera_frames cf JOIN rt.ego_poses ep ON ep.ego_pose_token = cf.ego_pose_token JOIN eval_scenes es ON es.scene_token = cf.scene_token AND es.dataset_version = cf.dataset_version WHERE cf.dataset_version = '{version}' AND es.split = '{split}' AND (ep.accel_mps2 <= -2.0) ORDER BY cf.sample_data_token;",
+      "dev_gt_frame_count": 105,
+      "test_gt_frame_count": 119,
+      "notes": "Ego longitudinal deceleration <= -2.0 m/s^2."
+    },
+    {
+      "query_id": "kin_02",
+      "regime": "kinematic_radar",
+      "query_text": "ego vehicle sharp turn with high yaw rate",
+      "expected_abstain": false,
+      "expected_abstention_reasons": [],
+      "target_oracle_labels": [],
+      "oracle_sql_template": "SELECT DISTINCT cf.sample_data_token FROM rt.camera_frames cf JOIN rt.ego_poses ep ON ep.ego_pose_token = cf.ego_pose_token JOIN eval_scenes es ON es.scene_token = cf.scene_token AND es.dataset_version = cf.dataset_version WHERE cf.dataset_version = '{version}' AND es.split = '{split}' AND (ABS(ep.yaw_rate_rad_s) >= 0.25) ORDER BY cf.sample_data_token;",
+      "dev_gt_frame_count": 579,
+      "test_gt_frame_count": 1237,
+      "notes": "Ego yaw rate magnitude >= 0.25 rad/s."
+    },
+    {
+      "query_id": "kin_03",
+      "regime": "kinematic_radar",
+      "query_text": "ego vehicle high speed driving above 10 m/s",
+      "expected_abstain": false,
+      "expected_abstention_reasons": [],
+      "target_oracle_labels": [],
+      "oracle_sql_template": "SELECT DISTINCT cf.sample_data_token FROM rt.camera_frames cf JOIN rt.ego_poses ep ON ep.ego_pose_token = cf.ego_pose_token JOIN eval_scenes es ON es.scene_token = cf.scene_token AND es.dataset_version = cf.dataset_version WHERE cf.dataset_version = '{version}' AND es.split = '{split}' AND (ep.speed_mps >= 10.0) ORDER BY cf.sample_data_token;",
+      "dev_gt_frame_count": 1560,
+      "test_gt_frame_count": 3454,
+      "notes": "Ego speed >= 10.0 m/s."
+    },
+    {
+      "query_id": "kin_04",
+      "regime": "kinematic_radar",
+      "query_text": "ego vehicle nearly stationary or stopped at intersection",
+      "expected_abstain": false,
+      "expected_abstention_reasons": [],
+      "target_oracle_labels": [],
+      "oracle_sql_template": "SELECT DISTINCT cf.sample_data_token FROM rt.camera_frames cf JOIN rt.ego_poses ep ON ep.ego_pose_token = cf.ego_pose_token JOIN eval_scenes es ON es.scene_token = cf.scene_token AND es.dataset_version = cf.dataset_version WHERE cf.dataset_version = '{version}' AND es.split = '{split}' AND (ep.speed_mps <= 0.5) ORDER BY cf.sample_data_token;",
+      "dev_gt_frame_count": 3713,
+      "test_gt_frame_count": 3905,
+      "notes": "Ego speed <= 0.5 m/s."
+    },
+    {
+      "query_id": "kin_05",
+      "regime": "kinematic_radar",
+      "query_text": "fast moving radar cluster above 8 m/s inside camera frustum",
+      "expected_abstain": false,
+      "expected_abstention_reasons": [],
+      "target_oracle_labels": [],
+      "oracle_sql_template": "SELECT DISTINCT cf.sample_data_token FROM rt.camera_frames cf JOIN rt.ego_poses ep ON ep.ego_pose_token = cf.ego_pose_token JOIN eval_scenes es ON es.scene_token = cf.scene_token AND es.dataset_version = cf.dataset_version WHERE cf.dataset_version = '{version}' AND es.split = '{split}' AND (EXISTS (SELECT 1 FROM rt.radar_clusters rc WHERE rc.sample_data_token = cf.sample_data_token AND rc.speed_comp_mps >= 8.0 AND rc.valid_point_count >= 1)) ORDER BY cf.sample_data_token;",
+      "dev_gt_frame_count": 2829,
+      "test_gt_frame_count": 3204,
+      "notes": "Valid radar cluster with compensated speed >= 8 m/s."
+    },
+    {
+      "query_id": "kin_06",
+      "regime": "kinematic_radar",
+      "query_text": "close range radar cluster within 12 meters of ego vehicle",
+      "expected_abstain": false,
+      "expected_abstention_reasons": [],
+      "target_oracle_labels": [],
+      "oracle_sql_template": "SELECT DISTINCT cf.sample_data_token FROM rt.camera_frames cf JOIN rt.ego_poses ep ON ep.ego_pose_token = cf.ego_pose_token JOIN eval_scenes es ON es.scene_token = cf.scene_token AND es.dataset_version = cf.dataset_version WHERE cf.dataset_version = '{version}' AND es.split = '{split}' AND (EXISTS (SELECT 1 FROM rt.radar_clusters rc WHERE rc.sample_data_token = cf.sample_data_token AND rc.range_m <= 12.0 AND rc.valid_point_count >= 1)) ORDER BY cf.sample_data_token;",
+      "dev_gt_frame_count": 8915,
+      "test_gt_frame_count": 13379,
+      "notes": "Valid radar cluster at range <= 12 m."
+    },
+    {
+      "query_id": "kin_07",
+      "regime": "kinematic_radar",
+      "query_text": "strong high RCS radar target above 15 dBsm",
+      "expected_abstain": false,
+      "expected_abstention_reasons": [],
+      "target_oracle_labels": [],
+      "oracle_sql_template": "SELECT DISTINCT cf.sample_data_token FROM rt.camera_frames cf JOIN rt.ego_poses ep ON ep.ego_pose_token = cf.ego_pose_token JOIN eval_scenes es ON es.scene_token = cf.scene_token AND es.dataset_version = cf.dataset_version WHERE cf.dataset_version = '{version}' AND es.split = '{split}' AND (EXISTS (SELECT 1 FROM rt.radar_clusters rc WHERE rc.sample_data_token = cf.sample_data_token AND rc.max_rcs >= 15.0 AND rc.valid_point_count >= 1)) ORDER BY cf.sample_data_token;",
+      "dev_gt_frame_count": 10969,
+      "test_gt_frame_count": 15578,
+      "notes": "Valid radar cluster with max_rcs >= 15 dBsm."
+    },
+    {
+      "query_id": "kin_08",
+      "regime": "kinematic_radar",
+      "query_text": "low RCS radar target cluster below 0 dBsm within 35 meters",
+      "expected_abstain": false,
+      "expected_abstention_reasons": [],
+      "target_oracle_labels": [],
+      "oracle_sql_template": "SELECT DISTINCT cf.sample_data_token FROM rt.camera_frames cf JOIN rt.ego_poses ep ON ep.ego_pose_token = cf.ego_pose_token JOIN eval_scenes es ON es.scene_token = cf.scene_token AND es.dataset_version = cf.dataset_version WHERE cf.dataset_version = '{version}' AND es.split = '{split}' AND (EXISTS (SELECT 1 FROM rt.radar_clusters rc WHERE rc.sample_data_token = cf.sample_data_token AND rc.max_rcs <= 0.0 AND rc.range_m <= 35.0 AND rc.valid_point_count >= 1)) ORDER BY cf.sample_data_token;",
+      "dev_gt_frame_count": 12376,
+      "test_gt_frame_count": 18854,
+      "notes": "Valid low-RCS radar cluster <= 0 dBsm within 35 m."
+    },
+    {
+      "query_id": "kin_09",
+      "regime": "kinematic_radar",
+      "query_text": "radar cluster with invalid state flags or multipath indicator",
+      "expected_abstain": false,
+      "expected_abstention_reasons": [],
+      "target_oracle_labels": [],
+      "oracle_sql_template": "SELECT DISTINCT cf.sample_data_token FROM rt.camera_frames cf JOIN rt.ego_poses ep ON ep.ego_pose_token = cf.ego_pose_token JOIN eval_scenes es ON es.scene_token = cf.scene_token AND es.dataset_version = cf.dataset_version WHERE cf.dataset_version = '{version}' AND es.split = '{split}' AND (EXISTS (SELECT 1 FROM rt.radar_clusters rc WHERE rc.sample_data_token = cf.sample_data_token AND rc.invalid_point_count >= 1 AND rc.dominant_invalid_state != 0)) ORDER BY cf.sample_data_token;",
+      "dev_gt_frame_count": 16232,
+      "test_gt_frame_count": 24123,
+      "notes": "Radar cluster dominated by non-zero invalid_state."
+    },
+    {
+      "query_id": "kin_10",
+      "regime": "kinematic_radar",
+      "query_text": "radar cluster with unresolved Doppler ambiguity state",
+      "expected_abstain": false,
+      "expected_abstention_reasons": [],
+      "target_oracle_labels": [],
+      "oracle_sql_template": "SELECT DISTINCT cf.sample_data_token FROM rt.camera_frames cf JOIN rt.ego_poses ep ON ep.ego_pose_token = cf.ego_pose_token JOIN eval_scenes es ON es.scene_token = cf.scene_token AND es.dataset_version = cf.dataset_version WHERE cf.dataset_version = '{version}' AND es.split = '{split}' AND (EXISTS (SELECT 1 FROM rt.radar_clusters rc WHERE rc.sample_data_token = cf.sample_data_token AND rc.dominant_ambig_state != 3)) ORDER BY cf.sample_data_token;",
+      "dev_gt_frame_count": 15671,
+      "test_gt_frame_count": 23379,
+      "notes": "Radar cluster with non-unambiguous Doppler state (ambig_state != 3)."
+    },
+    {
+      "query_id": "kin_11",
+      "regime": "kinematic_radar",
+      "query_text": "dense multi-point radar cluster with at least 4 returns",
+      "expected_abstain": false,
+      "expected_abstention_reasons": [],
+      "target_oracle_labels": [],
+      "oracle_sql_template": "SELECT DISTINCT cf.sample_data_token FROM rt.camera_frames cf JOIN rt.ego_poses ep ON ep.ego_pose_token = cf.ego_pose_token JOIN eval_scenes es ON es.scene_token = cf.scene_token AND es.dataset_version = cf.dataset_version WHERE cf.dataset_version = '{version}' AND es.split = '{split}' AND (EXISTS (SELECT 1 FROM rt.radar_clusters rc WHERE rc.sample_data_token = cf.sample_data_token AND rc.cluster_point_count >= 4 AND rc.valid_point_count >= 2)) ORDER BY cf.sample_data_token;",
+      "dev_gt_frame_count": 10943,
+      "test_gt_frame_count": 16013,
+      "notes": "Dense radar cluster with >= 4 points."
+    },
+    {
+      "query_id": "kin_12",
+      "regime": "kinematic_radar",
+      "query_text": "approaching radar target with negative radial velocity toward ego",
+      "expected_abstain": false,
+      "expected_abstention_reasons": [],
+      "target_oracle_labels": [],
+      "oracle_sql_template": "SELECT DISTINCT cf.sample_data_token FROM rt.camera_frames cf JOIN rt.ego_poses ep ON ep.ego_pose_token = cf.ego_pose_token JOIN eval_scenes es ON es.scene_token = cf.scene_token AND es.dataset_version = cf.dataset_version WHERE cf.dataset_version = '{version}' AND es.split = '{split}' AND (EXISTS (SELECT 1 FROM rt.radar_clusters rc WHERE rc.sample_data_token = cf.sample_data_token AND rc.radial_vel_mps <= -3.0 AND rc.valid_point_count >= 1 AND rc.range_m <= 50.0)) ORDER BY cf.sample_data_token;",
+      "dev_gt_frame_count": 3034,
+      "test_gt_frame_count": 4070,
+      "notes": "Approaching radar cluster (radial_vel <= -3 m/s)."
+    },
+    {
+      "query_id": "kin_13",
+      "regime": "kinematic_radar",
+      "query_text": "receding radar target moving away from ego vehicle",
+      "expected_abstain": false,
+      "expected_abstention_reasons": [],
+      "target_oracle_labels": [],
+      "oracle_sql_template": "SELECT DISTINCT cf.sample_data_token FROM rt.camera_frames cf JOIN rt.ego_poses ep ON ep.ego_pose_token = cf.ego_pose_token JOIN eval_scenes es ON es.scene_token = cf.scene_token AND es.dataset_version = cf.dataset_version WHERE cf.dataset_version = '{version}' AND es.split = '{split}' AND (EXISTS (SELECT 1 FROM rt.radar_clusters rc WHERE rc.sample_data_token = cf.sample_data_token AND rc.radial_vel_mps >= 3.0 AND rc.valid_point_count >= 1 AND rc.range_m <= 50.0)) ORDER BY cf.sample_data_token;",
+      "dev_gt_frame_count": 2615,
+      "test_gt_frame_count": 3338,
+      "notes": "Receding radar cluster (radial_vel >= +3 m/s)."
+    },
+    {
+      "query_id": "kin_14",
+      "regime": "kinematic_radar",
+      "query_text": "moving radar target detected while ego vehicle is braking",
+      "expected_abstain": false,
+      "expected_abstention_reasons": [],
+      "target_oracle_labels": [],
+      "oracle_sql_template": "SELECT DISTINCT cf.sample_data_token FROM rt.camera_frames cf JOIN rt.ego_poses ep ON ep.ego_pose_token = cf.ego_pose_token JOIN eval_scenes es ON es.scene_token = cf.scene_token AND es.dataset_version = cf.dataset_version WHERE cf.dataset_version = '{version}' AND es.split = '{split}' AND (ep.accel_mps2 <= -2.0 AND EXISTS (SELECT 1 FROM rt.radar_clusters rc WHERE rc.sample_data_token = cf.sample_data_token AND rc.speed_comp_mps >= 2.0 AND rc.valid_point_count >= 1)) ORDER BY cf.sample_data_token;",
+      "dev_gt_frame_count": 43,
+      "test_gt_frame_count": 52,
+      "notes": "Ego braking + moving valid radar cluster."
+    },
+    {
+      "query_id": "kin_15",
+      "regime": "kinematic_radar",
+      "query_text": "moving radar target during ego vehicle turn maneuver",
+      "expected_abstain": false,
+      "expected_abstention_reasons": [],
+      "target_oracle_labels": [],
+      "oracle_sql_template": "SELECT DISTINCT cf.sample_data_token FROM rt.camera_frames cf JOIN rt.ego_poses ep ON ep.ego_pose_token = cf.ego_pose_token JOIN eval_scenes es ON es.scene_token = cf.scene_token AND es.dataset_version = cf.dataset_version WHERE cf.dataset_version = '{version}' AND es.split = '{split}' AND (ABS(ep.yaw_rate_rad_s) >= 0.20 AND EXISTS (SELECT 1 FROM rt.radar_clusters rc WHERE rc.sample_data_token = cf.sample_data_token AND rc.speed_comp_mps >= 2.0 AND rc.valid_point_count >= 1)) ORDER BY cf.sample_data_token;",
+      "dev_gt_frame_count": 372,
+      "test_gt_frame_count": 753,
+      "notes": "Ego turning + moving valid radar cluster."
+    },
+    {
+      "query_id": "kin_16",
+      "regime": "kinematic_radar",
+      "query_text": "front radar detection at medium range 20 to 40 meters",
+      "expected_abstain": false,
+      "expected_abstention_reasons": [],
+      "target_oracle_labels": [],
+      "oracle_sql_template": "SELECT DISTINCT cf.sample_data_token FROM rt.camera_frames cf JOIN rt.ego_poses ep ON ep.ego_pose_token = cf.ego_pose_token JOIN eval_scenes es ON es.scene_token = cf.scene_token AND es.dataset_version = cf.dataset_version WHERE cf.dataset_version = '{version}' AND es.split = '{split}' AND (cf.channel = 'CAM_FRONT' AND EXISTS (SELECT 1 FROM rt.radar_clusters rc WHERE rc.sample_data_token = cf.sample_data_token AND rc.radar_channel = 'RADAR_FRONT' AND rc.range_m BETWEEN 20.0 AND 40.0 AND rc.valid_point_count >= 1)) ORDER BY cf.sample_data_token;",
+      "dev_gt_frame_count": 2720,
+      "test_gt_frame_count": 4092,
+      "notes": "RADAR_FRONT valid cluster between 20m and 40m."
+    },
+    {
+      "query_id": "kin_17",
+      "regime": "kinematic_radar",
+      "query_text": "rear camera frame with rear radar clusters behind ego",
+      "expected_abstain": false,
+      "expected_abstention_reasons": [],
+      "target_oracle_labels": [],
+      "oracle_sql_template": "SELECT DISTINCT cf.sample_data_token FROM rt.camera_frames cf JOIN rt.ego_poses ep ON ep.ego_pose_token = cf.ego_pose_token JOIN eval_scenes es ON es.scene_token = cf.scene_token AND es.dataset_version = cf.dataset_version WHERE cf.dataset_version = '{version}' AND es.split = '{split}' AND (cf.channel = 'CAM_BACK' AND EXISTS (SELECT 1 FROM rt.radar_clusters rc WHERE rc.sample_data_token = cf.sample_data_token AND rc.radar_channel IN ('RADAR_BACK_LEFT', 'RADAR_BACK_RIGHT') AND rc.valid_point_count >= 1 AND rc.range_m <= 40.0)) ORDER BY cf.sample_data_token;",
+      "dev_gt_frame_count": 2745,
+      "test_gt_frame_count": 4119,
+      "notes": "Rear radar clusters projected into CAM_BACK."
+    },
+    {
+      "query_id": "kin_18",
+      "regime": "kinematic_radar",
+      "query_text": "high acceleration ego launch above 2 m/s^2",
+      "expected_abstain": false,
+      "expected_abstention_reasons": [],
+      "target_oracle_labels": [],
+      "oracle_sql_template": "SELECT DISTINCT cf.sample_data_token FROM rt.camera_frames cf JOIN rt.ego_poses ep ON ep.ego_pose_token = cf.ego_pose_token JOIN eval_scenes es ON es.scene_token = cf.scene_token AND es.dataset_version = cf.dataset_version WHERE cf.dataset_version = '{version}' AND es.split = '{split}' AND (ep.accel_mps2 >= 2.0) ORDER BY cf.sample_data_token;",
+      "dev_gt_frame_count": 47,
+      "test_gt_frame_count": 89,
+      "notes": "Ego longitudinal acceleration >= 2.0 m/s^2."
+    },
+    {
+      "query_id": "kin_19",
+      "regime": "kinematic_radar",
+      "query_text": "moving radar return at night in dark conditions",
+      "expected_abstain": false,
+      "expected_abstention_reasons": [],
+      "target_oracle_labels": [],
+      "oracle_sql_template": "SELECT DISTINCT cf.sample_data_token FROM rt.camera_frames cf JOIN rt.ego_poses ep ON ep.ego_pose_token = cf.ego_pose_token JOIN eval_scenes es ON es.scene_token = cf.scene_token AND es.dataset_version = cf.dataset_version WHERE cf.dataset_version = '{version}' AND es.split = '{split}' AND (es.is_night = true AND EXISTS (SELECT 1 FROM rt.radar_clusters rc WHERE rc.sample_data_token = cf.sample_data_token AND rc.speed_comp_mps >= 3.0 AND rc.valid_point_count >= 1 AND rc.range_m <= 45.0)) ORDER BY cf.sample_data_token;",
+      "dev_gt_frame_count": 2676,
+      "test_gt_frame_count": 3329,
+      "notes": "Night frame with valid moving radar cluster."
+    },
+    {
+      "query_id": "kin_20",
+      "regime": "kinematic_radar",
+      "query_text": "moving radar return in rainy weather",
+      "expected_abstain": false,
+      "expected_abstention_reasons": [],
+      "target_oracle_labels": [],
+      "oracle_sql_template": "SELECT DISTINCT cf.sample_data_token FROM rt.camera_frames cf JOIN rt.ego_poses ep ON ep.ego_pose_token = cf.ego_pose_token JOIN eval_scenes es ON es.scene_token = cf.scene_token AND es.dataset_version = cf.dataset_version WHERE cf.dataset_version = '{version}' AND es.split = '{split}' AND (es.is_rain = true AND EXISTS (SELECT 1 FROM rt.radar_clusters rc WHERE rc.sample_data_token = cf.sample_data_token AND rc.speed_comp_mps >= 3.0 AND rc.valid_point_count >= 1 AND rc.range_m <= 45.0)) ORDER BY cf.sample_data_token;",
+      "dev_gt_frame_count": 1493,
+      "test_gt_frame_count": 2562,
+      "notes": "Rain frame with valid moving radar cluster."
+    },
+    {
+      "query_id": "cm_01",
+      "regime": "cross_modal_conflict",
+      "query_text": "camera misses visible object that radar detects within 40 meters",
+      "expected_abstain": false,
+      "expected_abstention_reasons": [],
+      "target_oracle_labels": [
+        "CAMERA_MISS_RADAR_CATCH"
+      ],
+      "oracle_sql_template": "SELECT DISTINCT eo.sample_data_token FROM eval_conflict_oracle eo JOIN eval_scenes es ON es.scene_token = eo.scene_token AND es.dataset_version = eo.dataset_version JOIN rt.projected_conflicts pc ON pc.conflict_id = eo.conflict_id AND pc.dataset_version = eo.dataset_version JOIN rt.camera_frames cf ON cf.sample_data_token = eo.sample_data_token JOIN rt.ego_poses ep ON ep.ego_pose_token = cf.ego_pose_token WHERE eo.dataset_version = '{version}' AND es.split = '{split}' AND (eo.oracle_label = 'CAMERA_MISS_RADAR_CATCH' AND pc.range_m <= 40.0) ORDER BY eo.sample_data_token;",
+      "dev_gt_frame_count": 1758,
+      "test_gt_frame_count": 2540,
+      "notes": "CAMERA_MISS_RADAR_CATCH within 40m."
+    },
+    {
+      "query_id": "cm_02",
+      "regime": "cross_modal_conflict",
+      "query_text": "camera misses pedestrian at night caught by radar",
+      "expected_abstain": false,
+      "expected_abstention_reasons": [],
+      "target_oracle_labels": [
+        "CAMERA_MISS_RADAR_CATCH"
+      ],
+      "oracle_sql_template": "SELECT DISTINCT eo.sample_data_token FROM eval_conflict_oracle eo JOIN eval_scenes es ON es.scene_token = eo.scene_token AND es.dataset_version = eo.dataset_version JOIN rt.projected_conflicts pc ON pc.conflict_id = eo.conflict_id AND pc.dataset_version = eo.dataset_version JOIN rt.camera_frames cf ON cf.sample_data_token = eo.sample_data_token JOIN rt.ego_poses ep ON ep.ego_pose_token = cf.ego_pose_token WHERE eo.dataset_version = '{version}' AND es.split = '{split}' AND (eo.oracle_label = 'CAMERA_MISS_RADAR_CATCH' AND eo.gt_canonical_class = 'pedestrian' AND es.is_night = true) ORDER BY eo.sample_data_token;",
+      "dev_gt_frame_count": 425,
+      "test_gt_frame_count": 753,
+      "notes": "Night pedestrian camera miss caught by radar."
+    },
+    {
+      "query_id": "cm_03",
+      "regime": "cross_modal_conflict",
+      "query_text": "camera misses vehicle in rainy conditions caught by radar",
+      "expected_abstain": false,
+      "expected_abstention_reasons": [],
+      "target_oracle_labels": [
+        "CAMERA_MISS_RADAR_CATCH"
+      ],
+      "oracle_sql_template": "SELECT DISTINCT eo.sample_data_token FROM eval_conflict_oracle eo JOIN eval_scenes es ON es.scene_token = eo.scene_token AND es.dataset_version = eo.dataset_version JOIN rt.projected_conflicts pc ON pc.conflict_id = eo.conflict_id AND pc.dataset_version = eo.dataset_version JOIN rt.camera_frames cf ON cf.sample_data_token = eo.sample_data_token JOIN rt.ego_poses ep ON ep.ego_pose_token = cf.ego_pose_token WHERE eo.dataset_version = '{version}' AND es.split = '{split}' AND (eo.oracle_label = 'CAMERA_MISS_RADAR_CATCH' AND eo.gt_canonical_class IN ('car', 'truck', 'bus') AND es.is_rain = true) ORDER BY eo.sample_data_token;",
+      "dev_gt_frame_count": 831,
+      "test_gt_frame_count": 1181,
+      "notes": "Rain vehicle camera miss caught by radar."
+    },
+    {
+      "query_id": "cm_04",
+      "regime": "cross_modal_conflict",
+      "query_text": "camera misses car at night detected by radar",
+      "expected_abstain": false,
+      "expected_abstention_reasons": [],
+      "target_oracle_labels": [
+        "CAMERA_MISS_RADAR_CATCH"
+      ],
+      "oracle_sql_template": "SELECT DISTINCT eo.sample_data_token FROM eval_conflict_oracle eo JOIN eval_scenes es ON es.scene_token = eo.scene_token AND es.dataset_version = eo.dataset_version JOIN rt.projected_conflicts pc ON pc.conflict_id = eo.conflict_id AND pc.dataset_version = eo.dataset_version JOIN rt.camera_frames cf ON cf.sample_data_token = eo.sample_data_token JOIN rt.ego_poses ep ON ep.ego_pose_token = cf.ego_pose_token WHERE eo.dataset_version = '{version}' AND es.split = '{split}' AND (eo.oracle_label = 'CAMERA_MISS_RADAR_CATCH' AND eo.gt_canonical_class = 'car' AND es.is_night = true) ORDER BY eo.sample_data_token;",
+      "dev_gt_frame_count": 667,
+      "test_gt_frame_count": 858,
+      "notes": "Night car camera miss caught by radar."
+    },
+    {
+      "query_id": "cm_05",
+      "regime": "cross_modal_conflict",
+      "query_text": "camera misses vulnerable road user pedestrian cyclist or motorcycle caught by radar",
+      "expected_abstain": false,
+      "expected_abstention_reasons": [],
+      "target_oracle_labels": [
+        "CAMERA_MISS_RADAR_CATCH"
+      ],
+      "oracle_sql_template": "SELECT DISTINCT eo.sample_data_token FROM eval_conflict_oracle eo JOIN eval_scenes es ON es.scene_token = eo.scene_token AND es.dataset_version = eo.dataset_version JOIN rt.projected_conflicts pc ON pc.conflict_id = eo.conflict_id AND pc.dataset_version = eo.dataset_version JOIN rt.camera_frames cf ON cf.sample_data_token = eo.sample_data_token JOIN rt.ego_poses ep ON ep.ego_pose_token = cf.ego_pose_token WHERE eo.dataset_version = '{version}' AND es.split = '{split}' AND (eo.oracle_label = 'CAMERA_MISS_RADAR_CATCH' AND eo.gt_canonical_class IN ('pedestrian', 'bicycle', 'motorcycle')) ORDER BY eo.sample_data_token;",
+      "dev_gt_frame_count": 918,
+      "test_gt_frame_count": 1349,
+      "notes": "VRU camera miss caught by radar."
+    },
+    {
+      "query_id": "cm_06",
+      "regime": "cross_modal_conflict",
+      "query_text": "camera misses moving radar-detected target with speed above 2 m/s",
+      "expected_abstain": false,
+      "expected_abstention_reasons": [],
+      "target_oracle_labels": [
+        "CAMERA_MISS_RADAR_CATCH"
+      ],
+      "oracle_sql_template": "SELECT DISTINCT eo.sample_data_token FROM eval_conflict_oracle eo JOIN eval_scenes es ON es.scene_token = eo.scene_token AND es.dataset_version = eo.dataset_version JOIN rt.projected_conflicts pc ON pc.conflict_id = eo.conflict_id AND pc.dataset_version = eo.dataset_version JOIN rt.camera_frames cf ON cf.sample_data_token = eo.sample_data_token JOIN rt.ego_poses ep ON ep.ego_pose_token = cf.ego_pose_token WHERE eo.dataset_version = '{version}' AND es.split = '{split}' AND (eo.oracle_label = 'CAMERA_MISS_RADAR_CATCH' AND pc.speed_comp_mps >= 2.0 AND pc.valid_point_count >= 1) ORDER BY eo.sample_data_token;",
+      "dev_gt_frame_count": 415,
+      "test_gt_frame_count": 588,
+      "notes": "Moving target camera miss caught by valid radar."
+    },
+    {
+      "query_id": "cm_07",
+      "regime": "cross_modal_conflict",
+      "query_text": "camera misses close-range object within 20 meters caught by radar",
+      "expected_abstain": false,
+      "expected_abstention_reasons": [],
+      "target_oracle_labels": [
+        "CAMERA_MISS_RADAR_CATCH"
+      ],
+      "oracle_sql_template": "SELECT DISTINCT eo.sample_data_token FROM eval_conflict_oracle eo JOIN eval_scenes es ON es.scene_token = eo.scene_token AND es.dataset_version = eo.dataset_version JOIN rt.projected_conflicts pc ON pc.conflict_id = eo.conflict_id AND pc.dataset_version = eo.dataset_version JOIN rt.camera_frames cf ON cf.sample_data_token = eo.sample_data_token JOIN rt.ego_poses ep ON ep.ego_pose_token = cf.ego_pose_token WHERE eo.dataset_version = '{version}' AND es.split = '{split}' AND (eo.oracle_label = 'CAMERA_MISS_RADAR_CATCH' AND pc.range_m <= 20.0) ORDER BY eo.sample_data_token;",
+      "dev_gt_frame_count": 843,
+      "test_gt_frame_count": 1096,
+      "notes": "Close-range <= 20m camera miss caught by radar."
+    },
+    {
+      "query_id": "cm_08",
+      "regime": "cross_modal_conflict",
+      "query_text": "camera misses truck or bus caught by radar",
+      "expected_abstain": false,
+      "expected_abstention_reasons": [],
+      "target_oracle_labels": [
+        "CAMERA_MISS_RADAR_CATCH"
+      ],
+      "oracle_sql_template": "SELECT DISTINCT eo.sample_data_token FROM eval_conflict_oracle eo JOIN eval_scenes es ON es.scene_token = eo.scene_token AND es.dataset_version = eo.dataset_version JOIN rt.projected_conflicts pc ON pc.conflict_id = eo.conflict_id AND pc.dataset_version = eo.dataset_version JOIN rt.camera_frames cf ON cf.sample_data_token = eo.sample_data_token JOIN rt.ego_poses ep ON ep.ego_pose_token = cf.ego_pose_token WHERE eo.dataset_version = '{version}' AND es.split = '{split}' AND (eo.oracle_label = 'CAMERA_MISS_RADAR_CATCH' AND eo.gt_canonical_class IN ('truck', 'bus')) ORDER BY eo.sample_data_token;",
+      "dev_gt_frame_count": 927,
+      "test_gt_frame_count": 1571,
+      "notes": "Heavy vehicle camera miss caught by radar."
+    },
+    {
+      "query_id": "cm_09",
+      "regime": "cross_modal_conflict",
+      "query_text": "radar multipath ghost clutter return with no ground truth object",
+      "expected_abstain": false,
+      "expected_abstention_reasons": [],
+      "target_oracle_labels": [
+        "RADAR_GHOST_CLUTTER"
+      ],
+      "oracle_sql_template": "SELECT DISTINCT eo.sample_data_token FROM eval_conflict_oracle eo JOIN eval_scenes es ON es.scene_token = eo.scene_token AND es.dataset_version = eo.dataset_version JOIN rt.projected_conflicts pc ON pc.conflict_id = eo.conflict_id AND pc.dataset_version = eo.dataset_version JOIN rt.camera_frames cf ON cf.sample_data_token = eo.sample_data_token JOIN rt.ego_poses ep ON ep.ego_pose_token = cf.ego_pose_token WHERE eo.dataset_version = '{version}' AND es.split = '{split}' AND (eo.oracle_label = 'RADAR_GHOST_CLUTTER' AND pc.range_m <= 40.0) ORDER BY eo.sample_data_token;",
+      "dev_gt_frame_count": 15282,
+      "test_gt_frame_count": 22657,
+      "notes": "Verified RADAR_GHOST_CLUTTER within 40m."
+    },
+    {
+      "query_id": "cm_10",
+      "regime": "cross_modal_conflict",
+      "query_text": "radar ghost clutter return in rainy weather",
+      "expected_abstain": false,
+      "expected_abstention_reasons": [],
+      "target_oracle_labels": [
+        "RADAR_GHOST_CLUTTER"
+      ],
+      "oracle_sql_template": "SELECT DISTINCT eo.sample_data_token FROM eval_conflict_oracle eo JOIN eval_scenes es ON es.scene_token = eo.scene_token AND es.dataset_version = eo.dataset_version JOIN rt.projected_conflicts pc ON pc.conflict_id = eo.conflict_id AND pc.dataset_version = eo.dataset_version JOIN rt.camera_frames cf ON cf.sample_data_token = eo.sample_data_token JOIN rt.ego_poses ep ON ep.ego_pose_token = cf.ego_pose_token WHERE eo.dataset_version = '{version}' AND es.split = '{split}' AND (eo.oracle_label = 'RADAR_GHOST_CLUTTER' AND es.is_rain = true) ORDER BY eo.sample_data_token;",
+      "dev_gt_frame_count": 6335,
+      "test_gt_frame_count": 9599,
+      "notes": "Rain RADAR_GHOST_CLUTTER."
+    },
+    {
+      "query_id": "cm_11",
+      "regime": "cross_modal_conflict",
+      "query_text": "radar ghost clutter return during nighttime driving",
+      "expected_abstain": false,
+      "expected_abstention_reasons": [],
+      "target_oracle_labels": [
+        "RADAR_GHOST_CLUTTER"
+      ],
+      "oracle_sql_template": "SELECT DISTINCT eo.sample_data_token FROM eval_conflict_oracle eo JOIN eval_scenes es ON es.scene_token = eo.scene_token AND es.dataset_version = eo.dataset_version JOIN rt.projected_conflicts pc ON pc.conflict_id = eo.conflict_id AND pc.dataset_version = eo.dataset_version JOIN rt.camera_frames cf ON cf.sample_data_token = eo.sample_data_token JOIN rt.ego_poses ep ON ep.ego_pose_token = cf.ego_pose_token WHERE eo.dataset_version = '{version}' AND es.split = '{split}' AND (eo.oracle_label = 'RADAR_GHOST_CLUTTER' AND es.is_night = true) ORDER BY eo.sample_data_token;",
+      "dev_gt_frame_count": 8005,
+      "test_gt_frame_count": 11950,
+      "notes": "Night RADAR_GHOST_CLUTTER."
+    },
+    {
+      "query_id": "cm_12",
+      "regime": "cross_modal_conflict",
+      "query_text": "close-range radar ghost clutter within 15 meters",
+      "expected_abstain": false,
+      "expected_abstention_reasons": [],
+      "target_oracle_labels": [
+        "RADAR_GHOST_CLUTTER"
+      ],
+      "oracle_sql_template": "SELECT DISTINCT eo.sample_data_token FROM eval_conflict_oracle eo JOIN eval_scenes es ON es.scene_token = eo.scene_token AND es.dataset_version = eo.dataset_version JOIN rt.projected_conflicts pc ON pc.conflict_id = eo.conflict_id AND pc.dataset_version = eo.dataset_version JOIN rt.camera_frames cf ON cf.sample_data_token = eo.sample_data_token JOIN rt.ego_poses ep ON ep.ego_pose_token = cf.ego_pose_token WHERE eo.dataset_version = '{version}' AND es.split = '{split}' AND (eo.oracle_label = 'RADAR_GHOST_CLUTTER' AND pc.range_m <= 15.0) ORDER BY eo.sample_data_token;",
+      "dev_gt_frame_count": 9950,
+      "test_gt_frame_count": 15334,
+      "notes": "Near-range <= 15m RADAR_GHOST_CLUTTER."
+    },
+    {
+      "query_id": "cm_13",
+      "regime": "cross_modal_conflict",
+      "query_text": "radar ghost clutter with invalid radar quality state flags",
+      "expected_abstain": false,
+      "expected_abstention_reasons": [],
+      "target_oracle_labels": [
+        "RADAR_GHOST_CLUTTER"
+      ],
+      "oracle_sql_template": "SELECT DISTINCT eo.sample_data_token FROM eval_conflict_oracle eo JOIN eval_scenes es ON es.scene_token = eo.scene_token AND es.dataset_version = eo.dataset_version JOIN rt.projected_conflicts pc ON pc.conflict_id = eo.conflict_id AND pc.dataset_version = eo.dataset_version JOIN rt.camera_frames cf ON cf.sample_data_token = eo.sample_data_token JOIN rt.ego_poses ep ON ep.ego_pose_token = cf.ego_pose_token WHERE eo.dataset_version = '{version}' AND es.split = '{split}' AND (eo.oracle_label = 'RADAR_GHOST_CLUTTER' AND pc.dominant_invalid_state != 0) ORDER BY eo.sample_data_token;",
+      "dev_gt_frame_count": 14503,
+      "test_gt_frame_count": 21442,
+      "notes": "Invalid-state flagged RADAR_GHOST_CLUTTER."
+    },
+    {
+      "query_id": "cm_14",
+      "regime": "cross_modal_conflict",
+      "query_text": "radar misses visible object detected by camera",
+      "expected_abstain": false,
+      "expected_abstention_reasons": [],
+      "target_oracle_labels": [
+        "RADAR_MISS_CAMERA_CATCH"
+      ],
+      "oracle_sql_template": "SELECT DISTINCT eo.sample_data_token FROM eval_conflict_oracle eo JOIN eval_scenes es ON es.scene_token = eo.scene_token AND es.dataset_version = eo.dataset_version JOIN rt.projected_conflicts pc ON pc.conflict_id = eo.conflict_id AND pc.dataset_version = eo.dataset_version JOIN rt.camera_frames cf ON cf.sample_data_token = eo.sample_data_token JOIN rt.ego_poses ep ON ep.ego_pose_token = cf.ego_pose_token WHERE eo.dataset_version = '{version}' AND es.split = '{split}' AND (eo.oracle_label = 'RADAR_MISS_CAMERA_CATCH') ORDER BY eo.sample_data_token;",
+      "dev_gt_frame_count": 2712,
+      "test_gt_frame_count": 4092,
+      "notes": "Verified RADAR_MISS_CAMERA_CATCH."
+    },
+    {
+      "query_id": "cm_15",
+      "regime": "cross_modal_conflict",
+      "query_text": "radar misses visible pedestrian detected by camera",
+      "expected_abstain": false,
+      "expected_abstention_reasons": [],
+      "target_oracle_labels": [
+        "RADAR_MISS_CAMERA_CATCH"
+      ],
+      "oracle_sql_template": "SELECT DISTINCT eo.sample_data_token FROM eval_conflict_oracle eo JOIN eval_scenes es ON es.scene_token = eo.scene_token AND es.dataset_version = eo.dataset_version JOIN rt.projected_conflicts pc ON pc.conflict_id = eo.conflict_id AND pc.dataset_version = eo.dataset_version JOIN rt.camera_frames cf ON cf.sample_data_token = eo.sample_data_token JOIN rt.ego_poses ep ON ep.ego_pose_token = cf.ego_pose_token WHERE eo.dataset_version = '{version}' AND es.split = '{split}' AND (eo.oracle_label = 'RADAR_MISS_CAMERA_CATCH' AND eo.gt_canonical_class = 'pedestrian') ORDER BY eo.sample_data_token;",
+      "dev_gt_frame_count": 657,
+      "test_gt_frame_count": 900,
+      "notes": "Pedestrian RADAR_MISS_CAMERA_CATCH."
+    },
+    {
+      "query_id": "cm_16",
+      "regime": "cross_modal_conflict",
+      "query_text": "radar misses pedestrian at night detected by camera",
+      "expected_abstain": false,
+      "expected_abstention_reasons": [],
+      "target_oracle_labels": [
+        "RADAR_MISS_CAMERA_CATCH"
+      ],
+      "oracle_sql_template": "SELECT DISTINCT eo.sample_data_token FROM eval_conflict_oracle eo JOIN eval_scenes es ON es.scene_token = eo.scene_token AND es.dataset_version = eo.dataset_version JOIN rt.projected_conflicts pc ON pc.conflict_id = eo.conflict_id AND pc.dataset_version = eo.dataset_version JOIN rt.camera_frames cf ON cf.sample_data_token = eo.sample_data_token JOIN rt.ego_poses ep ON ep.ego_pose_token = cf.ego_pose_token WHERE eo.dataset_version = '{version}' AND es.split = '{split}' AND (eo.oracle_label = 'RADAR_MISS_CAMERA_CATCH' AND eo.gt_canonical_class = 'pedestrian' AND es.is_night = true) ORDER BY eo.sample_data_token;",
+      "dev_gt_frame_count": 295,
+      "test_gt_frame_count": 305,
+      "notes": "Night pedestrian RADAR_MISS_CAMERA_CATCH."
+    },
+    {
+      "query_id": "cm_17",
+      "regime": "cross_modal_conflict",
+      "query_text": "radar misses pedestrian in rain detected by camera",
+      "expected_abstain": false,
+      "expected_abstention_reasons": [],
+      "target_oracle_labels": [
+        "RADAR_MISS_CAMERA_CATCH"
+      ],
+      "oracle_sql_template": "SELECT DISTINCT eo.sample_data_token FROM eval_conflict_oracle eo JOIN eval_scenes es ON es.scene_token = eo.scene_token AND es.dataset_version = eo.dataset_version JOIN rt.projected_conflicts pc ON pc.conflict_id = eo.conflict_id AND pc.dataset_version = eo.dataset_version JOIN rt.camera_frames cf ON cf.sample_data_token = eo.sample_data_token JOIN rt.ego_poses ep ON ep.ego_pose_token = cf.ego_pose_token WHERE eo.dataset_version = '{version}' AND es.split = '{split}' AND (eo.oracle_label = 'RADAR_MISS_CAMERA_CATCH' AND eo.gt_canonical_class = 'pedestrian' AND es.is_rain = true) ORDER BY eo.sample_data_token;",
+      "dev_gt_frame_count": 207,
+      "test_gt_frame_count": 266,
+      "notes": "Rain pedestrian RADAR_MISS_CAMERA_CATCH."
+    },
+    {
+      "query_id": "cm_18",
+      "regime": "cross_modal_conflict",
+      "query_text": "radar misses car detected by camera",
+      "expected_abstain": false,
+      "expected_abstention_reasons": [],
+      "target_oracle_labels": [
+        "RADAR_MISS_CAMERA_CATCH"
+      ],
+      "oracle_sql_template": "SELECT DISTINCT eo.sample_data_token FROM eval_conflict_oracle eo JOIN eval_scenes es ON es.scene_token = eo.scene_token AND es.dataset_version = eo.dataset_version JOIN rt.projected_conflicts pc ON pc.conflict_id = eo.conflict_id AND pc.dataset_version = eo.dataset_version JOIN rt.camera_frames cf ON cf.sample_data_token = eo.sample_data_token JOIN rt.ego_poses ep ON ep.ego_pose_token = cf.ego_pose_token WHERE eo.dataset_version = '{version}' AND es.split = '{split}' AND (eo.oracle_label = 'RADAR_MISS_CAMERA_CATCH' AND eo.gt_canonical_class = 'car') ORDER BY eo.sample_data_token;",
+      "dev_gt_frame_count": 1751,
+      "test_gt_frame_count": 2791,
+      "notes": "Car RADAR_MISS_CAMERA_CATCH."
+    },
+    {
+      "query_id": "cm_19",
+      "regime": "cross_modal_conflict",
+      "query_text": "radar return on construction barrier or traffic cone excluded from vehicle misses",
+      "expected_abstain": false,
+      "expected_abstention_reasons": [],
+      "target_oracle_labels": [
+        "EXCLUDED_UNMAPPED_OBJECT"
+      ],
+      "oracle_sql_template": "SELECT DISTINCT eo.sample_data_token FROM eval_conflict_oracle eo JOIN eval_scenes es ON es.scene_token = eo.scene_token AND es.dataset_version = eo.dataset_version JOIN rt.projected_conflicts pc ON pc.conflict_id = eo.conflict_id AND pc.dataset_version = eo.dataset_version JOIN rt.camera_frames cf ON cf.sample_data_token = eo.sample_data_token JOIN rt.ego_poses ep ON ep.ego_pose_token = cf.ego_pose_token WHERE eo.dataset_version = '{version}' AND es.split = '{split}' AND (eo.oracle_label = 'EXCLUDED_UNMAPPED_OBJECT' AND eo.runtime_conflict_type = 'UNMATCHED_RADAR_IN_FRUSTUM') ORDER BY eo.sample_data_token;",
+      "dev_gt_frame_count": 2493,
+      "test_gt_frame_count": 3779,
+      "notes": "Excluded barrier/cone radar return."
+    },
+    {
+      "query_id": "cm_20",
+      "regime": "cross_modal_conflict",
+      "query_text": "camera miss caught by radar during ego braking or turning maneuver",
+      "expected_abstain": false,
+      "expected_abstention_reasons": [],
+      "target_oracle_labels": [
+        "CAMERA_MISS_RADAR_CATCH"
+      ],
+      "oracle_sql_template": "SELECT DISTINCT eo.sample_data_token FROM eval_conflict_oracle eo JOIN eval_scenes es ON es.scene_token = eo.scene_token AND es.dataset_version = eo.dataset_version JOIN rt.projected_conflicts pc ON pc.conflict_id = eo.conflict_id AND pc.dataset_version = eo.dataset_version JOIN rt.camera_frames cf ON cf.sample_data_token = eo.sample_data_token JOIN rt.ego_poses ep ON ep.ego_pose_token = cf.ego_pose_token WHERE eo.dataset_version = '{version}' AND es.split = '{split}' AND (eo.oracle_label = 'CAMERA_MISS_RADAR_CATCH' AND (ep.accel_mps2 <= -1.5 OR ABS(ep.yaw_rate_rad_s) >= 0.15)) ORDER BY eo.sample_data_token;",
+      "dev_gt_frame_count": 167,
+      "test_gt_frame_count": 483,
+      "notes": "CAMERA_MISS_RADAR_CATCH under ego braking/turning."
+    },
+    {
+      "query_id": "abs_01",
+      "regime": "unanswerable_abstention",
+      "query_text": "heavy snowstorm blizzard with snowbanks covering lanes",
+      "expected_abstain": true,
+      "expected_abstention_reasons": [
+        "OUT_OF_CORPUS_OR_NO_EVIDENCE",
+        "LOW_RETRIEVAL_CONFIDENCE"
+      ],
+      "target_oracle_labels": [],
+      "oracle_sql_template": "SELECT sample_data_token FROM rt.camera_frames WHERE 1 = 0;",
+      "dev_gt_frame_count": 0,
+      "test_gt_frame_count": 0,
+      "notes": "Out-of-corpus weather (snow/blizzard)."
+    },
+    {
+      "query_id": "abs_02",
+      "regime": "unanswerable_abstention",
+      "query_text": "kangaroo crossing rural Australian outback highway",
+      "expected_abstain": true,
+      "expected_abstention_reasons": [
+        "OUT_OF_CORPUS_OR_NO_EVIDENCE",
+        "LOW_RETRIEVAL_CONFIDENCE"
+      ],
+      "target_oracle_labels": [],
+      "oracle_sql_template": "SELECT sample_data_token FROM rt.camera_frames WHERE 1 = 0;",
+      "dev_gt_frame_count": 0,
+      "test_gt_frame_count": 0,
+      "notes": "Out-of-corpus wildlife/region."
+    },
+    {
+      "query_id": "abs_03",
+      "regime": "unanswerable_abstention",
+      "query_text": "high-speed passenger train crossing railway level gate",
+      "expected_abstain": true,
+      "expected_abstention_reasons": [
+        "OUT_OF_CORPUS_OR_NO_EVIDENCE",
+        "LOW_RETRIEVAL_CONFIDENCE"
+      ],
+      "target_oracle_labels": [],
+      "oracle_sql_template": "SELECT sample_data_token FROM rt.camera_frames WHERE 1 = 0;",
+      "dev_gt_frame_count": 0,
+      "test_gt_frame_count": 0,
+      "notes": "Out-of-corpus railway train."
+    },
+    {
+      "query_id": "abs_04",
+      "regime": "unanswerable_abstention",
+      "query_text": "underground mining haul truck inside dark rock mine tunnel",
+      "expected_abstain": true,
+      "expected_abstention_reasons": [
+        "OUT_OF_CORPUS_OR_NO_EVIDENCE",
+        "LOW_RETRIEVAL_CONFIDENCE"
+      ],
+      "target_oracle_labels": [],
+      "oracle_sql_template": "SELECT sample_data_token FROM rt.camera_frames WHERE 1 = 0;",
+      "dev_gt_frame_count": 0,
+      "test_gt_frame_count": 0,
+      "notes": "Out-of-corpus underground mine environment."
+    },
+    {
+      "query_id": "abs_05",
+      "regime": "unanswerable_abstention",
+      "query_text": "formula one race car speeding down pit lane",
+      "expected_abstain": true,
+      "expected_abstention_reasons": [
+        "OUT_OF_CORPUS_OR_NO_EVIDENCE",
+        "LOW_RETRIEVAL_CONFIDENCE"
+      ],
+      "target_oracle_labels": [],
+      "oracle_sql_template": "SELECT sample_data_token FROM rt.camera_frames WHERE 1 = 0;",
+      "dev_gt_frame_count": 0,
+      "test_gt_frame_count": 0,
+      "notes": "Out-of-corpus motorsport track."
+    },
+    {
+      "query_id": "abs_06",
+      "regime": "unanswerable_abstention",
+      "query_text": "desert sandstorm off-road dunes with zero paved markings",
+      "expected_abstain": true,
+      "expected_abstention_reasons": [
+        "OUT_OF_CORPUS_OR_NO_EVIDENCE",
+        "LOW_RETRIEVAL_CONFIDENCE"
+      ],
+      "target_oracle_labels": [],
+      "oracle_sql_template": "SELECT sample_data_token FROM rt.camera_frames WHERE 1 = 0;",
+      "dev_gt_frame_count": 0,
+      "test_gt_frame_count": 0,
+      "notes": "Out-of-corpus desert off-road."
+    },
+    {
+      "query_id": "abs_07",
+      "regime": "unanswerable_abstention",
+      "query_text": "commercial airplane taxiing across airport runway tarmac",
+      "expected_abstain": true,
+      "expected_abstention_reasons": [
+        "OUT_OF_CORPUS_OR_NO_EVIDENCE",
+        "LOW_RETRIEVAL_CONFIDENCE"
+      ],
+      "target_oracle_labels": [],
+      "oracle_sql_template": "SELECT sample_data_token FROM rt.camera_frames WHERE 1 = 0;",
+      "dev_gt_frame_count": 0,
+      "test_gt_frame_count": 0,
+      "notes": "Out-of-corpus airport runway."
+    },
+    {
+      "query_id": "abs_08",
+      "regime": "unanswerable_abstention",
+      "query_text": "deep flooded river rapids submerging mountain bridge",
+      "expected_abstain": true,
+      "expected_abstention_reasons": [
+        "OUT_OF_CORPUS_OR_NO_EVIDENCE",
+        "LOW_RETRIEVAL_CONFIDENCE"
+      ],
+      "target_oracle_labels": [],
+      "oracle_sql_template": "SELECT sample_data_token FROM rt.camera_frames WHERE 1 = 0;",
+      "dev_gt_frame_count": 0,
+      "test_gt_frame_count": 0,
+      "notes": "Out-of-corpus flood/river."
+    },
+    {
+      "query_id": "abs_09",
+      "regime": "unanswerable_abstention",
+      "query_text": "icy alpine mountain switchback with snowplow and tire chains",
+      "expected_abstain": true,
+      "expected_abstention_reasons": [
+        "OUT_OF_CORPUS_OR_NO_EVIDENCE",
+        "LOW_RETRIEVAL_CONFIDENCE"
+      ],
+      "target_oracle_labels": [],
+      "oracle_sql_template": "SELECT sample_data_token FROM rt.camera_frames WHERE 1 = 0;",
+      "dev_gt_frame_count": 0,
+      "test_gt_frame_count": 0,
+      "notes": "Out-of-corpus alpine ice/snowplow."
+    },
+    {
+      "query_id": "abs_10",
+      "regime": "unanswerable_abstention",
+      "query_text": "herd of deer standing in thick pine forest fog",
+      "expected_abstain": true,
+      "expected_abstention_reasons": [
+        "OUT_OF_CORPUS_OR_NO_EVIDENCE",
+        "LOW_RETRIEVAL_CONFIDENCE"
+      ],
+      "target_oracle_labels": [],
+      "oracle_sql_template": "SELECT sample_data_token FROM rt.camera_frames WHERE 1 = 0;",
+      "dev_gt_frame_count": 0,
+      "test_gt_frame_count": 0,
+      "notes": "Out-of-corpus forest deer."
+    },
+    {
+      "query_id": "abs_11",
+      "regime": "unanswerable_abstention",
+      "query_text": "unmatched radar target beyond 55 meters from ego vehicle",
+      "expected_abstain": true,
+      "expected_abstention_reasons": [
+        "BEYOND_RELIABLE_RANGE"
+      ],
+      "target_oracle_labels": [],
+      "oracle_sql_template": "SELECT DISTINCT pc.sample_data_token FROM rt.projected_conflicts pc JOIN eval_scenes es ON es.scene_token = pc.scene_token AND es.dataset_version = pc.dataset_version WHERE pc.dataset_version = '{version}' AND es.split = '{split}' AND pc.conflict_type = 'UNMATCHED_RADAR_IN_FRUSTUM' AND pc.range_m > 55.0 ORDER BY pc.sample_data_token;",
+      "dev_gt_frame_count": 12115,
+      "test_gt_frame_count": 17604,
+      "notes": "Beyond reliable 50m radar GT/triage envelope (>55m)."
+    },
+    {
+      "query_id": "abs_12",
+      "regime": "unanswerable_abstention",
+      "query_text": "unmatched radar return at extreme range 65 to 80 meters",
+      "expected_abstain": true,
+      "expected_abstention_reasons": [
+        "BEYOND_RELIABLE_RANGE"
+      ],
+      "target_oracle_labels": [],
+      "oracle_sql_template": "SELECT DISTINCT pc.sample_data_token FROM rt.projected_conflicts pc JOIN eval_scenes es ON es.scene_token = pc.scene_token AND es.dataset_version = pc.dataset_version WHERE pc.dataset_version = '{version}' AND es.split = '{split}' AND pc.conflict_type = 'UNMATCHED_RADAR_IN_FRUSTUM' AND pc.range_m BETWEEN 65.0 AND 80.0 ORDER BY pc.sample_data_token;",
+      "dev_gt_frame_count": 10325,
+      "test_gt_frame_count": 14898,
+      "notes": "Extreme range 65-80m unmatched radar."
+    },
+    {
+      "query_id": "abs_13",
+      "regime": "unanswerable_abstention",
+      "query_text": "very dark low luma camera frame below 16 luma with unmatched radar",
+      "expected_abstain": true,
+      "expected_abstention_reasons": [
+        "LOW_VISUAL_QUALITY"
+      ],
+      "target_oracle_labels": [],
+      "oracle_sql_template": "SELECT DISTINCT cf.sample_data_token FROM rt.camera_frames cf JOIN eval_scenes es ON es.scene_token = cf.scene_token AND es.dataset_version = cf.dataset_version JOIN rt.projected_conflicts pc ON pc.sample_data_token = cf.sample_data_token WHERE cf.dataset_version = '{version}' AND es.split = '{split}' AND cf.mean_luma < 16.0 AND pc.conflict_type != 'CROSS_MODAL_MATCH' ORDER BY cf.sample_data_token;",
+      "dev_gt_frame_count": 2502,
+      "test_gt_frame_count": 4686,
+      "notes": "Severely dark frame below min_visual_luma=16.0."
+    },
+    {
+      "query_id": "abs_14",
+      "regime": "unanswerable_abstention",
+      "query_text": "severe glare saturated frame above 20 percent glare pixels with conflict",
+      "expected_abstain": true,
+      "expected_abstention_reasons": [
+        "LOW_VISUAL_QUALITY"
+      ],
+      "target_oracle_labels": [],
+      "oracle_sql_template": "SELECT DISTINCT cf.sample_data_token FROM rt.camera_frames cf JOIN eval_scenes es ON es.scene_token = cf.scene_token AND es.dataset_version = cf.dataset_version JOIN rt.projected_conflicts pc ON pc.sample_data_token = cf.sample_data_token WHERE cf.dataset_version = '{version}' AND es.split = '{split}' AND cf.glare_ratio > 0.20 AND pc.conflict_type != 'CROSS_MODAL_MATCH' ORDER BY cf.sample_data_token;",
+      "dev_gt_frame_count": 0,
+      "test_gt_frame_count": 0,
+      "notes": "Severe glare > 0.20 ratio."
+    },
+    {
+      "query_id": "abs_15",
+      "regime": "unanswerable_abstention",
+      "query_text": "dark extreme low visibility frame with valid point count zero radar return",
+      "expected_abstain": true,
+      "expected_abstention_reasons": [
+        "LOW_VISUAL_QUALITY",
+        "LOW_RADAR_QUALITY"
+      ],
+      "target_oracle_labels": [],
+      "oracle_sql_template": "SELECT DISTINCT cf.sample_data_token FROM rt.camera_frames cf JOIN eval_scenes es ON es.scene_token = cf.scene_token AND es.dataset_version = cf.dataset_version JOIN rt.projected_conflicts pc ON pc.sample_data_token = cf.sample_data_token WHERE cf.dataset_version = '{version}' AND es.split = '{split}' AND cf.mean_luma < 25.0 AND pc.conflict_type = 'UNMATCHED_RADAR_IN_FRUSTUM' AND pc.valid_point_count = 0 ORDER BY cf.sample_data_token;",
+      "dev_gt_frame_count": 3787,
+      "test_gt_frame_count": 6774,
+      "notes": "Low luma + zero valid radar points."
+    },
+    {
+      "query_id": "abs_16",
+      "regime": "unanswerable_abstention",
+      "query_text": "far range over 45 meters with zero valid radar points",
+      "expected_abstain": true,
+      "expected_abstention_reasons": [
+        "LOW_RADAR_QUALITY",
+        "BEYOND_RELIABLE_RANGE"
+      ],
+      "target_oracle_labels": [],
+      "oracle_sql_template": "SELECT DISTINCT pc.sample_data_token FROM rt.projected_conflicts pc JOIN eval_scenes es ON es.scene_token = pc.scene_token AND es.dataset_version = pc.dataset_version WHERE pc.dataset_version = '{version}' AND es.split = '{split}' AND pc.conflict_type = 'UNMATCHED_RADAR_IN_FRUSTUM' AND pc.valid_point_count = 0 AND pc.range_m > 45.0 ORDER BY pc.sample_data_token;",
+      "dev_gt_frame_count": 12523,
+      "test_gt_frame_count": 18150,
+      "notes": "Zero valid radar points beyond 45m."
+    },
+    {
+      "query_id": "abs_17",
+      "regime": "unanswerable_abstention",
+      "query_text": "measure exact 4D radar elevation angle in degrees of overhead highway gantry",
+      "expected_abstain": true,
+      "expected_abstention_reasons": [
+        "OUT_OF_CORPUS_OR_NO_EVIDENCE",
+        "LOW_RADAR_QUALITY"
+      ],
+      "target_oracle_labels": [],
+      "oracle_sql_template": "SELECT sample_data_token FROM rt.camera_frames WHERE 1 = 0;",
+      "dev_gt_frame_count": 0,
+      "test_gt_frame_count": 0,
+      "notes": "Unsupported 4D elevation measurement (nuScenes 3D radar has elevation_deg=NULL)."
+    },
+    {
+      "query_id": "abs_18",
+      "regime": "unanswerable_abstention",
+      "query_text": "vertical height elevation angle profile from 4D imaging radar point cloud",
+      "expected_abstain": true,
+      "expected_abstention_reasons": [
+        "OUT_OF_CORPUS_OR_NO_EVIDENCE",
+        "LOW_RADAR_QUALITY"
+      ],
+      "target_oracle_labels": [],
+      "oracle_sql_template": "SELECT sample_data_token FROM rt.camera_frames WHERE 1 = 0;",
+      "dev_gt_frame_count": 0,
+      "test_gt_frame_count": 0,
+      "notes": "Unsupported 4D elevation profile query."
+    },
+    {
+      "query_id": "abs_19",
+      "regime": "unanswerable_abstention",
+      "query_text": "distant radar target at 60 meters in dark low light conditions",
+      "expected_abstain": true,
+      "expected_abstention_reasons": [
+        "BEYOND_RELIABLE_RANGE",
+        "LOW_VISUAL_QUALITY"
+      ],
+      "target_oracle_labels": [],
+      "oracle_sql_template": "SELECT DISTINCT pc.sample_data_token FROM rt.projected_conflicts pc JOIN eval_scenes es ON es.scene_token = pc.scene_token AND es.dataset_version = pc.dataset_version JOIN rt.camera_frames cf ON cf.sample_data_token = pc.sample_data_token WHERE pc.dataset_version = '{version}' AND es.split = '{split}' AND pc.conflict_type = 'UNMATCHED_RADAR_IN_FRUSTUM' AND pc.range_m >= 55.0 AND cf.mean_luma < 30.0 ORDER BY pc.sample_data_token;",
+      "dev_gt_frame_count": 2933,
+      "test_gt_frame_count": 4896,
+      "notes": "Distant >55m radar in dark frame."
+    },
+    {
+      "query_id": "abs_20",
+      "regime": "unanswerable_abstention",
+      "query_text": "motion blurred dark frame with blur laplacian below 25 and conflict",
+      "expected_abstain": true,
+      "expected_abstention_reasons": [
+        "LOW_VISUAL_QUALITY"
+      ],
+      "target_oracle_labels": [],
+      "oracle_sql_template": "SELECT DISTINCT cf.sample_data_token FROM rt.camera_frames cf JOIN eval_scenes es ON es.scene_token = cf.scene_token AND es.dataset_version = cf.dataset_version JOIN rt.projected_conflicts pc ON pc.sample_data_token = cf.sample_data_token WHERE cf.dataset_version = '{version}' AND es.split = '{split}' AND cf.blur_laplacian < 25.0 AND pc.conflict_type != 'CROSS_MODAL_MATCH' ORDER BY cf.sample_data_token;",
+      "dev_gt_frame_count": 3099,
+      "test_gt_frame_count": 4193,
+      "notes": "Severe blur below min_blur_laplacian=25.0."
+    }
+  ]
+}

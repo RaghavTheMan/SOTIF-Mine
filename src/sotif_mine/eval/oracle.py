@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import math
+import sys
 from collections import Counter, defaultdict
 from dataclasses import dataclass
 from pathlib import Path
@@ -770,6 +771,15 @@ def build_eval_oracle(
                 _bulk_insert_arrow(
                     ev_conn, "eval_conflict_oracle", batch_oracle_rows, _EVAL_ORACLE_SCHEMA
                 )
+                done_samples = min(len(sample_tokens), start + len(batch_samples))
+                chunk_idx = (start // max(1, chunk_samples)) + 1
+                if chunk_idx % 10 == 0 or done_samples == len(sample_tokens):
+                    print(
+                        f"[build-conflicts:eval_oracle:{version}] "
+                        f"samples={done_samples}/{len(sample_tokens)} "
+                        f"gt_2d={total_gt_proj} oracle={total_oracle}",
+                        file=sys.stderr,
+                    )
 
             ev_conn.commit()
         except Exception:

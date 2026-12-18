@@ -1,32 +1,42 @@
 # STATE.md — Session Handoff
 
 - **Current Phase:** Phase 3 — Milestone Execution Loop
-- **Last Completed Milestone:** M4 — Local VLM Agentic Triage Loop & Calibrated Abstention (`passed`)
-- **Next Milestone:** M5 — Full-Scale Trainval Corpus Ingestion, Query Suite & 50-Frame Oracle Audit (pending user approval)
+- **Last Completed Milestone:** M5 — Full-Scale Trainval Corpus Ingestion, Query Suite & 50-Frame Oracle Audit (`passed`)
+- **Next Milestone:** M6 — Module A Scientific Evaluation, Controlled Ablations & Error Analysis (`pending`, start in fresh session)
 - **Latest Verified Commit:** See `git log -1 --oneline`
-- **Verified Environment & M1 Ingestion Metrics:**
+- **Verified Environment & `v1.0-mini` CI Stores (preserved untouched):**
   - OS / Env: Windows 11 (PowerShell 5.1), Python `3.11.18` via `uv`, NVIDIA GeForce RTX 4070 (`11.99 GiB` VRAM)
-  - Extracted (`data/extracted/v1.0-mini`): `13` metadata JSONs, `2,424` camera keyframes, `2,020` radar keyframes (`458.7 MB` extracted; `26,767` non-keyframe/LiDAR/map files skipped)
-  - Runtime DB (`data/runtime/sotif_runtime.duckdb`): `10` `scenes_runtime`, `404` `samples`, `110` `calibrated_sensors`, `4,444` `ego_poses`, `2,424` `camera_frames`, `2,020` `radar_sweeps`, `170,241` `radar_points` (`0.0` max abs diff vs `nuscenes-devkit`), peak ingest RSS `749.73 MB`
+  - Extracted (`data/extracted/v1.0-mini`): `13` metadata JSONs, `2,424` camera keyframes, `2,020` radar keyframes (`458.7 MB`)
+  - Runtime DB (`data/runtime/sotif_runtime.duckdb`): `10` `scenes_runtime`, `404` `samples`, `2,424` `camera_frames`, `2,020` `radar_sweeps`, `170,241` `radar_points`
   - Eval DB (`eval/sotif_eval.duckdb`): `10` `eval_scenes`, `18,538` `gt_boxes_3d`
-- **Verified M2 Geometry, Detection & Oracle Metrics (`v1.0-mini`):**
-  - Stage 1 Frozen Detector (`PekingU/rtdetr_v2_r50vd`, `cuda`, `fp16=true`, `batch_size=8`, `score_threshold=0.25`): `2,424` frames processed, `45,412` total detections, `32,300` canonical 6-class detections, peak VRAM allocated `1,094.98 MB` (`1,662.0 MB` reserved, `< 4,096 MB` gate)
-  - Official `nuscenes-devkit==1.2.0` Projection Parity (`60` radar-camera pairs across all 5 radar x 6 camera channels, `1,287` in-frustum points): `0` mask mismatches, max abs diff `u = 1.34e-11 px`, `v = 3.18e-12 px`, `depth = 2.98e-13 m`; 3D box projection parity across `48` fully-in-front boxes: max diff `9.78e-12 px`
-  - Runtime Conflicts (`data/runtime/sotif_runtime.duckdb`, `NumPyGeometryBackend`): `80,017` `radar_clusters`, `84,523` `projected_conflicts` (`43,098` `UNMATCHED_RADAR_IN_FRUSTUM`, `4,506` `UNMATCHED_CAMERA_DETECTION`, `36,919` `CROSS_MODAL_MATCH`)
-  - Isolated Eval Oracle (`eval/sotif_eval.duckdb`): `22,144` `gt_boxes_2d_proj`, `84,523` `eval_conflict_oracle` (`30,838` `CONSISTENT_AGREEMENT`, `25,448` `AMBIGUOUS_HEAVY_OCCLUSION`, `25,179` `RADAR_GHOST_CLUTTER`, `1,181` `RADAR_MISS_CAMERA_CATCH`, `1,019` `EXCLUDED_UNMAPPED_OBJECT`, `858` `CAMERA_MISS_RADAR_CATCH`)
-- **Verified M3 Indexing & Hybrid Retrieval Metrics (`v1.0-mini`):**
-  - Stage 1 Frozen SigLIP2 Indexer (`google/siglip2-base-patch16-384`, `cuda`, `fp16=true`, `batch_size=16`, `roi_batch_size=32`, `max_rois_per_frame=4`): `2,424` full `frame_vectors` + `9,175` capped non-match `roi_vectors` (`768`-d float32 unit vectors, `36,919` `CROSS_MODAL_MATCH` rows excluded) written to `data/runtime/sotif_vectors.lance` (`35.36 MB` on disk), peak VRAM allocated `850.88 MB` (`1,222.0 MB` reserved), peak RSS `1,776.0 MB`, elapsed `181.239 s`
-  - Stage 2 CPU-Only SigLIP2 Text Encoder (`CpuSiglipTextEncoder`, fresh subprocess verification): `torch.cuda.is_initialized() == False`, `0` bytes CUDA VRAM allocated (`0 MB` peak VRAM) across `VisualRetriever` and `HybridRetriever`
-- **Verified M4 VLM Smoke Benchmark, Agentic Triage & Calibrated Abstention (`v1.0-mini`):**
-  - 10-Frame Stratified Smoke Benchmark (`experiments/m4_vlm_smoke/comparison.json`, Ollama `0.40.23`, sequential `keep_alive: 0` unload verified with `/api/ps == 0` between every run):
-    - `qwen3-vl:8b (think=False)`: `0%` JSON validity (Ollama `0.40.23` still emitted `3,626–4,083` thinking chars exhausting `num_ctx=4096`), `15,121.82 ms` median latency, `7,962.0 MB` peak GPU VRAM (`5,575.4 MB` Ollama VRAM).
-    - `qwen3-vl:8b (think=True)`: `0%` JSON validity (thinking-token exhaustion), `14,936.99 ms` median latency, `7,803.0 MB` peak GPU VRAM (`5,575.4 MB` Ollama VRAM).
-    - `qwen2.5vl:7b`: `100%` 1st-pass Pydantic JSON validity, `100%` deterministic faithfulness (`0` fabricated, `0` mismatched), `4,774.23 ms` median latency, `5,146.1 MB` Ollama VRAM, `7,130.0 MB` peak GPU VRAM (`<= 11,776 MB`).
-  - Locked Critic VLM (`configs/m4_vlm_locked.yaml`): `qwen2.5vl:7b` (`think=None`); refined prompt 10-frame verification (`experiments/m4_vlm_smoke/locked_critic_verify.json`): `100%` Pydantic JSON validity, `100%` faithfulness, `50%` calibrated oracle agreement, `5,042.98 ms` median latency, `7,254.0 MB` peak GPU VRAM.
-  - Calibrated Abstention & Stage 2 Gates: `BEYOND_RELIABLE_RANGE` (`> 50.0 m`), `LOW_VISUAL_QUALITY`, `LOW_RADAR_QUALITY`, `OUT_OF_CORPUS_OR_NO_EVIDENCE`, `LOW_RETRIEVAL_CONFIDENCE` (`min_visual_similarity=0.09`), and `min_critic_confidence=0.55`; Stage 2 PyTorch CUDA VRAM `0 MB`, total GPU VRAM `<= 11.5 GiB`.
-  - Verification Gates: `uv run ruff check .` (`0` errors), `uv run pytest -q tests/test_agent_e2e.py` (`6 passed`), `uv run pytest -q` (`42 passed`).
-- **Key Notes & Carry-Forwards:**
-  - `v1.0-trainval_meta.tgz` remains untouched in workspace root (will be inspected/moved properly in M5).
-  - In M6 (`dev` tuning), consider conflict-type-specialized Pydantic output schemas for the VLM critic so `qwen2.5vl:7b` cannot select `RADAR_MISS_CAMERA_CATCH` on `UNMATCHED_RADAR_IN_FRUSTUM` frames.
+  - LanceDB (`data/runtime/sotif_vectors.lance`): `2,424` `frame_vectors` + `9,175` `roi_vectors` (`35.36 MB`)
+  - Locked Critic VLM (`configs/m4_vlm_locked.yaml`): `qwen2.5vl:7b` (`think=None`)
+- **Verified M5 Full-Scale `v1.0-trainval` Artifacts & Metrics (version-scoped):**
+  - Raw Archives (`data/raw/`): `v1.0-trainval_meta.tgz`, `v1.0-trainval06_blobs.tgz` (27.5 GB), `v1.0-trainval10_blobs.tgz` (41.7 GB)
+  - Meta-First Analysis (`eval/trainval/meta_blob_analysis.json`): Part 10 + Part 06 ranked `#1` (`diversity_score=535.1`, `170` scenes: `85` night, `72` rain, `16` night+rain, `29` day-dry across `boston-seaport`, `singapore-hollandvillage`, `singapore-queenstown`)
+  - Selective Extraction (`data/extracted/v1.0-trainval`): `13` meta JSONs, `41,184` camera keyframes, `34,315` radar keyframes (`454,276` non-keyframe/LiDAR files skipped), `9.41 GB` extracted, `887.59 MB` peak RSS
+  - Dual-DB Streaming Ingest (`1,774.2 MB` peak RSS `< 10 GB`):
+    - Runtime DB (`data/runtime/trainval/sotif_runtime.duckdb`): `170` `scenes_runtime`, `6,864` `samples`, `9,350` `calibrated_sensors`, `75,504` `ego_poses`, `41,184` `camera_frames`, `34,320` `radar_sweeps`, `2,772,135` `radar_points`
+    - Eval DB (`eval/trainval/sotif_eval.duckdb`): `170` `eval_scenes`, `183,319` `gt_boxes_3d`
+  - Stage 1 RT-DETRv2 Detection (scene-checkpointed, `24m48s`): `41,184` frames, `568,704` total detections, `386,207` canonical detections, `2,008.09 MB` peak VRAM (`3,132.0 MB` reserved, `< 4 GB`)
+  - Deterministic Conflicts & Isolated Oracle (`NumPyGeometryBackend`, `6m24s`): `1,213,880` `radar_clusters`, `1,261,389` `projected_conflicts` (`799,646` `UNMATCHED_RADAR_IN_FRUSTUM`, `47,509` `UNMATCHED_CAMERA_DETECTION`, `414,234` `CROSS_MODAL_MATCH`); `221,553` `gt_boxes_2d_proj`, `1,261,389` `eval_conflict_oracle` (`11,835` `CAMERA_MISS_RADAR_CATCH`, `459,424` `RADAR_GHOST_CLUTTER`, `12,088` `RADAR_MISS_CAMERA_CATCH`, `330,547` `CONSISTENT_AGREEMENT`, `17,452` `EXCLUDED_UNMAPPED_OBJECT`, `430,043` `AMBIGUOUS_HEAVY_OCCLUSION`)
+  - Stage 1 SigLIP2 Indexing (`data/runtime/trainval/sotif_vectors.lance`, scene-checkpointed, `29m46s`): `41,184` `frame_vectors` + `154,033` capped `roi_vectors` (`768`-d, `414,234` `CROSS_MODAL_MATCH` excluded), `1,336.88 MB` peak VRAM (`2,032.0 MB` reserved), `1,725.25 MB` peak RSS
+  - Scene-Disjoint Stratified Splits (`eval/trainval/splits.json`): `68` `dev` (`12` day-dry, `22` day-rain, `28` night-dry, `6` night-rain; `5` overlapping `v1.0-mini` scenes pinned to `dev`) / `102` `test` (`17` day-dry, `34` day-rain, `41` night-dry, `10` night-rain), `0` scene/frame overlap
+  - 4-Regime Benchmark Query Suite (`eval/trainval/benchmark_queries.json`): `80` deterministic queries (`20` `visual_semantic`, `20` `kinematic_radar`, `20` `cross_modal_conflict`, `20` `unanswerable_abstention`)
+  - Human 50-Frame Oracle Spot-Check Audit (`eval/trainval/oracle_spotcheck_50.json`, `eval/trainval/oracle_spotcheck_audit.json`, single-annotator across `50` unique frames / `50` unique scenes):
+    - Counts: `39` Correct / `4` Incorrect / `7` Uncertain (`50` reviewed)
+    - Decided precision: `39/43 = 90.70%` (Wilson 95% CI `[78.40%, 96.32%]`, **PASS >= 85% gate**)
+    - Strict all-frame rate: `39/50 = 78.00%` (Wilson 95% CI `[64.76%, 87.25%]`)
+    - Per-label breakdown (decided precision / strict rate):
+      - `CAMERA_MISS_RADAR_CATCH`: `13/13 = 100.0%` (CI `[77.19%, 100.0%]`; `13/15 = 86.67%` strict, `2` uncertain)
+      - `RADAR_GHOST_CLUTTER`: `11/12 = 91.67%` (CI `[64.61%, 98.51%]`; `11/15 = 73.33%` strict, `1` incorrect, `3` uncertain)
+      - `RADAR_MISS_CAMERA_CATCH`: `8/10 = 80.00%` (CI `[49.02%, 94.33%]`; `8/10 = 80.00%` strict, `2` incorrect)
+      - `CONSISTENT_AGREEMENT`: `3/4 = 75.00%` (CI `[30.06%, 95.44%]`; `3/5 = 60.00%` strict, `1` incorrect, `1` uncertain)
+      - `EXCLUDED_UNMAPPED_OBJECT`: `4/4 = 100.0%` (CI `[51.01%, 100.0%]`; `4/5 = 80.00%` strict, `1` uncertain)
+    - Observed edge cases / caveats: single-annotator visual audit; 2D depth-overlap occlusion (`sc_35`); fast-passing motion blur / radar-camera timestamp lag (`sc_37`); `bev_margin` false agreement (`sc_45`); dark/low-luma nighttime visual ambiguity (`7/7` uncertain frames at night, `5/7` in `night_rain`).
+  - Verification Gates: `uv run ruff check .` (`0` errors), `uv run pytest -q` (`47 passed`, `0` failures).
 - **Active Blockers:** None.
-- **Next Resume Command:** `uv run pytest -q` followed by executing Milestone 5 upon user sign-off.
+- **Next Resume Command (Fresh Session for M6):**
+  1. Run `uv run pytest -q` to verify clean baseline (`47 passed`).
+  2. Read `SPEC.md` Section 4, `milestones.json` (`M6`), `configs/m4_vlm_locked.yaml`, and `eval/trainval/oracle_spotcheck_audit.json`.
+  3. Tune thresholds, prompts, and RRF weights strictly on `v1.0-trainval` `dev` (`68` scenes), freeze `configs/frozen_test.yaml`, and execute B1 / B2 / B3 / S4 ablations on Held-Out `test` (`102` scenes) with bootstrap 95% CIs, plots, and >= 10 categorized failure cases in `research/eval_report.md`.

@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import gc
 import json
+import sys
 from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
@@ -93,7 +95,8 @@ def _sql_literal_path(path: Path) -> str:
 
 def _new_helper_conn() -> duckdb.DuckDBPyConnection:
     conn = duckdb.connect(":memory:")
-    conn.execute("SET memory_limit='1500MB';")
+    conn.execute("SET memory_limit='3GB';")
+    conn.execute("SET threads=4;")
     return conn
 
 
@@ -434,11 +437,14 @@ def ingest_runtime_store(
                     conn.unregister("__batch_cal")
 
             _bulk_insert_arrow(conn, "ego_poses", pa.Table.from_pylist(ego_pose_rows))
+            del pose_by_token, pose_meta_rows, keyframe_records, samples_raw, scenes_raw
+            gc.collect()
 
             # Stream camera frames in chunks.
             cam_count = 0
+            total_cams = len(cam_records)
             with ThreadPoolExecutor(max_workers=max(1, workers)) as pool:
-                for start in range(0, len(cam_records), chunk_size):
+                for start in range(0, total_cams, chunk_size):
                     batch = cam_records[start : start + chunk_size]
                     results = list(
                         pool.map(
@@ -469,11 +475,18 @@ def ingest_runtime_store(
                     _bulk_insert_arrow(conn, "camera_frames", pa.Table.from_pylist(cam_rows))
                     cam_count += len(cam_rows)
                     peak_rss = _sample_rss_mb(peak_rss)
+                    if cam_count % 2048 < chunk_size or cam_count == total_cams:
+                        print(
+                            f"[ingest:runtime:{version}] camera_frames={cam_count}/{total_cams} "
+                            f"peak_rss={peak_rss:.0f}MB",
+                            file=sys.stderr,
+                        )
 
             # Stream radar sweeps and 18-field radar points in chunks.
             sweep_count = 0
             point_count = 0
-            for start in range(0, len(radar_records), chunk_size):
+            total_radars = len(radar_records)
+            for start in range(0, total_radars, chunk_size):
                 batch = radar_records[start : start + chunk_size]
                 sweep_rows: list[dict[str, Any]] = []
                 sd_tokens_cols: list[pa.Array] = []
@@ -548,6 +561,12 @@ def ingest_runtime_store(
                     _bulk_insert_arrow(conn, "radar_points", pa.table(point_dict))
 
                 peak_rss = _sample_rss_mb(peak_rss)
+                if sweep_count % 2048 < chunk_size or sweep_count == total_radars:
+                    print(
+                        f"[ingest:runtime:{version}] radar_sweeps={sweep_count}/{total_radars} "
+                        f"points={point_count} peak_rss={peak_rss:.0f}MB",
+                        file=sys.stderr,
+                    )
 
             conn.commit()
         except Exception:
@@ -711,7 +730,8 @@ def ingest_eval_store(
             )
 
             gt_count = 0
-            for start in range(0, len(ann_rows), chunk_size):
+            total_anns = len(ann_rows)
+            for start in range(0, total_anns, chunk_size):
                 batch = ann_rows[start : start + chunk_size]
                 py_rows: list[dict[str, Any]] = []
                 for (
@@ -772,7 +792,15 @@ def ingest_eval_store(
                 )
                 gt_count += len(py_rows)
                 peak_rss = _sample_rss_mb(peak_rss)
+                if gt_count % 20000 < chunk_size or gt_count == total_anns:
+                    print(
+                        f"[ingest:eval:{version}] gt_boxes_3d={gt_count}/{total_anns} "
+                        f"peak_rss={peak_rss:.0f}MB",
+                        file=sys.stderr,
+                    )
 
+            del ann_rows, samples_raw, scenes_raw
+            gc.collect()
             conn.commit()
         except Exception:
             conn.rollback()

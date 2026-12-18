@@ -20,8 +20,15 @@ from sotif_mine.agent import (
     DEFAULT_VLM_THINK,
     AgenticTriagePipeline,
 )
-from sotif_mine.config import get_settings
-from sotif_mine.eval import build_eval_oracle
+from sotif_mine.config import get_settings, resolve_version_paths
+from sotif_mine.eval import (
+    build_benchmark_query_suite,
+    build_eval_oracle,
+    build_oracle_spotcheck_review,
+    build_stratified_splits,
+    inspect_trainval_meta,
+    validate_oracle_spotcheck,
+)
 from sotif_mine.geometry import build_runtime_conflicts, get_geometry_backend
 from sotif_mine.indexing import (
     DEFAULT_MAX_ROIS_PER_FRAME,
@@ -31,8 +38,10 @@ from sotif_mine.indexing import (
 from sotif_mine.ingest import (
     NUSCENES_MINI_URL,
     DownloadAuthRequiredError,
+    ExtractionSummary,
     download_archive,
     extract_selective,
+    extract_selective_many,
     ingest_dual_stores,
 )
 from sotif_mine.perception import run_rtdetr_detection
@@ -102,17 +111,43 @@ def doctor() -> None:
         raise typer.Exit(code=1)
 
 
+@app.command("inspect-meta")
+def inspect_meta(
+    meta: Annotated[
+        Path, typer.Option(help="Path to v1.0-trainval_meta.tgz or extracted metadata dir.")
+    ] = Path("data/raw/v1.0-trainval_meta.tgz"),
+    output: Annotated[
+        Path | None, typer.Option(help="Optional output JSON report path.")
+    ] = None,
+) -> None:
+    """Inspect v1.0-trainval_meta.tgz to rank and recommend 2 night/rain-rich blob parts."""
+    settings = get_settings()
+    paths = resolve_version_paths("v1.0-trainval", settings)
+    out_path = output if output is not None else paths.eval_dir / "meta_blob_analysis.json"
+    report = inspect_trainval_meta(
+        meta_path=meta,
+        raw_dir=settings.data_raw_dir,
+        output_path=out_path,
+    )
+    typer.echo(json.dumps(report, indent=2))
+
+
 @app.command()
 def ingest(
     version: Annotated[
-        str, typer.Option(help="nuScenes dataset version (e.g. v1.0-mini).")
+        str, typer.Option(help="nuScenes dataset version (e.g. v1.0-mini, v1.0-trainval).")
     ] = "v1.0-mini",
     archive: Annotated[
-        Path | None, typer.Option(help="Optional path to an already downloaded .tgz archive.")
+        list[Path] | None,
+        typer.Option(help="Optional path(s) to already downloaded .tgz archives (repeatable)."),
     ] = None,
     skip_download: Annotated[
         bool,
         typer.Option(help="Skip downloading and use existing archive or extracted files."),
+    ] = False,
+    skip_extract: Annotated[
+        bool,
+        typer.Option(help="Skip archive extraction and ingest directly from extracted files."),
     ] = False,
     force_extract: Annotated[
         bool,
@@ -127,42 +162,100 @@ def ingest(
 ) -> None:
     """Download (if needed), selectively extract, and ingest into isolated DuckDB stores."""
     settings = get_settings()
-    extracted_root = settings.data_extracted_dir / version
-    archive_path = archive if archive is not None else settings.data_raw_dir / f"{version}.tgz"
+    paths = resolve_version_paths(version, settings)
+    extracted_root = paths.extracted_root
 
-    if not skip_download and archive is None:
-        if version != "v1.0-mini":
-            if not archive_path.is_file():
-                typer.echo(
-                    f"Archive {archive_path} not found. "
-                    "Provide --archive or place it in data/raw/.",
-                    err=True,
-                )
-                raise typer.Exit(code=2)
-        else:
+    archives_to_extract: list[Path] = []
+    if archive:
+        archives_to_extract = list(archive)
+    elif version == "v1.0-mini":
+        archive_path = settings.data_raw_dir / "v1.0-mini.tgz"
+        if not skip_download:
             try:
                 archive_path = download_archive(NUSCENES_MINI_URL, archive_path)
             except DownloadAuthRequiredError as exc:
                 typer.echo(str(exc), err=True)
                 raise typer.Exit(code=2) from exc
+        if archive_path.is_file():
+            archives_to_extract = [archive_path]
+    elif version == "v1.0-trainval":
+        meta_tgz = settings.data_raw_dir / "v1.0-trainval_meta.tgz"
+        blob_tgzs = sorted(settings.data_raw_dir.glob("v1.0-trainval*_blobs.tgz"))
+        if not skip_extract:
+            if not meta_tgz.is_file():
+                typer.echo(
+                    f"Metadata archive {meta_tgz} not found. Place it in data/raw/.",
+                    err=True,
+                )
+                raise typer.Exit(code=2)
+            if not blob_tgzs:
+                typer.echo(
+                    f"No v1.0-trainval*_blobs.tgz archives found in {settings.data_raw_dir}.",
+                    err=True,
+                )
+                raise typer.Exit(code=2)
+            archives_to_extract = [meta_tgz, *blob_tgzs]
+    else:
+        cand = settings.data_raw_dir / f"{version}.tgz"
+        if cand.is_file():
+            archives_to_extract = [cand]
 
-    if not archive_path.is_file() and not (extracted_root / version / "scene.json").is_file():
-        typer.echo(
-            f"Neither archive ({archive_path}) nor extracted metadata ({extracted_root}) exists.",
-            err=True,
+    if skip_extract:
+        if not (extracted_root / version / "scene.json").is_file():
+            typer.echo(
+                f"--skip-extract specified, but extracted metadata missing in {extracted_root}.",
+                err=True,
+            )
+            raise typer.Exit(code=2)
+        extraction = ExtractionSummary(
+            dest_dir=extracted_root,
+            version=version,
+            skipped_existing=True,
+            meta_files=0,
+            camera_files=0,
+            radar_files=0,
+            skipped_files=0,
+            extracted_bytes=0,
+            peak_rss_mb=0.0,
         )
-        raise typer.Exit(code=2)
+    else:
+        if not archives_to_extract and not (extracted_root / version / "scene.json").is_file():
+            typer.echo(
+                f"Neither archives nor extracted metadata ({extracted_root}) exist for {version}.",
+                err=True,
+            )
+            raise typer.Exit(code=2)
+        if len(archives_to_extract) > 1:
+            extraction = extract_selective_many(
+                archive_paths=archives_to_extract,
+                dest_dir=extracted_root,
+                version=version,
+                force=force_extract,
+            )
+        elif len(archives_to_extract) == 1:
+            extraction = extract_selective(
+                archive_path=archives_to_extract[0],
+                dest_dir=extracted_root,
+                version=version,
+                force=force_extract,
+            )
+        else:
+            extraction = ExtractionSummary(
+                dest_dir=extracted_root,
+                version=version,
+                skipped_existing=True,
+                meta_files=0,
+                camera_files=0,
+                radar_files=0,
+                skipped_files=0,
+                extracted_bytes=0,
+                peak_rss_mb=0.0,
+            )
 
-    extraction = extract_selective(
-        archive_path=archive_path,
-        dest_dir=extracted_root,
-        version=version,
-        force=force_extract,
-    )
     ingest_summary = ingest_dual_stores(
         extracted_root=extracted_root,
-        runtime_db_path=settings.runtime_db_path,
-        eval_db_path=settings.eval_db_path,
+        runtime_db_path=paths.runtime_db_path,
+        eval_db_path=paths.eval_db_path,
         version=version,
         chunk_size=chunk_size,
         workers=workers,
@@ -175,6 +268,8 @@ def ingest(
         },
         "ingest": {
             "dataset_version": ingest_summary.dataset_version,
+            "runtime_db_path": str(paths.runtime_db_path),
+            "eval_db_path": str(paths.eval_db_path),
             "runtime": asdict(ingest_summary.runtime),
             "eval": asdict(ingest_summary.eval),
             "peak_rss_mb": max(extraction.peak_rss_mb, ingest_summary.peak_rss_mb),
@@ -186,7 +281,7 @@ def ingest(
 @app.command()
 def detect(
     version: Annotated[
-        str, typer.Option(help="nuScenes dataset version (e.g. v1.0-mini).")
+        str, typer.Option(help="nuScenes dataset version (e.g. v1.0-mini, v1.0-trainval).")
     ] = "v1.0-mini",
     model_id: Annotated[
         str, typer.Option(help="HuggingFace object detection model ID.")
@@ -203,19 +298,24 @@ def detect(
     max_frames: Annotated[
         int | None, typer.Option(help="Optional limit on number of frames for smoke runs.")
     ] = None,
+    resume: Annotated[
+        bool,
+        typer.Option("--resume/--no-resume", help="Resume from completed scene checkpoints."),
+    ] = True,
 ) -> None:
     """Run Stage 1 frozen 2D object detection over camera keyframes."""
     settings = get_settings()
-    extracted_root = settings.data_extracted_dir / version
+    paths = resolve_version_paths(version, settings)
     summary = run_rtdetr_detection(
-        extracted_root=extracted_root,
-        runtime_db_path=settings.runtime_db_path,
+        extracted_root=paths.extracted_root,
+        runtime_db_path=paths.runtime_db_path,
         version=version,
         model_id=model_id,
         batch_size=batch_size,
         score_threshold=score_threshold,
         fp16=fp16,
         max_frames=max_frames,
+        resume=resume,
     )
     typer.echo(json.dumps(asdict(summary), indent=2))
 
@@ -223,7 +323,7 @@ def detect(
 @app.command("build-conflicts")
 def build_conflicts(
     version: Annotated[
-        str, typer.Option(help="nuScenes dataset version (e.g. v1.0-mini).")
+        str, typer.Option(help="nuScenes dataset version (e.g. v1.0-mini, v1.0-trainval).")
     ] = "v1.0-mini",
     det_score_threshold: Annotated[
         float, typer.Option(min=0.0, max=1.0, help="Canonical detector score threshold.")
@@ -249,9 +349,10 @@ def build_conflicts(
 ) -> None:
     """Build runtime projected_conflicts and isolated eval_conflict_oracle."""
     settings = get_settings()
+    paths = resolve_version_paths(version, settings)
     backend = get_geometry_backend(prefer_cpp=prefer_cpp)
     runtime_summary = build_runtime_conflicts(
-        runtime_db_path=settings.runtime_db_path,
+        runtime_db_path=paths.runtime_db_path,
         version=version,
         det_score_threshold=det_score_threshold,
         match_margin_px=match_margin_px,
@@ -263,8 +364,8 @@ def build_conflicts(
     payload: dict[str, object] = {"runtime": asdict(runtime_summary)}
     if not skip_oracle:
         oracle_summary = build_eval_oracle(
-            runtime_db_path=settings.runtime_db_path,
-            eval_db_path=settings.eval_db_path,
+            runtime_db_path=paths.runtime_db_path,
+            eval_db_path=paths.eval_db_path,
             version=version,
             det_score_threshold=det_score_threshold,
             backend=backend,
@@ -276,7 +377,7 @@ def build_conflicts(
 @app.command()
 def index(
     version: Annotated[
-        str, typer.Option(help="nuScenes dataset version (e.g. v1.0-mini).")
+        str, typer.Option(help="nuScenes dataset version (e.g. v1.0-mini, v1.0-trainval).")
     ] = "v1.0-mini",
     model_id: Annotated[
         str, typer.Option(help="HuggingFace SigLIP2 model ID.")
@@ -304,14 +405,18 @@ def index(
     overwrite: Annotated[
         bool, typer.Option(help="Drop and recreate LanceDB vector tables before indexing.")
     ] = False,
+    resume: Annotated[
+        bool,
+        typer.Option("--resume/--no-resume", help="Resume from completed scene checkpoints."),
+    ] = True,
 ) -> None:
     """Run Stage 1 frozen SigLIP2 indexing into disk-backed LanceDB."""
     settings = get_settings()
-    extracted_root = settings.data_extracted_dir / version
+    paths = resolve_version_paths(version, settings)
     summary = index_siglip_embeddings(
-        extracted_root=extracted_root,
-        runtime_db_path=settings.runtime_db_path,
-        lance_dir=settings.lance_dir,
+        extracted_root=paths.extracted_root,
+        runtime_db_path=paths.runtime_db_path,
+        lance_dir=paths.lance_dir,
         version=version,
         model_id=model_id,
         batch_size=batch_size,
@@ -320,6 +425,7 @@ def index(
         fp16=fp16,
         max_frames=max_frames,
         overwrite=overwrite,
+        resume=resume,
     )
     typer.echo(json.dumps(asdict(summary), indent=2))
 
@@ -333,7 +439,7 @@ def retrieve(
         str | None, typer.Option(help="Natural-language visual query for SigLIP2.")
     ] = None,
     version: Annotated[
-        str, typer.Option(help="Dataset version filter (e.g. v1.0-mini).")
+        str, typer.Option(help="Dataset version filter (e.g. v1.0-mini, v1.0-trainval).")
     ] = "v1.0-mini",
     channel: Annotated[
         list[str] | None, typer.Option(help="Optional camera channel filter (repeatable).")
@@ -370,6 +476,7 @@ def retrieve(
 ) -> None:
     """Query Stage 2 retrieval (CPU SigLIP2 visual, DuckDB SQL, or Hybrid RRF)."""
     settings = get_settings()
+    paths = resolve_version_paths(version, settings)
     mode_norm = mode.strip().lower()
     tf = TelemetryFilter(
         dataset_version=version,
@@ -387,8 +494,8 @@ def retrieve(
             typer.echo("--query is required when --mode visual", err=True)
             raise typer.Exit(code=2)
         vis = VisualRetriever(
-            lance_dir=settings.lance_dir,
-            runtime_db_path=settings.runtime_db_path,
+            lance_dir=paths.lance_dir,
+            runtime_db_path=paths.runtime_db_path,
         )
         hits = vis.search(
             query,
@@ -399,12 +506,12 @@ def retrieve(
             conflict_types=conflict_type,
         )
     elif mode_norm == "sql":
-        sql = SqlTelemetryRetriever(runtime_db_path=settings.runtime_db_path)
+        sql = SqlTelemetryRetriever(runtime_db_path=paths.runtime_db_path)
         hits = sql.search(tf, top_k=top_k)
     elif mode_norm == "hybrid":
         hyb = HybridRetriever(
-            runtime_db_path=settings.runtime_db_path,
-            lance_dir=settings.lance_dir,
+            runtime_db_path=paths.runtime_db_path,
+            lance_dir=paths.lance_dir,
             rrf_config=RRFConfig(
                 include_roi_visual=include_rois,
                 require_telemetry_match=require_telemetry_match,
@@ -422,7 +529,7 @@ def retrieve(
 def triage(
     query: Annotated[str, typer.Option(help="Natural-language SOTIF validation query.")],
     version: Annotated[
-        str, typer.Option(help="Dataset version filter (e.g. v1.0-mini).")
+        str, typer.Option(help="Dataset version filter (e.g. v1.0-mini, v1.0-trainval).")
     ] = "v1.0-mini",
     model: Annotated[
         str, typer.Option(help="Ollama VLM model name for planner and critic.")
@@ -443,11 +550,12 @@ def triage(
 ) -> None:
     """Run Stage 2 agentic SOTIF triage (Planner -> Hybrid RRF -> Verifier -> VLM Critic)."""
     settings = get_settings()
-    extracted_root = settings.data_extracted_dir / version
+    paths = resolve_version_paths(version, settings)
     pipeline = AgenticTriagePipeline(
-        runtime_db_path=settings.runtime_db_path,
-        lance_dir=settings.lance_dir,
-        extracted_root=extracted_root,
+        runtime_db_path=paths.runtime_db_path,
+        lance_dir=paths.lance_dir,
+        extracted_root=paths.extracted_root,
+        verifier_cache_dir=paths.verifier_cache_dir,
         model=model,
         think=think,
         ollama_base_url=settings.ollama_base_url,
@@ -463,6 +571,97 @@ def triage(
         output_json.parent.mkdir(parents=True, exist_ok=True)
         output_json.write_text(payload, encoding="utf-8")
     typer.echo(payload)
+
+
+@app.command("make-splits")
+def make_splits(
+    version: Annotated[
+        str, typer.Option(help="nuScenes dataset version (e.g. v1.0-trainval).")
+    ] = "v1.0-trainval",
+    dev_ratio: Annotated[
+        float, typer.Option(min=0.1, max=0.9, help="Target fraction of scenes for dev split.")
+    ] = 0.40,
+    seed: Annotated[int, typer.Option(help="Random seed for stratified split.")] = 42,
+) -> None:
+    """Create scene-disjoint stratified dev/test splits and update eval_scenes.split."""
+    settings = get_settings()
+    paths = resolve_version_paths(version, settings)
+    mini_paths = resolve_version_paths("v1.0-mini", settings)
+    report = build_stratified_splits(
+        eval_db_path=paths.eval_db_path,
+        version=version,
+        output_path=paths.eval_dir / "splits.json",
+        mini_eval_db_path=mini_paths.eval_db_path,
+        dev_ratio=dev_ratio,
+        seed=seed,
+    )
+    summary = {k: v for k, v in report.items() if k not in ("dev_scenes", "test_scenes")}
+    typer.echo(json.dumps(summary, indent=2))
+
+
+@app.command("build-queries")
+def build_queries(
+    version: Annotated[
+        str, typer.Option(help="nuScenes dataset version (e.g. v1.0-trainval).")
+    ] = "v1.0-trainval",
+) -> None:
+    """Generate and verify the 4-regime 80-query benchmark suite against eval/runtime DBs."""
+    settings = get_settings()
+    paths = resolve_version_paths(version, settings)
+    suite = build_benchmark_query_suite(
+        runtime_db_path=paths.runtime_db_path,
+        eval_db_path=paths.eval_db_path,
+        version=version,
+        output_path=paths.eval_dir / "benchmark_queries.json",
+    )
+    compact = {
+        "schema_version": suite["schema_version"],
+        "dataset_version": suite["dataset_version"],
+        "total_queries": suite["total_queries"],
+        "regime_counts": suite["regime_counts"],
+        "output_path": str(paths.eval_dir / "benchmark_queries.json"),
+    }
+    typer.echo(json.dumps(compact, indent=2))
+
+
+@app.command("build-spotcheck")
+def build_spotcheck(
+    version: Annotated[
+        str, typer.Option(help="nuScenes dataset version (e.g. v1.0-trainval).")
+    ] = "v1.0-trainval",
+    seed: Annotated[int, typer.Option(help="Random seed for stratified 50-frame sample.")] = 42,
+) -> None:
+    """Generate self-contained interactive 50-frame human oracle spot-check HTML."""
+    settings = get_settings()
+    paths = resolve_version_paths(version, settings)
+    manifest = build_oracle_spotcheck_review(
+        runtime_db_path=paths.runtime_db_path,
+        eval_db_path=paths.eval_db_path,
+        extracted_root=paths.extracted_root,
+        version=version,
+        output_html_path=paths.eval_dir / "oracle_spotcheck_review.html",
+        manifest_path=paths.eval_dir / "oracle_spotcheck_manifest.json",
+        seed=seed,
+    )
+    compact = {k: v for k, v in manifest.items() if k != "items"}
+    typer.echo(json.dumps(compact, indent=2))
+
+
+@app.command("validate-spotcheck")
+def validate_spotcheck(
+    version: Annotated[
+        str, typer.Option(help="nuScenes dataset version (e.g. v1.0-trainval).")
+    ] = "v1.0-trainval",
+) -> None:
+    """Validate human-exported oracle_spotcheck_50.json and log Wilson 95% CI audit."""
+    settings = get_settings()
+    paths = resolve_version_paths(version, settings)
+    audit = validate_oracle_spotcheck(
+        spotcheck_path=paths.eval_dir / "oracle_spotcheck_50.json",
+        manifest_path=paths.eval_dir / "oracle_spotcheck_manifest.json",
+        output_audit_path=paths.eval_dir / "oracle_spotcheck_audit.json",
+    )
+    typer.echo(json.dumps(audit, indent=2))
 
 
 if __name__ == "__main__":

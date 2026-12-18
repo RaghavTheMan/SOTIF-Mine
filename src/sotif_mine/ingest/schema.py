@@ -219,6 +219,16 @@ CREATE TABLE IF NOT EXISTS projected_conflicts (
     dominant_dyn_prop INTEGER,
     nearest_det_dist_px DOUBLE
 );
+
+CREATE TABLE IF NOT EXISTS stage1_detect_progress (
+    dataset_version VARCHAR NOT NULL,
+    scene_token VARCHAR NOT NULL,
+    model_id VARCHAR NOT NULL,
+    score_threshold DOUBLE NOT NULL,
+    frames_processed INTEGER NOT NULL,
+    detections_written INTEGER NOT NULL,
+    PRIMARY KEY (dataset_version, scene_token)
+);
 """
 
 EVAL_SCHEMA_SQL = """

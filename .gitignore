@@ -14,6 +14,7 @@ data/raw/
 data/extracted/
 data/runtime/verifier_cache/
 experiments/*/overlays/
+eval/*/oracle_spotcheck_review.html
 *.duckdb*
 *.lance/
 logs/
