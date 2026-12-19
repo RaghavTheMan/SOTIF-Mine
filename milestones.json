@@ -198,7 +198,7 @@
     {
       "id": "M8",
       "name": "FastAPI + Single-Page Foxglove-Style Inspector UI & Final Delivery Audit",
-      "status": "pending",
+      "status": "passed",
       "prerequisites": ["M7"],
       "objective": "Build FastAPI backend + lean single-page React/TypeScript inspector (clickable projected radar/camera overlay + synchronized BEV + grounded agent trace) served as static assets from FastAPI; finalize README.md and run Final Delivery Gate.",
       "deliverables": [

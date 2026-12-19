@@ -1,8 +1,8 @@
 # STATE.md — Session Handoff
 
-- **Current Phase:** Phase 3 — Milestone Execution Loop
-- **Last Completed Milestone:** M7 — C++17 pybind11 Deterministic Projection & Conflict Kernel (`passed`)
-- **Next Milestone:** M8 — FastAPI + Single-Page Foxglove-Style Inspector UI & Final Delivery Audit (`pending`, start in fresh session)
+- **Current Phase:** Phase 4 — Final Delivery Audit Complete (`M0–M8` Passed)
+- **Last Completed Milestone:** M8 — FastAPI + Single-Page Foxglove-Style Inspector UI & Final Delivery Audit (`passed`)
+- **Next Milestone:** None — All planned `M0–M8` milestones completed
 - **Latest Verified Commit:** See `git log -1 --oneline`
 - **Verified Environment & `v1.0-mini` CI Stores (preserved untouched):**
   - OS / Env: Windows 11 (PowerShell 5.1), Python `3.11.18` via `uv`, NVIDIA GeForce RTX 4070 (`11.99 GiB` VRAM)
@@ -57,8 +57,14 @@
     - Fixed `pybind11` boundary overhead (`N=1`, 5,000 calls): `project_radar_to_camera` `5.03 us` vs `50.45 us` (`10.03×`), `cluster_radar_points` `0.89 us` vs `11.07 us` (`12.45×`), `match_clusters_to_boxes_2d` `1.82 us` vs `22.99 us` (`12.66×`).
     - Synthetic dense 4D-radar scaling: `N=500` proj `10.70 us` vs `83.49 us` (`7.81×`), cluster `181.77 us` vs `7,737.47 us` (`42.57×`); `N=2000` proj `22.72 us` vs `165.15 us` (`7.27×`), cluster `3,118.14 us` vs `79,049.46 us` (`25.35×`).
   - Verification Gates: WSL2 `pytest -q tests/test_cpp_parity.py tests/test_geometry.py` (`SOTIF_REQUIRE_CPP=1`, `11 passed`, `0` skipped); native Windows `uv run ruff check .` (`0` errors), fallback probe (`False numpy`), and `uv run pytest -q` (`53 passed`, `2 skipped` [C++-only parity tests skipped on Windows without `.pyd`], `0` failures).
+- **Verified M8 FastAPI Inspector Backend, Foxglove-Style React/TS UI & Final Delivery Audit:**
+  - Dependencies: Added `fastapi>=0.115.0` and `uvicorn>=0.32.0` to `pyproject.toml` (`uv sync --dev`, exit `0`).
+  - Backend (`src/sotif_mine/api/{schemas.py,showcase.py,server.py,__init__.py}` + `sotif serve` in `src/sotif_mine/cli.py`): Single-process FastAPI serving built `web/dist/` static assets (zero resident Node dev server), live `POST /api/query` S4 triage via Ollama with standalone structured faithfulness verification, frame/FOV/BEV hydration (`GET /api/frames/{version}/{sample_data_token}` + `/image`), and `ShowcaseRepository` loading 6 curated Held-Out `test` cases (`cm_20`, `cm_11`, `cm_16`, `vis_10`, `abs_11`, `abs_17`) with an explicit runtime-only field whitelist stripping all oracle/GT/split-token metadata. Strictly isolated from `eval/` (`tests/test_leakage_isolation.py` passes).
+  - Frontend (`web/`, Vite + React 18 + TypeScript 5): HiDPI clickable Camera Projection Overlay + synchronized ego-frame BEV (FOV wedge, dashed `50m` reliable radar cutoff ring, RCS-scaled clusters, compensated Doppler velocity arrows, bearing rays for radar-less camera-only detections) + Telemetry & Frame Conflicts table + Grounded Agent Trace with structured Numeric Citation Faithfulness table. Builds cleanly via `npm run build` (`tsc --noEmit && vite build`, `0` TS errors, `567 ms`).
+  - Live Browser Verification (`1440×900` against `uv run sotif serve --host 127.0.0.1 --port 8000`): `0` console errors and `0` HTTP `>= 400` responses across `cm_20`, synchronized click selection (`cf000 → cf001 → cf000` updating Camera Overlay, BEV, and Telemetry in lockstep), and all remaining showcase cases (`cm_11`, `cm_16`, `vis_10`, `abs_17`, `abs_11`).
+  - Live S4 API Probe (`POST /api/query` on `v1.0-mini`): 4D elevation query-guard abstention (`0.07 ms`, `OUT_OF_CORPUS_OR_NO_EVIDENCE`); urban night radar query (`19,645.17 ms`, `RADAR_GHOST_CLUTTER`, `conf=0.75`, `faith_pass=True`, `7` matched, `0` fabricated). Ollama unloaded immediately (`keep_alive: 0`, `/api/ps` `models=0`).
+  - Visual Assets & Docs: `docs/assets/inspector_camera_miss.png`, `docs/assets/inspector_abstention.png`, and recruiter/professor-ready `README.md` (with verified M5/M6/M7 metrics, honest H1/H2/H3 verdicts, single-annotator/night-rain/7B-VLM caveats, embedded screenshots + M6 plots).
+  - Final `.gitignore` Update: Added `data/runtime/*/verifier_cache/` to keep trainval verifier cache JPEGs untracked.
+  - Final Verification Gates: `cd web; npm run build` (exit `0`), `uv run ruff check .` (`0` errors), full `uv run pytest -q` (`57 passed`, `2 skipped` [C++-only parity tests skipped on Windows without `.pyd`], `0` failures), Ollama `/api/ps` (`0` models loaded).
 - **Active Blockers:** None.
-- **Next Resume Command (Fresh Session for M8):**
-  1. Orient from `AGENTS.md`, `STATE.md`, and `milestones.json` (`M8`).
-  2. Build FastAPI backend (`src/sotif_mine/api/server.py`) + lean single-page React/TS Foxglove-style inspector (`web/`), `tests/test_api.py`, and finalize `README.md`.
-  3. Run Final Delivery Audit (`npm run build`, `uv run pytest -q tests/test_api.py`, `uv run sotif serve`).
+- **Next Resume Command:** All planned `M0–M8` milestones are complete. Run `uv run sotif serve` to launch the single-process inspector at `http://127.0.0.1:8000`.

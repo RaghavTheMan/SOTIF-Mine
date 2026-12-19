@@ -727,5 +727,41 @@ def eval_cmd(
     typer.echo(json.dumps(compact, indent=2))
 
 
+@app.command()
+def serve(
+    host: Annotated[str, typer.Option(help="Host interface to bind.")] = "127.0.0.1",
+    port: Annotated[int, typer.Option(min=1, max=65535, help="Port to listen on.")] = 8000,
+    version: Annotated[
+        str | None,
+        typer.Option(help="Default dataset version (auto-detects v1.0-trainval or v1.0-mini)."),
+    ] = None,
+    model: Annotated[
+        str, typer.Option(help="Ollama VLM model name for live S4 triage.")
+    ] = DEFAULT_VLM_MODEL,
+    config: Annotated[
+        Path, typer.Option(help="Frozen YAML config providing RRF & abstention thresholds.")
+    ] = Path("configs/frozen_test.yaml"),
+    showcase_dir: Annotated[
+        Path, typer.Option(help="Directory containing precomputed S4 showcase JSONL files.")
+    ] = Path("experiments/m6_heldout_test"),
+    static_dir: Annotated[
+        Path, typer.Option(help="Built frontend static asset directory.")
+    ] = Path("web/dist"),
+) -> None:
+    """Serve the FastAPI backend and built Foxglove-style inspector UI in one process."""
+    import uvicorn
+
+    from sotif_mine.api import create_app
+
+    fastapi_app = create_app(
+        default_version=version,
+        model=model,
+        config_path=config,
+        showcase_dir=showcase_dir,
+        static_dir=static_dir,
+    )
+    uvicorn.run(fastapi_app, host=host, port=port, log_level="info")
+
+
 if __name__ == "__main__":
     app()
