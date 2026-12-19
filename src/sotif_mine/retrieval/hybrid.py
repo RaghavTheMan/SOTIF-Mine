@@ -125,7 +125,7 @@ class HybridRetriever:
                     hit_lookup[("visual_roi", h.sample_data_token)] = h
 
         has_sql_constraints = tf.has_any_constraints()
-        run_sql = has_sql_constraints or not clean_query
+        run_sql = has_sql_constraints or cfg.force_sql or not clean_query
         allowed_tokens: set[str] | None = None
 
         if run_sql:

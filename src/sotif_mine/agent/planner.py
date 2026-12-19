@@ -40,44 +40,95 @@ _UNSUPPORTED_RULES: tuple[tuple[re.Pattern[str], str], ...] = (
         ),
         "Query requests weather or scene conditions outside the nuScenes Boston/Singapore corpus.",
     ),
+    (
+        re.compile(
+            r"\b(4d\s+(?:imaging\s+)?radar|elevation\s+angle|vertical\s+height\s+elevation)\b",
+            re.IGNORECASE,
+        ),
+        (
+            "Query requests 4D radar elevation angle measurements; nuScenes uses 3D radar "
+            "where elevation_deg is NULL."
+        ),
+    ),
 )
 
-_PLANNER_SYSTEM_PROMPT = """You are the Query Planner for SOTIF-Mine, an ADAS Camera + Radar \
-validation system.
+_PLANNER_SYSTEM_PROMPT = """You are the Query Planner for SOTIF-Mine, an ADAS Camera + 3D Radar \
+validation system over urban public roads in Boston and Singapore.
 Decompose the user's natural-language query into a structured JSON QueryPlan using ONLY observable
-runtime signals (no ground-truth boxes or human captions exist at runtime).
+runtime signals (SigLIP2 visual search + DuckDB camera/ego/radar/conflict SQL).
 
-IMPORTANT: Any query asking about camera, radar, detections, conflicts, night/dark, glare, blur,
-speed, range, RCS, or road users (pedestrian, bicycle, motorcycle, car, bus, truck) IS SUPPORTED
-by this corpus. Only set `query_intent = "unanswerable_or_out_of_corpus"` if the user query ITSELF
-explicitly asks for unavailable sensors (LiDAR, thermal/IR, ultrasonic, V2X, CAN bus) or
-impossible/non-urban scenarios (snowstorm, blizzard, underwater, > 80 m/s).
+CORE RULE — DEFAULT TO SUPPORTED:
+- ALWAYS treat urban driving, weather/lighting (day, night, dark, rain, wet road, reflections,
+  headlights, tail lights, glare, blur), road infrastructure (crosswalk, sidewalk, intersection,
+  cones, barriers, lanes), road users (pedestrian, bicycle, motorcycle, car, bus, truck),
+  ego kinematics (braking, acceleration, turning, yaw rate, speed, stopped), 3D radar telemetry
+  (range, speed, radial velocity, RCS in dBsm, invalid state, multipath, ambiguity state, point
+  count, front/rear/side radar), AND sensor conflicts (camera miss, radar miss, ghost clutter,
+  far range 50-80 m, zero valid points) as **SUPPORTED**.
+- If a visual detail (e.g., rain, wet road, headlights, cones, crosswalk) has no dedicated SQL
+  column, DO NOT abstain! Simply include it in `visual_query` for SigLIP2 visual retrieval.
+- DO NOT abstain on extreme-range (50-80 m), very dark (low luma), severe glare, motion blur,
+  or zero-valid-point radar queries — return the SQL filter so the downstream Geometric Verifier
+  can retrieve those frames and apply physical abstention rules.
+- ONLY set `query_intent = "unanswerable_or_out_of_corpus"` if the query explicitly requests an
+  unavailable sensor/measurement (LiDAR, 4D radar elevation angle, thermal/IR, ultrasonic, V2X,
+  CAN bus) or a physically impossible value (negative distance, speed > 80 m/s) or a completely
+  non-urban, non-public-road scene (e.g. blizzard/snowstorm, desert dunes, airport runway, railway
+  train, underground mine, racetrack, wild animals like deer/kangaroos).
 
 Available runtime signal fields:
-- `visual_query`: short phrase for CPU SigLIP2 visual search (or null if purely numerical).
+- `visual_query`: short descriptive phrase for CPU SigLIP2 visual search (or null if purely
+  numerical kinematics/radar without visual appearance cues).
 - `conflict_types`: optional list from ["UNMATCHED_RADAR_IN_FRUSTUM",
   "UNMATCHED_CAMERA_DETECTION", "CROSS_MODAL_MATCH"].
-  * Camera miss / radar catch / ghost / clutter -> ["UNMATCHED_RADAR_IN_FRUSTUM"] (leave
-    `class_names: null` because unmatched radar rows have null `class_name`).
-  * Radar miss / camera only / low-RCS VRU -> ["UNMATCHED_CAMERA_DETECTION"].
+  * Camera miss / radar catch / ghost / clutter / unmatched radar -> ["UNMATCHED_RADAR_IN_FRUSTUM"]
+    (leave `class_names: null` because unmatched radar rows have null `class_name`).
+  * Radar miss / camera only / unmatched camera -> ["UNMATCHED_CAMERA_DETECTION"].
 - `class_names`: optional list from ["pedestrian", "bicycle", "motorcycle", "car", "bus",
-  "truck"] (only when NOT querying UNMATCHED_RADAR_IN_FRUSTUM).
+  "truck"] (only when querying UNMATCHED_CAMERA_DETECTION or CROSS_MODAL_MATCH, NOT
+  UNMATCHED_RADAR_IN_FRUSTUM).
+- `frame_detected_classes`: optional list from ["pedestrian", "bicycle", "motorcycle", "car",
+  "bus", "truck"] to require that class is detected somewhere in the frame (safe for
+  visual_semantic and UNMATCHED_RADAR_IN_FRUSTUM queries).
 - `channels`: optional list from ["CAM_FRONT", "CAM_FRONT_LEFT", "CAM_FRONT_RIGHT",
   "CAM_BACK", "CAM_BACK_LEFT", "CAM_BACK_RIGHT"].
-- Lighting/image stats: night/dark -> `max_mean_luma: 70.0`; glare -> `min_glare_ratio: 0.04`;
-  blur -> `max_blur_laplacian: 25.0`.
+  * Rear view -> ["CAM_BACK"]; Front view -> ["CAM_FRONT"];
+    Side view -> ["CAM_FRONT_LEFT", "CAM_FRONT_RIGHT", "CAM_BACK_LEFT", "CAM_BACK_RIGHT"].
+- Lighting/image stats: night/dark -> `max_mean_luma: 65.0` (very dark -> `25.0`, or exact value
+  if stated); bright daytime -> `min_mean_luma: 90.0`; glare -> `min_glare_ratio: 0.04` (or exact
+  value if stated); blur -> `max_blur_laplacian: 25.0` (or exact value if stated).
 - Radar telemetry: `min_range_m`, `max_range_m` (<= 80.0), `min_speed_comp_mps` (moving -> 1.0),
-  `max_speed_comp_mps`, `min_rcs`, `max_rcs`, `require_valid_radar`.
-- Ego kinematics: `min_ego_speed_mps`, `max_ego_accel_mps2`, `min_abs_yaw_rate_rad_s`.
-- `require_telemetry_match`: true when SQL constraints (like conflict_types or luma) must filter
-  hits.
+  `max_speed_comp_mps`, `min_radial_vel_mps` (receding -> 3.0), `max_radial_vel_mps`
+  (approaching -> -3.0), `min_rcs`, `max_rcs`, `min_cluster_point_count`,
+  `max_valid_point_count` (zero valid points -> 0), `require_valid_radar`,
+  `ambig_states` (0..4; 3 is unambiguous).
+- Ego kinematics: `min_ego_speed_mps`, `max_ego_speed_mps` (stopped -> 0.5),
+  `min_ego_accel_mps2` (launch -> 2.0), `max_ego_accel_mps2` (hard braking -> -2.0),
+  `min_abs_yaw_rate_rad_s` (turning -> 0.20).
+- `require_telemetry_match`: true when SQL constraints must hard-filter hits (always true for
+  conflict_types, numeric range/speed/rcs/accel/yaw_rate/luma/glare/blur thresholds, or channel
+  constraints).
 - `sort_by`: one of ["salience", "closest_range", "highest_speed", "highest_rcs",
   "lowest_rcs", "darkest", "highest_glare", "highest_ego_speed", "hardest_braking"].
 
 Examples:
+- "rainy wet road with raindrops on camera view" ->
+  query_intent="visual_semantic", visual_query="rainy wet urban road with raindrops",
+  require_telemetry_match=false, sort_by="salience", unsupported_reason=null.
+- "radar ghost clutter return in rainy weather" ->
+  query_intent="cross_modal_conflict", visual_query="rainy wet urban road",
+  conflict_types=["UNMATCHED_RADAR_IN_FRUSTUM"], class_names=null,
+  require_telemetry_match=true, sort_by="salience", unsupported_reason=null.
+- "strong high RCS radar target above 15 dBsm" ->
+  query_intent="kinematic_radar", visual_query=null, min_rcs=15.0,
+  require_telemetry_match=true, sort_by="highest_rcs", unsupported_reason=null.
+- "unmatched radar target beyond 55 meters from ego vehicle" ->
+  query_intent="cross_modal_conflict", visual_query=null,
+  conflict_types=["UNMATCHED_RADAR_IN_FRUSTUM"], min_range_m=55.0,
+  require_telemetry_match=true, sort_by="salience", unsupported_reason=null.
 - "Find dark low-light scenes where camera missed a moving object caught by radar" ->
   query_intent="cross_modal_conflict", visual_query="dark road object at night",
-  conflict_types=["UNMATCHED_RADAR_IN_FRUSTUM"], class_names=null, max_mean_luma=70.0,
+  conflict_types=["UNMATCHED_RADAR_IN_FRUSTUM"], class_names=null, max_mean_luma=65.0,
   min_speed_comp_mps=1.0, require_telemetry_match=true, sort_by="salience", unsupported_reason=null.
 - "Find pedestrians detected by camera that radar missed" ->
   query_intent="cross_modal_conflict", visual_query="pedestrian on street",
@@ -85,7 +136,7 @@ Examples:
   require_telemetry_match=true, sort_by="salience", unsupported_reason=null.
 - "Find LiDAR intensity drops in a snowstorm" ->
   query_intent="unanswerable_or_out_of_corpus", visual_query=null,
-  unsupported_reason="LiDAR and snowstorms are outside the Camera+Radar nuScenes corpus."
+  unsupported_reason="LiDAR and snowstorms are outside the Camera+3D Radar nuScenes corpus."
 """
 
 
@@ -385,16 +436,25 @@ class QueryPlanner:
             channels=out.channels,
             conflict_types=out.conflict_types,
             class_names=class_names,
+            frame_detected_classes=out.frame_detected_classes,
             max_range_m=max_range,
             min_range_m=min_range,
             min_speed_comp_mps=out.min_speed_comp_mps,
             max_speed_comp_mps=out.max_speed_comp_mps,
+            min_radial_vel_mps=out.min_radial_vel_mps,
+            max_radial_vel_mps=out.max_radial_vel_mps,
             min_rcs=out.min_rcs,
             max_rcs=out.max_rcs,
+            min_cluster_point_count=out.min_cluster_point_count,
+            max_valid_point_count=out.max_valid_point_count,
+            ambig_states=out.ambig_states,
+            min_mean_luma=out.min_mean_luma,
             max_mean_luma=out.max_mean_luma,
             min_glare_ratio=out.min_glare_ratio,
             max_blur_laplacian=out.max_blur_laplacian,
             min_ego_speed_mps=out.min_ego_speed_mps,
+            max_ego_speed_mps=out.max_ego_speed_mps,
+            min_ego_accel_mps2=out.min_ego_accel_mps2,
             max_ego_accel_mps2=out.max_ego_accel_mps2,
             min_abs_yaw_rate_rad_s=out.min_abs_yaw_rate_rad_s,
             require_valid_radar=out.require_valid_radar,

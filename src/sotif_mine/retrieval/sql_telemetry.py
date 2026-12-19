@@ -161,6 +161,9 @@ def _build_conflict_where(
     if tf.min_cluster_point_count is not None:
         clauses.append("pc.cluster_point_count >= ?")
         params.append(tf.min_cluster_point_count)
+    if tf.max_valid_point_count is not None:
+        clauses.append("pc.valid_point_count <= ?")
+        params.append(tf.max_valid_point_count)
     if tf.require_valid_radar is True:
         clauses.append("pc.valid_point_count > 0 AND pc.dominant_invalid_state = 0")
     elif tf.require_valid_radar is False:
@@ -178,10 +181,10 @@ def _build_conflict_where(
 def _order_expressions(sort_by: str) -> tuple[str, str]:
     """Return `(conflict_partition_order, final_order_by)` SQL snippets."""
     partition_map = {
-        "closest_range": "COALESCE(pc.range_m, 1e9) ASC, salience_score DESC",
-        "highest_speed": "ABS(COALESCE(pc.speed_comp_mps, 0.0)) DESC, salience_score DESC",
-        "highest_rcs": "COALESCE(pc.max_rcs, -1e9) DESC, salience_score DESC",
-        "lowest_rcs": "COALESCE(pc.max_rcs, 1e9) ASC, salience_score DESC",
+        "closest_range": "COALESCE(range_m, 1e9) ASC, salience_score DESC",
+        "highest_speed": "ABS(COALESCE(speed_comp_mps, 0.0)) DESC, salience_score DESC",
+        "highest_rcs": "COALESCE(max_rcs, -1e9) DESC, salience_score DESC",
+        "lowest_rcs": "COALESCE(max_rcs, 1e9) ASC, salience_score DESC",
     }
     final_map = {
         "salience": "COALESCE(conflict_salience, 0.0) DESC, matched_conflict_count DESC",
@@ -404,10 +407,21 @@ class SqlTelemetryRetriever:
             """
         else:
             where_sql = f"WHERE {' AND '.join(frame_clauses)}" if frame_clauses else ""
-            ver_clause = "AND pc.dataset_version = ?" if tf.dataset_version is not None else ""
+            cte_params: list[Any] = []
+            cte_clauses: list[str] = ["pc.conflict_type != 'CROSS_MODAL_MATCH'"]
             if tf.dataset_version is not None:
-                # CTE param precedes frame_clauses params in query text.
-                params = [tf.dataset_version, *params]
+                cte_clauses.append("pc.dataset_version = ?")
+                cte_params.append(tf.dataset_version)
+            if tf.allowed_scene_tokens is not None:
+                if not tf.allowed_scene_tokens:
+                    cte_clauses.append("1 = 0")
+                else:
+                    cte_clauses.append(
+                        _in_clause("pc.scene_token", tf.allowed_scene_tokens, cte_params)
+                    )
+            cte_where_sql = " AND ".join(cte_clauses)
+            # CTE params precede frame_clauses params in query text.
+            params = [*cte_params, *params]
             sql = f"""
             WITH top_non_match AS (
                 SELECT
@@ -446,8 +460,7 @@ class SqlTelemetryRetriever:
                         ORDER BY ({_CONFLICT_SALIENCE_SQL}) DESC, pc.conflict_id ASC
                     ) AS rn
                 FROM projected_conflicts pc
-                WHERE pc.conflict_type != 'CROSS_MODAL_MATCH'
-                  {ver_clause}
+                WHERE {cte_where_sql}
             ),
             joined AS (
                 SELECT

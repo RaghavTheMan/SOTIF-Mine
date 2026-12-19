@@ -1,0 +1,30 @@
+{
+  "exp_id": "m6_heldout_test",
+  "split": "test",
+  "dataset_version": "v1.0-trainval",
+  "active_split_scene_count": 102,
+  "config_path": "G:\\My Projects innit\\WNC3\\configs\\frozen_test.yaml",
+  "frozen_config_copy": "G:\\My Projects innit\\WNC3\\experiments\\m6_heldout_test\\frozen_config.yaml",
+  "config_sha256": "f68f47e6134ca893b4365fcb9abd51e070faf5e2cf66de5da8afe93718caacb1",
+  "git_sha": "c8268790f391903f05baad672f11feaca01a0775",
+  "timestamp_utc": "2026-12-19T07:32:16.496624+00:00",
+  "hardware": {
+    "os": "Windows-10-10.0.19045-SP0",
+    "python": "3.11.18",
+    "cpu_count": 12,
+    "ram_gb": 15.95,
+    "cuda_available": true,
+    "gpu_name": "NVIDIA GeForce RTX 4070",
+    "gpu_vram_gb": 11.99,
+    "torch": "2.11.0+cu128",
+    "duckdb": "2.0.1",
+    "lancedb": "0.42.1"
+  },
+  "systems": [
+    "B1",
+    "B2",
+    "B3",
+    "S4"
+  ],
+  "query_count": 80
+}

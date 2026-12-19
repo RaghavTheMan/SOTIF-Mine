@@ -1,0 +1,3251 @@
+{
+  "exp_id": "m6_heldout_test",
+  "split": "test",
+  "dataset_version": "v1.0-trainval",
+  "config_sha256": "f68f47e6134ca893b4365fcb9abd51e070faf5e2cf66de5da8afe93718caacb1",
+  "git_sha": "c8268790f391903f05baad672f11feaca01a0775",
+  "total_elapsed_s": 2995.4,
+  "hardware_audit": {
+    "stage2_torch_cuda_bytes": 0,
+    "peak_nvidia_vram_mb": 7142.0,
+    "post_unload_nvidia_vram_mb": 443.0,
+    "ollama_unloaded_ok": true
+  },
+  "split_audit": {
+    "active_split_scene_count": 102,
+    "total_split_leakage_violations": 0,
+    "per_system_violations": {
+      "B1": 0,
+      "B2": 0,
+      "B3": 0,
+      "S4": 0
+    }
+  },
+  "systems": {
+    "B1": {
+      "split_leakage_violations": 0,
+      "tier1_retrieval": {
+        "overall": {
+          "query_count": 60,
+          "recall@5": {
+            "mean": 0.4,
+            "ci95": [
+              0.2933,
+              0.51
+            ],
+            "n": 60
+          },
+          "recall@10": {
+            "mean": 0.4067,
+            "ci95": [
+              0.305,
+              0.5083
+            ],
+            "n": 60
+          },
+          "recall@20": {
+            "mean": 0.4033,
+            "ci95": [
+              0.31,
+              0.5
+            ],
+            "n": 60
+          },
+          "raw_recall@10": {
+            "mean": 0.0016,
+            "ci95": [
+              0.001,
+              0.0023
+            ],
+            "n": 60
+          },
+          "hit@5": {
+            "mean": 0.6,
+            "ci95": [
+              0.4667,
+              0.7167
+            ],
+            "n": 60
+          },
+          "hit@10": {
+            "mean": 0.7,
+            "ci95": [
+              0.5833,
+              0.8167
+            ],
+            "n": 60
+          },
+          "hit@20": {
+            "mean": 0.8167,
+            "ci95": [
+              0.7163,
+              0.9167
+            ],
+            "n": 60
+          },
+          "precision@10": {
+            "mean": 0.4067,
+            "ci95": [
+              0.3083,
+              0.5117
+            ],
+            "n": 60
+          },
+          "mrr@20": {
+            "mean": 0.5246,
+            "ci95": [
+              0.4152,
+              0.6351
+            ],
+            "n": 60
+          },
+          "ap@20": {
+            "mean": 0.3296,
+            "ci95": [
+              0.2331,
+              0.4384
+            ],
+            "n": 60
+          }
+        },
+        "per_regime": {
+          "visual_semantic": {
+            "query_count": 20,
+            "recall@5": {
+              "mean": 0.64,
+              "ci95": [
+                0.44,
+                0.82
+              ],
+              "n": 20
+            },
+            "recall@10": {
+              "mean": 0.645,
+              "ci95": [
+                0.47,
+                0.805
+              ],
+              "n": 20
+            },
+            "recall@20": {
+              "mean": 0.6175,
+              "ci95": [
+                0.4424,
+                0.785
+              ],
+              "n": 20
+            },
+            "raw_recall@10": {
+              "mean": 0.0036,
+              "ci95": [
+                0.0022,
+                0.0052
+              ],
+              "n": 20
+            },
+            "hit@5": {
+              "mean": 0.75,
+              "ci95": [
+                0.55,
+                0.95
+              ],
+              "n": 20
+            },
+            "hit@10": {
+              "mean": 0.85,
+              "ci95": [
+                0.7,
+                1.0
+              ],
+              "n": 20
+            },
+            "hit@20": {
+              "mean": 0.9,
+              "ci95": [
+                0.75,
+                1.0
+              ],
+              "n": 20
+            },
+            "precision@10": {
+              "mean": 0.645,
+              "ci95": [
+                0.4649,
+                0.8151
+              ],
+              "n": 20
+            },
+            "mrr@20": {
+              "mean": 0.7408,
+              "ci95": [
+                0.5492,
+                0.9051
+              ],
+              "n": 20
+            },
+            "ap@20": {
+              "mean": 0.5649,
+              "ci95": [
+                0.3798,
+                0.7493
+              ],
+              "n": 20
+            }
+          },
+          "kinematic_radar": {
+            "query_count": 20,
+            "recall@5": {
+              "mean": 0.26,
+              "ci95": [
+                0.12,
+                0.42
+              ],
+              "n": 20
+            },
+            "recall@10": {
+              "mean": 0.28,
+              "ci95": [
+                0.14,
+                0.435
+              ],
+              "n": 20
+            },
+            "recall@20": {
+              "mean": 0.31,
+              "ci95": [
+                0.1775,
+                0.4625
+              ],
+              "n": 20
+            },
+            "raw_recall@10": {
+              "mean": 0.0003,
+              "ci95": [
+                0.0002,
+                0.0006
+              ],
+              "n": 20
+            },
+            "hit@5": {
+              "mean": 0.55,
+              "ci95": [
+                0.35,
+                0.75
+              ],
+              "n": 20
+            },
+            "hit@10": {
+              "mean": 0.6,
+              "ci95": [
+                0.4,
+                0.8
+              ],
+              "n": 20
+            },
+            "hit@20": {
+              "mean": 0.7,
+              "ci95": [
+                0.5,
+                0.9
+              ],
+              "n": 20
+            },
+            "precision@10": {
+              "mean": 0.28,
+              "ci95": [
+                0.1449,
+                0.44
+              ],
+              "n": 20
+            },
+            "mrr@20": {
+              "mean": 0.4406,
+              "ci95": [
+                0.2493,
+                0.6313
+              ],
+              "n": 20
+            },
+            "ap@20": {
+              "mean": 0.2113,
+              "ci95": [
+                0.0862,
+                0.3582
+              ],
+              "n": 20
+            }
+          },
+          "cross_modal_conflict": {
+            "query_count": 20,
+            "recall@5": {
+              "mean": 0.3,
+              "ci95": [
+                0.14,
+                0.48
+              ],
+              "n": 20
+            },
+            "recall@10": {
+              "mean": 0.295,
+              "ci95": [
+                0.14,
+                0.47
+              ],
+              "n": 20
+            },
+            "recall@20": {
+              "mean": 0.2825,
+              "ci95": [
+                0.1424,
+                0.4326
+              ],
+              "n": 20
+            },
+            "raw_recall@10": {
+              "mean": 0.0008,
+              "ci95": [
+                0.0004,
+                0.0013
+              ],
+              "n": 20
+            },
+            "hit@5": {
+              "mean": 0.5,
+              "ci95": [
+                0.3,
+                0.7
+              ],
+              "n": 20
+            },
+            "hit@10": {
+              "mean": 0.65,
+              "ci95": [
+                0.45,
+                0.85
+              ],
+              "n": 20
+            },
+            "hit@20": {
+              "mean": 0.85,
+              "ci95": [
+                0.7,
+                1.0
+              ],
+              "n": 20
+            },
+            "precision@10": {
+              "mean": 0.295,
+              "ci95": [
+                0.14,
+                0.46
+              ],
+              "n": 20
+            },
+            "mrr@20": {
+              "mean": 0.3924,
+              "ci95": [
+                0.2265,
+                0.5708
+              ],
+              "n": 20
+            },
+            "ap@20": {
+              "mean": 0.2125,
+              "ci95": [
+                0.0767,
+                0.378
+              ],
+              "n": 20
+            }
+          }
+        }
+      },
+      "tier2_attribution": {
+        "total_records": 240,
+        "canonical_count": 197,
+        "ambiguous_count": 37,
+        "excluded_unmapped_count": 6,
+        "full_coverage_macro_f1": {
+          "mean": 0.0174,
+          "ci95": [
+            0.0051,
+            0.0296
+          ],
+          "n": 197
+        },
+        "raw_pre_abstention_macro_f1": {
+          "mean": 0.0174,
+          "ci95": [
+            0.0075,
+            0.0293
+          ],
+          "n": 197
+        },
+        "selective_macro_f1": {
+          "mean": 0.0174,
+          "ci95": [
+            0.0051,
+            0.0312
+          ],
+          "n": 197
+        },
+        "coverage": 1.0,
+        "accuracy": {
+          "mean": 0.0355,
+          "ci95": [
+            0.0102,
+            0.066
+          ],
+          "n": 197
+        },
+        "physically_admissible_rate": {
+          "mean": 0.6958,
+          "ci95": [
+            0.6333,
+            0.7542
+          ],
+          "n": 240
+        },
+        "ambiguous_abstention_rate": {
+          "mean": 0.973,
+          "ci95": [
+            0.9189,
+            1.0
+          ],
+          "n": 37
+        },
+        "per_class": {
+          "CAMERA_MISS_RADAR_CATCH": {
+            "precision": 0.0361,
+            "recall": 1.0,
+            "f1": 0.0697,
+            "tp": 7,
+            "fp": 187,
+            "fn": 0,
+            "support": 7
+          },
+          "RADAR_GHOST_CLUTTER": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 152,
+            "support": 152
+          },
+          "RADAR_MISS_CAMERA_CATCH": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "tp": 0,
+            "fp": 3,
+            "fn": 27,
+            "support": 27
+          },
+          "CONSISTENT_AGREEMENT": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 11,
+            "support": 11
+          }
+        },
+        "selective_per_class": {
+          "CAMERA_MISS_RADAR_CATCH": {
+            "precision": 0.0361,
+            "recall": 1.0,
+            "f1": 0.0697,
+            "tp": 7,
+            "fp": 187,
+            "fn": 0,
+            "support": 7
+          },
+          "RADAR_GHOST_CLUTTER": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 152,
+            "support": 152
+          },
+          "RADAR_MISS_CAMERA_CATCH": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "tp": 0,
+            "fp": 3,
+            "fn": 27,
+            "support": 27
+          },
+          "CONSISTENT_AGREEMENT": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 11,
+            "support": 11
+          }
+        },
+        "confusion_matrix": {
+          "CAMERA_MISS_RADAR_CATCH": {
+            "CAMERA_MISS_RADAR_CATCH": 7,
+            "RADAR_GHOST_CLUTTER": 0,
+            "RADAR_MISS_CAMERA_CATCH": 0,
+            "CONSISTENT_AGREEMENT": 0,
+            "ABSTAIN_INSUFFICIENT_EVIDENCE": 0
+          },
+          "RADAR_GHOST_CLUTTER": {
+            "CAMERA_MISS_RADAR_CATCH": 149,
+            "RADAR_GHOST_CLUTTER": 0,
+            "RADAR_MISS_CAMERA_CATCH": 3,
+            "CONSISTENT_AGREEMENT": 0,
+            "ABSTAIN_INSUFFICIENT_EVIDENCE": 0
+          },
+          "RADAR_MISS_CAMERA_CATCH": {
+            "CAMERA_MISS_RADAR_CATCH": 27,
+            "RADAR_GHOST_CLUTTER": 0,
+            "RADAR_MISS_CAMERA_CATCH": 0,
+            "CONSISTENT_AGREEMENT": 0,
+            "ABSTAIN_INSUFFICIENT_EVIDENCE": 0
+          },
+          "CONSISTENT_AGREEMENT": {
+            "CAMERA_MISS_RADAR_CATCH": 11,
+            "RADAR_GHOST_CLUTTER": 0,
+            "RADAR_MISS_CAMERA_CATCH": 0,
+            "CONSISTENT_AGREEMENT": 0,
+            "ABSTAIN_INSUFFICIENT_EVIDENCE": 0
+          }
+        }
+      },
+      "tier2_faithfulness": {
+        "count": 240,
+        "pass_rate": {
+          "mean": 0.8875,
+          "ci95": [
+            0.8458,
+            0.925
+          ],
+          "n": 240
+        },
+        "non_fabrication_rate": {
+          "mean": 0.9417,
+          "ci95": [
+            0.9124,
+            0.9708
+          ],
+          "n": 240
+        },
+        "mean_score": {
+          "mean": 0.8896,
+          "ci95": [
+            0.8521,
+            0.9292
+          ],
+          "n": 240
+        },
+        "total_matched": 6,
+        "total_mismatched": 19,
+        "total_fabricated": 0,
+        "missing_core_count": 13
+      },
+      "tier2_abstention": {
+        "total_queries": 80,
+        "tp": 20,
+        "fp": 50,
+        "fn": 0,
+        "tn": 10,
+        "accuracy": {
+          "mean": 0.375,
+          "ci95": [
+            0.275,
+            0.475
+          ],
+          "n": 80
+        },
+        "precision": 0.2857,
+        "recall": {
+          "mean": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "n": 20
+        },
+        "f1": 0.4444,
+        "false_abstention_rate": {
+          "mean": 0.8333,
+          "ci95": [
+            0.7333,
+            0.9167
+          ],
+          "n": 60
+        },
+        "true_conflict_recall": {
+          "mean": 0.4,
+          "ci95": [
+            0.2,
+            0.6
+          ],
+          "n": 20
+        },
+        "reason_match_rate": {
+          "mean": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "n": 20
+        }
+      },
+      "latency": {
+        "total": {
+          "mean_ms": 13579.09,
+          "median_ms": 13565.36,
+          "p95_ms": 15866.42,
+          "n": 80
+        },
+        "per_stage": {
+          "retrieval_ms": {
+            "mean_ms": 215.39,
+            "median_ms": 166.13,
+            "p95_ms": 199.15,
+            "n": 80
+          },
+          "verifier_ms": {
+            "mean_ms": 187.77,
+            "median_ms": 186.32,
+            "p95_ms": 212.38,
+            "n": 80
+          },
+          "critic_ms": {
+            "mean_ms": 12997.38,
+            "median_ms": 13030.84,
+            "p95_ms": 15270.26,
+            "n": 80
+          }
+        }
+      }
+    },
+    "B2": {
+      "split_leakage_violations": 0,
+      "tier1_retrieval": {
+        "overall": {
+          "query_count": 60,
+          "recall@5": {
+            "mean": 0.36,
+            "ci95": [
+              0.2599,
+              0.4633
+            ],
+            "n": 60
+          },
+          "recall@10": {
+            "mean": 0.3767,
+            "ci95": [
+              0.2733,
+              0.4833
+            ],
+            "n": 60
+          },
+          "recall@20": {
+            "mean": 0.39,
+            "ci95": [
+              0.29,
+              0.4942
+            ],
+            "n": 60
+          },
+          "raw_recall@10": {
+            "mean": 0.003,
+            "ci95": [
+              0.0008,
+              0.0069
+            ],
+            "n": 60
+          },
+          "hit@5": {
+            "mean": 0.4833,
+            "ci95": [
+              0.3667,
+              0.6
+            ],
+            "n": 60
+          },
+          "hit@10": {
+            "mean": 0.6,
+            "ci95": [
+              0.4833,
+              0.7167
+            ],
+            "n": 60
+          },
+          "hit@20": {
+            "mean": 0.7167,
+            "ci95": [
+              0.6,
+              0.8167
+            ],
+            "n": 60
+          },
+          "precision@10": {
+            "mean": 0.3767,
+            "ci95": [
+              0.2683,
+              0.48
+            ],
+            "n": 60
+          },
+          "mrr@20": {
+            "mean": 0.4635,
+            "ci95": [
+              0.3535,
+              0.5801
+            ],
+            "n": 60
+          },
+          "ap@20": {
+            "mean": 0.3194,
+            "ci95": [
+              0.2238,
+              0.4238
+            ],
+            "n": 60
+          }
+        },
+        "per_regime": {
+          "visual_semantic": {
+            "query_count": 20,
+            "recall@5": {
+              "mean": 0.28,
+              "ci95": [
+                0.1,
+                0.46
+              ],
+              "n": 20
+            },
+            "recall@10": {
+              "mean": 0.29,
+              "ci95": [
+                0.1299,
+                0.465
+              ],
+              "n": 20
+            },
+            "recall@20": {
+              "mean": 0.2875,
+              "ci95": [
+                0.135,
+                0.4625
+              ],
+              "n": 20
+            },
+            "raw_recall@10": {
+              "mean": 0.001,
+              "ci95": [
+                0.0004,
+                0.0017
+              ],
+              "n": 20
+            },
+            "hit@5": {
+              "mean": 0.35,
+              "ci95": [
+                0.15,
+                0.55
+              ],
+              "n": 20
+            },
+            "hit@10": {
+              "mean": 0.45,
+              "ci95": [
+                0.25,
+                0.7
+              ],
+              "n": 20
+            },
+            "hit@20": {
+              "mean": 0.65,
+              "ci95": [
+                0.45,
+                0.85
+              ],
+              "n": 20
+            },
+            "precision@10": {
+              "mean": 0.29,
+              "ci95": [
+                0.13,
+                0.47
+              ],
+              "n": 20
+            },
+            "mrr@20": {
+              "mean": 0.3785,
+              "ci95": [
+                0.1839,
+                0.586
+              ],
+              "n": 20
+            },
+            "ap@20": {
+              "mean": 0.2378,
+              "ci95": [
+                0.0839,
+                0.41
+              ],
+              "n": 20
+            }
+          },
+          "kinematic_radar": {
+            "query_count": 20,
+            "recall@5": {
+              "mean": 0.44,
+              "ci95": [
+                0.26,
+                0.63
+              ],
+              "n": 20
+            },
+            "recall@10": {
+              "mean": 0.445,
+              "ci95": [
+                0.265,
+                0.635
+              ],
+              "n": 20
+            },
+            "recall@20": {
+              "mean": 0.46,
+              "ci95": [
+                0.28,
+                0.6375
+              ],
+              "n": 20
+            },
+            "raw_recall@10": {
+              "mean": 0.0064,
+              "ci95": [
+                0.0005,
+                0.0177
+              ],
+              "n": 20
+            },
+            "hit@5": {
+              "mean": 0.6,
+              "ci95": [
+                0.4,
+                0.8
+              ],
+              "n": 20
+            },
+            "hit@10": {
+              "mean": 0.65,
+              "ci95": [
+                0.45,
+                0.85
+              ],
+              "n": 20
+            },
+            "hit@20": {
+              "mean": 0.7,
+              "ci95": [
+                0.5,
+                0.9
+              ],
+              "n": 20
+            },
+            "precision@10": {
+              "mean": 0.445,
+              "ci95": [
+                0.255,
+                0.64
+              ],
+              "n": 20
+            },
+            "mrr@20": {
+              "mean": 0.561,
+              "ci95": [
+                0.3643,
+                0.7571
+              ],
+              "n": 20
+            },
+            "ap@20": {
+              "mean": 0.3882,
+              "ci95": [
+                0.2126,
+                0.5678
+              ],
+              "n": 20
+            }
+          },
+          "cross_modal_conflict": {
+            "query_count": 20,
+            "recall@5": {
+              "mean": 0.36,
+              "ci95": [
+                0.18,
+                0.54
+              ],
+              "n": 20
+            },
+            "recall@10": {
+              "mean": 0.395,
+              "ci95": [
+                0.215,
+                0.59
+              ],
+              "n": 20
+            },
+            "recall@20": {
+              "mean": 0.4225,
+              "ci95": [
+                0.2674,
+                0.5901
+              ],
+              "n": 20
+            },
+            "raw_recall@10": {
+              "mean": 0.0016,
+              "ci95": [
+                0.0007,
+                0.0028
+              ],
+              "n": 20
+            },
+            "hit@5": {
+              "mean": 0.5,
+              "ci95": [
+                0.3,
+                0.7
+              ],
+              "n": 20
+            },
+            "hit@10": {
+              "mean": 0.7,
+              "ci95": [
+                0.4988,
+                0.9
+              ],
+              "n": 20
+            },
+            "hit@20": {
+              "mean": 0.8,
+              "ci95": [
+                0.6,
+                0.95
+              ],
+              "n": 20
+            },
+            "precision@10": {
+              "mean": 0.395,
+              "ci95": [
+                0.21,
+                0.59
+              ],
+              "n": 20
+            },
+            "mrr@20": {
+              "mean": 0.451,
+              "ci95": [
+                0.2599,
+                0.6366
+              ],
+              "n": 20
+            },
+            "ap@20": {
+              "mean": 0.3321,
+              "ci95": [
+                0.1664,
+                0.5148
+              ],
+              "n": 20
+            }
+          }
+        }
+      },
+      "tier2_attribution": {
+        "total_records": 183,
+        "canonical_count": 156,
+        "ambiguous_count": 23,
+        "excluded_unmapped_count": 4,
+        "full_coverage_macro_f1": {
+          "mean": 0.6978,
+          "ci95": [
+            0.6185,
+            0.7663
+          ],
+          "n": 156
+        },
+        "raw_pre_abstention_macro_f1": {
+          "mean": 0.6978,
+          "ci95": [
+            0.614,
+            0.7709
+          ],
+          "n": 156
+        },
+        "selective_macro_f1": {
+          "mean": 0.6978,
+          "ci95": [
+            0.6174,
+            0.7678
+          ],
+          "n": 156
+        },
+        "coverage": 1.0,
+        "accuracy": {
+          "mean": 0.7244,
+          "ci95": [
+            0.6538,
+            0.7949
+          ],
+          "n": 156
+        },
+        "physically_admissible_rate": {
+          "mean": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "n": 183
+        },
+        "ambiguous_abstention_rate": {
+          "mean": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "n": 23
+        },
+        "per_class": {
+          "CAMERA_MISS_RADAR_CATCH": {
+            "precision": 0.5,
+            "recall": 1.0,
+            "f1": 0.6667,
+            "tp": 18,
+            "fp": 18,
+            "fn": 0,
+            "support": 18
+          },
+          "RADAR_GHOST_CLUTTER": {
+            "precision": 1.0,
+            "recall": 0.617,
+            "f1": 0.7632,
+            "tp": 29,
+            "fp": 0,
+            "fn": 18,
+            "support": 47
+          },
+          "RADAR_MISS_CAMERA_CATCH": {
+            "precision": 0.6667,
+            "recall": 1.0,
+            "f1": 0.8,
+            "tp": 50,
+            "fp": 25,
+            "fn": 0,
+            "support": 50
+          },
+          "CONSISTENT_AGREEMENT": {
+            "precision": 1.0,
+            "recall": 0.3902,
+            "f1": 0.5614,
+            "tp": 16,
+            "fp": 0,
+            "fn": 25,
+            "support": 41
+          }
+        },
+        "selective_per_class": {
+          "CAMERA_MISS_RADAR_CATCH": {
+            "precision": 0.5,
+            "recall": 1.0,
+            "f1": 0.6667,
+            "tp": 18,
+            "fp": 18,
+            "fn": 0,
+            "support": 18
+          },
+          "RADAR_GHOST_CLUTTER": {
+            "precision": 1.0,
+            "recall": 0.617,
+            "f1": 0.7632,
+            "tp": 29,
+            "fp": 0,
+            "fn": 18,
+            "support": 47
+          },
+          "RADAR_MISS_CAMERA_CATCH": {
+            "precision": 0.6667,
+            "recall": 1.0,
+            "f1": 0.8,
+            "tp": 50,
+            "fp": 25,
+            "fn": 0,
+            "support": 50
+          },
+          "CONSISTENT_AGREEMENT": {
+            "precision": 1.0,
+            "recall": 0.3902,
+            "f1": 0.5614,
+            "tp": 16,
+            "fp": 0,
+            "fn": 25,
+            "support": 41
+          }
+        },
+        "confusion_matrix": {
+          "CAMERA_MISS_RADAR_CATCH": {
+            "CAMERA_MISS_RADAR_CATCH": 18,
+            "RADAR_GHOST_CLUTTER": 0,
+            "RADAR_MISS_CAMERA_CATCH": 0,
+            "CONSISTENT_AGREEMENT": 0,
+            "ABSTAIN_INSUFFICIENT_EVIDENCE": 0
+          },
+          "RADAR_GHOST_CLUTTER": {
+            "CAMERA_MISS_RADAR_CATCH": 18,
+            "RADAR_GHOST_CLUTTER": 29,
+            "RADAR_MISS_CAMERA_CATCH": 0,
+            "CONSISTENT_AGREEMENT": 0,
+            "ABSTAIN_INSUFFICIENT_EVIDENCE": 0
+          },
+          "RADAR_MISS_CAMERA_CATCH": {
+            "CAMERA_MISS_RADAR_CATCH": 0,
+            "RADAR_GHOST_CLUTTER": 0,
+            "RADAR_MISS_CAMERA_CATCH": 50,
+            "CONSISTENT_AGREEMENT": 0,
+            "ABSTAIN_INSUFFICIENT_EVIDENCE": 0
+          },
+          "CONSISTENT_AGREEMENT": {
+            "CAMERA_MISS_RADAR_CATCH": 0,
+            "RADAR_GHOST_CLUTTER": 0,
+            "RADAR_MISS_CAMERA_CATCH": 25,
+            "CONSISTENT_AGREEMENT": 16,
+            "ABSTAIN_INSUFFICIENT_EVIDENCE": 0
+          }
+        }
+      },
+      "tier2_faithfulness": {
+        "count": 0,
+        "pass_rate": {
+          "mean": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "n": 0
+        },
+        "non_fabrication_rate": {
+          "mean": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "n": 0
+        },
+        "mean_score": {
+          "mean": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "n": 0
+        },
+        "total_matched": 0,
+        "total_mismatched": 0,
+        "total_fabricated": 0,
+        "missing_core_count": 0
+      },
+      "tier2_abstention": {
+        "total_queries": 80,
+        "tp": 11,
+        "fp": 8,
+        "fn": 9,
+        "tn": 52,
+        "accuracy": {
+          "mean": 0.7875,
+          "ci95": [
+            0.7,
+            0.875
+          ],
+          "n": 80
+        },
+        "precision": 0.5789,
+        "recall": {
+          "mean": 0.55,
+          "ci95": [
+            0.35,
+            0.75
+          ],
+          "n": 20
+        },
+        "f1": 0.5641,
+        "false_abstention_rate": {
+          "mean": 0.1333,
+          "ci95": [
+            0.05,
+            0.2167
+          ],
+          "n": 60
+        },
+        "true_conflict_recall": {
+          "mean": 0.95,
+          "ci95": [
+            0.85,
+            1.0
+          ],
+          "n": 20
+        },
+        "reason_match_rate": {
+          "mean": 0.5,
+          "ci95": [
+            0.3,
+            0.7
+          ],
+          "n": 20
+        }
+      },
+      "latency": {
+        "total": {
+          "mean_ms": 1425.07,
+          "median_ms": 1271.93,
+          "p95_ms": 2133.56,
+          "n": 80
+        },
+        "per_stage": {
+          "planner_ms": {
+            "mean_ms": 1031.11,
+            "median_ms": 843.1,
+            "p95_ms": 1959.02,
+            "n": 80
+          },
+          "retrieval_ms": {
+            "mean_ms": 414.87,
+            "median_ms": 370.03,
+            "p95_ms": 933.66,
+            "n": 70
+          }
+        }
+      }
+    },
+    "B3": {
+      "split_leakage_violations": 0,
+      "tier1_retrieval": {
+        "overall": {
+          "query_count": 60,
+          "recall@5": {
+            "mean": 0.4233,
+            "ci95": [
+              0.3199,
+              0.5333
+            ],
+            "n": 60
+          },
+          "recall@10": {
+            "mean": 0.4233,
+            "ci95": [
+              0.32,
+              0.525
+            ],
+            "n": 60
+          },
+          "recall@20": {
+            "mean": 0.3783,
+            "ci95": [
+              0.2908,
+              0.4684
+            ],
+            "n": 60
+          },
+          "raw_recall@10": {
+            "mean": 0.0018,
+            "ci95": [
+              0.0012,
+              0.0026
+            ],
+            "n": 60
+          },
+          "hit@5": {
+            "mean": 0.6167,
+            "ci95": [
+              0.4833,
+              0.75
+            ],
+            "n": 60
+          },
+          "hit@10": {
+            "mean": 0.75,
+            "ci95": [
+              0.6333,
+              0.85
+            ],
+            "n": 60
+          },
+          "hit@20": {
+            "mean": 0.8,
+            "ci95": [
+              0.7,
+              0.9
+            ],
+            "n": 60
+          },
+          "precision@10": {
+            "mean": 0.4233,
+            "ci95": [
+              0.325,
+              0.5233
+            ],
+            "n": 60
+          },
+          "mrr@20": {
+            "mean": 0.5597,
+            "ci95": [
+              0.4515,
+              0.6671
+            ],
+            "n": 60
+          },
+          "ap@20": {
+            "mean": 0.3126,
+            "ci95": [
+              0.2273,
+              0.4096
+            ],
+            "n": 60
+          }
+        },
+        "per_regime": {
+          "visual_semantic": {
+            "query_count": 20,
+            "recall@5": {
+              "mean": 0.63,
+              "ci95": [
+                0.43,
+                0.8002
+              ],
+              "n": 20
+            },
+            "recall@10": {
+              "mean": 0.655,
+              "ci95": [
+                0.485,
+                0.81
+              ],
+              "n": 20
+            },
+            "recall@20": {
+              "mean": 0.5725,
+              "ci95": [
+                0.4124,
+                0.72
+              ],
+              "n": 20
+            },
+            "raw_recall@10": {
+              "mean": 0.0039,
+              "ci95": [
+                0.0023,
+                0.0057
+              ],
+              "n": 20
+            },
+            "hit@5": {
+              "mean": 0.75,
+              "ci95": [
+                0.55,
+                0.95
+              ],
+              "n": 20
+            },
+            "hit@10": {
+              "mean": 0.85,
+              "ci95": [
+                0.7,
+                1.0
+              ],
+              "n": 20
+            },
+            "hit@20": {
+              "mean": 0.85,
+              "ci95": [
+                0.7,
+                1.0
+              ],
+              "n": 20
+            },
+            "precision@10": {
+              "mean": 0.655,
+              "ci95": [
+                0.47,
+                0.83
+              ],
+              "n": 20
+            },
+            "mrr@20": {
+              "mean": 0.6413,
+              "ci95": [
+                0.4568,
+                0.8167
+              ],
+              "n": 20
+            },
+            "ap@20": {
+              "mean": 0.5116,
+              "ci95": [
+                0.3459,
+                0.6733
+              ],
+              "n": 20
+            }
+          },
+          "kinematic_radar": {
+            "query_count": 20,
+            "recall@5": {
+              "mean": 0.3,
+              "ci95": [
+                0.16,
+                0.46
+              ],
+              "n": 20
+            },
+            "recall@10": {
+              "mean": 0.31,
+              "ci95": [
+                0.17,
+                0.46
+              ],
+              "n": 20
+            },
+            "recall@20": {
+              "mean": 0.285,
+              "ci95": [
+                0.1574,
+                0.435
+              ],
+              "n": 20
+            },
+            "raw_recall@10": {
+              "mean": 0.0005,
+              "ci95": [
+                0.0003,
+                0.0007
+              ],
+              "n": 20
+            },
+            "hit@5": {
+              "mean": 0.5,
+              "ci95": [
+                0.3,
+                0.7
+              ],
+              "n": 20
+            },
+            "hit@10": {
+              "mean": 0.7,
+              "ci95": [
+                0.5,
+                0.9
+              ],
+              "n": 20
+            },
+            "hit@20": {
+              "mean": 0.75,
+              "ci95": [
+                0.55,
+                0.95
+              ],
+              "n": 20
+            },
+            "precision@10": {
+              "mean": 0.31,
+              "ci95": [
+                0.175,
+                0.465
+              ],
+              "n": 20
+            },
+            "mrr@20": {
+              "mean": 0.5051,
+              "ci95": [
+                0.3024,
+                0.7039
+              ],
+              "n": 20
+            },
+            "ap@20": {
+              "mean": 0.211,
+              "ci95": [
+                0.0873,
+                0.3564
+              ],
+              "n": 20
+            }
+          },
+          "cross_modal_conflict": {
+            "query_count": 20,
+            "recall@5": {
+              "mean": 0.34,
+              "ci95": [
+                0.18,
+                0.52
+              ],
+              "n": 20
+            },
+            "recall@10": {
+              "mean": 0.305,
+              "ci95": [
+                0.155,
+                0.475
+              ],
+              "n": 20
+            },
+            "recall@20": {
+              "mean": 0.2775,
+              "ci95": [
+                0.145,
+                0.4175
+              ],
+              "n": 20
+            },
+            "raw_recall@10": {
+              "mean": 0.001,
+              "ci95": [
+                0.0005,
+                0.0016
+              ],
+              "n": 20
+            },
+            "hit@5": {
+              "mean": 0.6,
+              "ci95": [
+                0.35,
+                0.8
+              ],
+              "n": 20
+            },
+            "hit@10": {
+              "mean": 0.7,
+              "ci95": [
+                0.5,
+                0.9
+              ],
+              "n": 20
+            },
+            "hit@20": {
+              "mean": 0.8,
+              "ci95": [
+                0.6,
+                0.95
+              ],
+              "n": 20
+            },
+            "precision@10": {
+              "mean": 0.305,
+              "ci95": [
+                0.15,
+                0.47
+              ],
+              "n": 20
+            },
+            "mrr@20": {
+              "mean": 0.5326,
+              "ci95": [
+                0.3434,
+                0.7185
+              ],
+              "n": 20
+            },
+            "ap@20": {
+              "mean": 0.2153,
+              "ci95": [
+                0.092,
+                0.366
+              ],
+              "n": 20
+            }
+          }
+        }
+      },
+      "tier2_attribution": {
+        "total_records": 232,
+        "canonical_count": 186,
+        "ambiguous_count": 38,
+        "excluded_unmapped_count": 8,
+        "full_coverage_macro_f1": {
+          "mean": 0.4477,
+          "ci95": [
+            0.4103,
+            0.4883
+          ],
+          "n": 186
+        },
+        "raw_pre_abstention_macro_f1": {
+          "mean": 0.4477,
+          "ci95": [
+            0.4114,
+            0.486
+          ],
+          "n": 186
+        },
+        "selective_macro_f1": {
+          "mean": 0.4477,
+          "ci95": [
+            0.4132,
+            0.4859
+          ],
+          "n": 186
+        },
+        "coverage": 1.0,
+        "accuracy": {
+          "mean": 0.6774,
+          "ci95": [
+            0.6075,
+            0.7419
+          ],
+          "n": 186
+        },
+        "physically_admissible_rate": {
+          "mean": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "n": 232
+        },
+        "ambiguous_abstention_rate": {
+          "mean": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "n": 38
+        },
+        "per_class": {
+          "CAMERA_MISS_RADAR_CATCH": {
+            "precision": 0.06,
+            "recall": 0.4286,
+            "f1": 0.1053,
+            "tp": 3,
+            "fp": 47,
+            "fn": 4,
+            "support": 7
+          },
+          "RADAR_GHOST_CLUTTER": {
+            "precision": 0.9286,
+            "recall": 0.6594,
+            "f1": 0.7712,
+            "tp": 91,
+            "fp": 7,
+            "fn": 47,
+            "support": 138
+          },
+          "RADAR_MISS_CAMERA_CATCH": {
+            "precision": 0.8421,
+            "recall": 1.0,
+            "f1": 0.9143,
+            "tp": 32,
+            "fp": 6,
+            "fn": 0,
+            "support": 32
+          },
+          "CONSISTENT_AGREEMENT": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 9,
+            "support": 9
+          }
+        },
+        "selective_per_class": {
+          "CAMERA_MISS_RADAR_CATCH": {
+            "precision": 0.06,
+            "recall": 0.4286,
+            "f1": 0.1053,
+            "tp": 3,
+            "fp": 47,
+            "fn": 4,
+            "support": 7
+          },
+          "RADAR_GHOST_CLUTTER": {
+            "precision": 0.9286,
+            "recall": 0.6594,
+            "f1": 0.7712,
+            "tp": 91,
+            "fp": 7,
+            "fn": 47,
+            "support": 138
+          },
+          "RADAR_MISS_CAMERA_CATCH": {
+            "precision": 0.8421,
+            "recall": 1.0,
+            "f1": 0.9143,
+            "tp": 32,
+            "fp": 6,
+            "fn": 0,
+            "support": 32
+          },
+          "CONSISTENT_AGREEMENT": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 9,
+            "support": 9
+          }
+        },
+        "confusion_matrix": {
+          "CAMERA_MISS_RADAR_CATCH": {
+            "CAMERA_MISS_RADAR_CATCH": 3,
+            "RADAR_GHOST_CLUTTER": 4,
+            "RADAR_MISS_CAMERA_CATCH": 0,
+            "CONSISTENT_AGREEMENT": 0,
+            "ABSTAIN_INSUFFICIENT_EVIDENCE": 0
+          },
+          "RADAR_GHOST_CLUTTER": {
+            "CAMERA_MISS_RADAR_CATCH": 47,
+            "RADAR_GHOST_CLUTTER": 91,
+            "RADAR_MISS_CAMERA_CATCH": 0,
+            "CONSISTENT_AGREEMENT": 0,
+            "ABSTAIN_INSUFFICIENT_EVIDENCE": 0
+          },
+          "RADAR_MISS_CAMERA_CATCH": {
+            "CAMERA_MISS_RADAR_CATCH": 0,
+            "RADAR_GHOST_CLUTTER": 0,
+            "RADAR_MISS_CAMERA_CATCH": 32,
+            "CONSISTENT_AGREEMENT": 0,
+            "ABSTAIN_INSUFFICIENT_EVIDENCE": 0
+          },
+          "CONSISTENT_AGREEMENT": {
+            "CAMERA_MISS_RADAR_CATCH": 0,
+            "RADAR_GHOST_CLUTTER": 3,
+            "RADAR_MISS_CAMERA_CATCH": 6,
+            "CONSISTENT_AGREEMENT": 0,
+            "ABSTAIN_INSUFFICIENT_EVIDENCE": 0
+          }
+        }
+      },
+      "tier2_faithfulness": {
+        "count": 0,
+        "pass_rate": {
+          "mean": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "n": 0
+        },
+        "non_fabrication_rate": {
+          "mean": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "n": 0
+        },
+        "mean_score": {
+          "mean": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "n": 0
+        },
+        "total_matched": 0,
+        "total_mismatched": 0,
+        "total_fabricated": 0,
+        "missing_core_count": 0
+      },
+      "tier2_abstention": {
+        "total_queries": 80,
+        "tp": 0,
+        "fp": 0,
+        "fn": 20,
+        "tn": 60,
+        "accuracy": {
+          "mean": 0.75,
+          "ci95": [
+            0.65,
+            0.8375
+          ],
+          "n": 80
+        },
+        "precision": 0.0,
+        "recall": {
+          "mean": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "n": 20
+        },
+        "f1": 0.0,
+        "false_abstention_rate": {
+          "mean": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "n": 60
+        },
+        "true_conflict_recall": {
+          "mean": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "n": 20
+        },
+        "reason_match_rate": {
+          "mean": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "n": 20
+        }
+      },
+      "latency": {
+        "total": {
+          "mean_ms": 1448.4,
+          "median_ms": 1432.38,
+          "p95_ms": 1628.85,
+          "n": 80
+        },
+        "per_stage": {
+          "retrieval_ms": {
+            "mean_ms": 1409.87,
+            "median_ms": 1393.04,
+            "p95_ms": 1579.75,
+            "n": 80
+          }
+        }
+      }
+    },
+    "S4": {
+      "split_leakage_violations": 0,
+      "tier1_retrieval": {
+        "overall": {
+          "query_count": 60,
+          "recall@5": {
+            "mean": 0.5167,
+            "ci95": [
+              0.4167,
+              0.6267
+            ],
+            "n": 60
+          },
+          "recall@10": {
+            "mean": 0.5167,
+            "ci95": [
+              0.4083,
+              0.6167
+            ],
+            "n": 60
+          },
+          "recall@20": {
+            "mean": 0.5042,
+            "ci95": [
+              0.4067,
+              0.6017
+            ],
+            "n": 60
+          },
+          "raw_recall@10": {
+            "mean": 0.0048,
+            "ci95": [
+              0.002,
+              0.009
+            ],
+            "n": 60
+          },
+          "hit@5": {
+            "mean": 0.7167,
+            "ci95": [
+              0.6,
+              0.8167
+            ],
+            "n": 60
+          },
+          "hit@10": {
+            "mean": 0.7667,
+            "ci95": [
+              0.65,
+              0.8667
+            ],
+            "n": 60
+          },
+          "hit@20": {
+            "mean": 0.8333,
+            "ci95": [
+              0.7333,
+              0.9167
+            ],
+            "n": 60
+          },
+          "precision@10": {
+            "mean": 0.5167,
+            "ci95": [
+              0.415,
+              0.6167
+            ],
+            "n": 60
+          },
+          "mrr@20": {
+            "mean": 0.6191,
+            "ci95": [
+              0.5099,
+              0.7272
+            ],
+            "n": 60
+          },
+          "ap@20": {
+            "mean": 0.4269,
+            "ci95": [
+              0.3291,
+              0.5338
+            ],
+            "n": 60
+          }
+        },
+        "per_regime": {
+          "visual_semantic": {
+            "query_count": 20,
+            "recall@5": {
+              "mean": 0.64,
+              "ci95": [
+                0.45,
+                0.81
+              ],
+              "n": 20
+            },
+            "recall@10": {
+              "mean": 0.65,
+              "ci95": [
+                0.49,
+                0.815
+              ],
+              "n": 20
+            },
+            "recall@20": {
+              "mean": 0.62,
+              "ci95": [
+                0.4499,
+                0.7825
+              ],
+              "n": 20
+            },
+            "raw_recall@10": {
+              "mean": 0.0035,
+              "ci95": [
+                0.0022,
+                0.0051
+              ],
+              "n": 20
+            },
+            "hit@5": {
+              "mean": 0.8,
+              "ci95": [
+                0.6,
+                0.95
+              ],
+              "n": 20
+            },
+            "hit@10": {
+              "mean": 0.9,
+              "ci95": [
+                0.75,
+                1.0
+              ],
+              "n": 20
+            },
+            "hit@20": {
+              "mean": 0.95,
+              "ci95": [
+                0.85,
+                1.0
+              ],
+              "n": 20
+            },
+            "precision@10": {
+              "mean": 0.65,
+              "ci95": [
+                0.48,
+                0.815
+              ],
+              "n": 20
+            },
+            "mrr@20": {
+              "mean": 0.7446,
+              "ci95": [
+                0.5659,
+                0.9158
+              ],
+              "n": 20
+            },
+            "ap@20": {
+              "mean": 0.5568,
+              "ci95": [
+                0.3709,
+                0.728
+              ],
+              "n": 20
+            }
+          },
+          "kinematic_radar": {
+            "query_count": 20,
+            "recall@5": {
+              "mean": 0.45,
+              "ci95": [
+                0.27,
+                0.64
+              ],
+              "n": 20
+            },
+            "recall@10": {
+              "mean": 0.445,
+              "ci95": [
+                0.265,
+                0.635
+              ],
+              "n": 20
+            },
+            "recall@20": {
+              "mean": 0.46,
+              "ci95": [
+                0.28,
+                0.6375
+              ],
+              "n": 20
+            },
+            "raw_recall@10": {
+              "mean": 0.0064,
+              "ci95": [
+                0.0005,
+                0.0177
+              ],
+              "n": 20
+            },
+            "hit@5": {
+              "mean": 0.6,
+              "ci95": [
+                0.4,
+                0.8
+              ],
+              "n": 20
+            },
+            "hit@10": {
+              "mean": 0.65,
+              "ci95": [
+                0.45,
+                0.85
+              ],
+              "n": 20
+            },
+            "hit@20": {
+              "mean": 0.7,
+              "ci95": [
+                0.5,
+                0.9
+              ],
+              "n": 20
+            },
+            "precision@10": {
+              "mean": 0.445,
+              "ci95": [
+                0.255,
+                0.64
+              ],
+              "n": 20
+            },
+            "mrr@20": {
+              "mean": 0.561,
+              "ci95": [
+                0.3643,
+                0.7571
+              ],
+              "n": 20
+            },
+            "ap@20": {
+              "mean": 0.3911,
+              "ci95": [
+                0.2165,
+                0.5706
+              ],
+              "n": 20
+            }
+          },
+          "cross_modal_conflict": {
+            "query_count": 20,
+            "recall@5": {
+              "mean": 0.46,
+              "ci95": [
+                0.3,
+                0.62
+              ],
+              "n": 20
+            },
+            "recall@10": {
+              "mean": 0.455,
+              "ci95": [
+                0.295,
+                0.625
+              ],
+              "n": 20
+            },
+            "recall@20": {
+              "mean": 0.4325,
+              "ci95": [
+                0.2874,
+                0.585
+              ],
+              "n": 20
+            },
+            "raw_recall@10": {
+              "mean": 0.0044,
+              "ci95": [
+                0.0011,
+                0.0086
+              ],
+              "n": 20
+            },
+            "hit@5": {
+              "mean": 0.75,
+              "ci95": [
+                0.55,
+                0.95
+              ],
+              "n": 20
+            },
+            "hit@10": {
+              "mean": 0.75,
+              "ci95": [
+                0.55,
+                0.9
+              ],
+              "n": 20
+            },
+            "hit@20": {
+              "mean": 0.85,
+              "ci95": [
+                0.7,
+                1.0
+              ],
+              "n": 20
+            },
+            "precision@10": {
+              "mean": 0.455,
+              "ci95": [
+                0.29,
+                0.6101
+              ],
+              "n": 20
+            },
+            "mrr@20": {
+              "mean": 0.5517,
+              "ci95": [
+                0.3617,
+                0.7223
+              ],
+              "n": 20
+            },
+            "ap@20": {
+              "mean": 0.3327,
+              "ci95": [
+                0.1947,
+                0.4916
+              ],
+              "n": 20
+            }
+          }
+        }
+      },
+      "tier2_attribution": {
+        "total_records": 180,
+        "canonical_count": 139,
+        "ambiguous_count": 32,
+        "excluded_unmapped_count": 9,
+        "full_coverage_macro_f1": {
+          "mean": 0.6032,
+          "ci95": [
+            0.5034,
+            0.6894
+          ],
+          "n": 139
+        },
+        "raw_pre_abstention_macro_f1": {
+          "mean": 0.6326,
+          "ci95": [
+            0.5407,
+            0.7166
+          ],
+          "n": 139
+        },
+        "selective_macro_f1": {
+          "mean": 0.7244,
+          "ci95": [
+            0.6205,
+            0.8129
+          ],
+          "n": 89
+        },
+        "coverage": 0.6403,
+        "accuracy": {
+          "mean": 0.5036,
+          "ci95": [
+            0.4173,
+            0.5827
+          ],
+          "n": 139
+        },
+        "physically_admissible_rate": {
+          "mean": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "n": 180
+        },
+        "ambiguous_abstention_rate": {
+          "mean": 0.625,
+          "ci95": [
+            0.4688,
+            0.7812
+          ],
+          "n": 32
+        },
+        "per_class": {
+          "CAMERA_MISS_RADAR_CATCH": {
+            "precision": 0.4444,
+            "recall": 0.2857,
+            "f1": 0.3478,
+            "tp": 4,
+            "fp": 5,
+            "fn": 10,
+            "support": 14
+          },
+          "RADAR_GHOST_CLUTTER": {
+            "precision": 0.7568,
+            "recall": 0.4,
+            "f1": 0.5234,
+            "tp": 28,
+            "fp": 9,
+            "fn": 42,
+            "support": 70
+          },
+          "RADAR_MISS_CAMERA_CATCH": {
+            "precision": 0.8148,
+            "recall": 0.88,
+            "f1": 0.8462,
+            "tp": 22,
+            "fp": 5,
+            "fn": 3,
+            "support": 25
+          },
+          "CONSISTENT_AGREEMENT": {
+            "precision": 1.0,
+            "recall": 0.5333,
+            "f1": 0.6957,
+            "tp": 16,
+            "fp": 0,
+            "fn": 14,
+            "support": 30
+          }
+        },
+        "selective_per_class": {
+          "CAMERA_MISS_RADAR_CATCH": {
+            "precision": 0.4444,
+            "recall": 0.3077,
+            "f1": 0.3636,
+            "tp": 4,
+            "fp": 5,
+            "fn": 9,
+            "support": 13
+          },
+          "RADAR_GHOST_CLUTTER": {
+            "precision": 0.7568,
+            "recall": 0.9333,
+            "f1": 0.8358,
+            "tp": 28,
+            "fp": 9,
+            "fn": 2,
+            "support": 30
+          },
+          "RADAR_MISS_CAMERA_CATCH": {
+            "precision": 0.8148,
+            "recall": 1.0,
+            "f1": 0.898,
+            "tp": 22,
+            "fp": 5,
+            "fn": 0,
+            "support": 22
+          },
+          "CONSISTENT_AGREEMENT": {
+            "precision": 1.0,
+            "recall": 0.6667,
+            "f1": 0.8,
+            "tp": 16,
+            "fp": 0,
+            "fn": 8,
+            "support": 24
+          }
+        },
+        "confusion_matrix": {
+          "CAMERA_MISS_RADAR_CATCH": {
+            "CAMERA_MISS_RADAR_CATCH": 4,
+            "RADAR_GHOST_CLUTTER": 9,
+            "RADAR_MISS_CAMERA_CATCH": 0,
+            "CONSISTENT_AGREEMENT": 0,
+            "ABSTAIN_INSUFFICIENT_EVIDENCE": 1
+          },
+          "RADAR_GHOST_CLUTTER": {
+            "CAMERA_MISS_RADAR_CATCH": 2,
+            "RADAR_GHOST_CLUTTER": 28,
+            "RADAR_MISS_CAMERA_CATCH": 0,
+            "CONSISTENT_AGREEMENT": 0,
+            "ABSTAIN_INSUFFICIENT_EVIDENCE": 40
+          },
+          "RADAR_MISS_CAMERA_CATCH": {
+            "CAMERA_MISS_RADAR_CATCH": 0,
+            "RADAR_GHOST_CLUTTER": 0,
+            "RADAR_MISS_CAMERA_CATCH": 22,
+            "CONSISTENT_AGREEMENT": 0,
+            "ABSTAIN_INSUFFICIENT_EVIDENCE": 3
+          },
+          "CONSISTENT_AGREEMENT": {
+            "CAMERA_MISS_RADAR_CATCH": 3,
+            "RADAR_GHOST_CLUTTER": 0,
+            "RADAR_MISS_CAMERA_CATCH": 5,
+            "CONSISTENT_AGREEMENT": 16,
+            "ABSTAIN_INSUFFICIENT_EVIDENCE": 6
+          }
+        }
+      },
+      "tier2_faithfulness": {
+        "count": 180,
+        "pass_rate": {
+          "mean": 0.9556,
+          "ci95": [
+            0.9222,
+            0.9833
+          ],
+          "n": 180
+        },
+        "non_fabrication_rate": {
+          "mean": 0.9556,
+          "ci95": [
+            0.9222,
+            0.9833
+          ],
+          "n": 180
+        },
+        "mean_score": {
+          "mean": 0.9939,
+          "ci95": [
+            0.9894,
+            0.9979
+          ],
+          "n": 180
+        },
+        "total_matched": 1102,
+        "total_mismatched": 9,
+        "total_fabricated": 0,
+        "missing_core_count": 0
+      },
+      "tier2_abstention": {
+        "total_queries": 80,
+        "tp": 18,
+        "fp": 12,
+        "fn": 2,
+        "tn": 48,
+        "accuracy": {
+          "mean": 0.825,
+          "ci95": [
+            0.7375,
+            0.9
+          ],
+          "n": 80
+        },
+        "precision": 0.6,
+        "recall": {
+          "mean": 0.9,
+          "ci95": [
+            0.75,
+            1.0
+          ],
+          "n": 20
+        },
+        "f1": 0.72,
+        "false_abstention_rate": {
+          "mean": 0.2,
+          "ci95": [
+            0.1,
+            0.3
+          ],
+          "n": 60
+        },
+        "true_conflict_recall": {
+          "mean": 0.95,
+          "ci95": [
+            0.85,
+            1.0
+          ],
+          "n": 20
+        },
+        "reason_match_rate": {
+          "mean": 0.85,
+          "ci95": [
+            0.7,
+            1.0
+          ],
+          "n": 20
+        }
+      },
+      "latency": {
+        "total": {
+          "mean_ms": 12768.86,
+          "median_ms": 15728.93,
+          "p95_ms": 18686.82,
+          "n": 80
+        },
+        "per_stage": {
+          "planner_ms": {
+            "mean_ms": 1031.11,
+            "median_ms": 843.1,
+            "p95_ms": 1959.02,
+            "n": 80
+          },
+          "retrieval_ms": {
+            "mean_ms": 983.33,
+            "median_ms": 926.43,
+            "p95_ms": 2087.71,
+            "n": 70
+          },
+          "verifier_ms": {
+            "mean_ms": 279.41,
+            "median_ms": 277.57,
+            "p95_ms": 311.16,
+            "n": 60
+          },
+          "critic_ms": {
+            "mean_ms": 14097.97,
+            "median_ms": 13982.41,
+            "p95_ms": 16072.09,
+            "n": 60
+          }
+        }
+      }
+    }
+  },
+  "balanced_diagnostic": {
+    "B1": {
+      "attribution": {
+        "total_records": 75,
+        "canonical_count": 60,
+        "ambiguous_count": 15,
+        "excluded_unmapped_count": 0,
+        "full_coverage_macro_f1": {
+          "mean": 0.1,
+          "ci95": [
+            0.0652,
+            0.1296
+          ],
+          "n": 60
+        },
+        "raw_pre_abstention_macro_f1": {
+          "mean": 0.1,
+          "ci95": [
+            0.0652,
+            0.1341
+          ],
+          "n": 60
+        },
+        "selective_macro_f1": {
+          "mean": 0.1,
+          "ci95": [
+            0.0652,
+            0.1341
+          ],
+          "n": 60
+        },
+        "coverage": 1.0,
+        "accuracy": {
+          "mean": 0.25,
+          "ci95": [
+            0.15,
+            0.3667
+          ],
+          "n": 60
+        },
+        "physically_admissible_rate": {
+          "mean": 0.52,
+          "ci95": [
+            0.4,
+            0.6267
+          ],
+          "n": 75
+        },
+        "ambiguous_abstention_rate": {
+          "mean": 0.7333,
+          "ci95": [
+            0.5333,
+            0.9333
+          ],
+          "n": 15
+        },
+        "per_class": {
+          "CAMERA_MISS_RADAR_CATCH": {
+            "precision": 0.25,
+            "recall": 1.0,
+            "f1": 0.4,
+            "tp": 15,
+            "fp": 45,
+            "fn": 0,
+            "support": 15
+          },
+          "RADAR_GHOST_CLUTTER": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 15,
+            "support": 15
+          },
+          "RADAR_MISS_CAMERA_CATCH": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 15,
+            "support": 15
+          },
+          "CONSISTENT_AGREEMENT": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 15,
+            "support": 15
+          }
+        },
+        "selective_per_class": {
+          "CAMERA_MISS_RADAR_CATCH": {
+            "precision": 0.25,
+            "recall": 1.0,
+            "f1": 0.4,
+            "tp": 15,
+            "fp": 45,
+            "fn": 0,
+            "support": 15
+          },
+          "RADAR_GHOST_CLUTTER": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 15,
+            "support": 15
+          },
+          "RADAR_MISS_CAMERA_CATCH": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 15,
+            "support": 15
+          },
+          "CONSISTENT_AGREEMENT": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 15,
+            "support": 15
+          }
+        },
+        "confusion_matrix": {
+          "CAMERA_MISS_RADAR_CATCH": {
+            "CAMERA_MISS_RADAR_CATCH": 15,
+            "RADAR_GHOST_CLUTTER": 0,
+            "RADAR_MISS_CAMERA_CATCH": 0,
+            "CONSISTENT_AGREEMENT": 0,
+            "ABSTAIN_INSUFFICIENT_EVIDENCE": 0
+          },
+          "RADAR_GHOST_CLUTTER": {
+            "CAMERA_MISS_RADAR_CATCH": 15,
+            "RADAR_GHOST_CLUTTER": 0,
+            "RADAR_MISS_CAMERA_CATCH": 0,
+            "CONSISTENT_AGREEMENT": 0,
+            "ABSTAIN_INSUFFICIENT_EVIDENCE": 0
+          },
+          "RADAR_MISS_CAMERA_CATCH": {
+            "CAMERA_MISS_RADAR_CATCH": 15,
+            "RADAR_GHOST_CLUTTER": 0,
+            "RADAR_MISS_CAMERA_CATCH": 0,
+            "CONSISTENT_AGREEMENT": 0,
+            "ABSTAIN_INSUFFICIENT_EVIDENCE": 0
+          },
+          "CONSISTENT_AGREEMENT": {
+            "CAMERA_MISS_RADAR_CATCH": 15,
+            "RADAR_GHOST_CLUTTER": 0,
+            "RADAR_MISS_CAMERA_CATCH": 0,
+            "CONSISTENT_AGREEMENT": 0,
+            "ABSTAIN_INSUFFICIENT_EVIDENCE": 0
+          }
+        }
+      },
+      "faithfulness": {
+        "count": 75,
+        "pass_rate": {
+          "mean": 0.8533,
+          "ci95": [
+            0.7733,
+            0.92
+          ],
+          "n": 75
+        },
+        "non_fabrication_rate": {
+          "mean": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "n": 75
+        },
+        "mean_score": {
+          "mean": 0.8533,
+          "ci95": [
+            0.7733,
+            0.9333
+          ],
+          "n": 75
+        },
+        "total_matched": 0,
+        "total_mismatched": 0,
+        "total_fabricated": 0,
+        "missing_core_count": 11
+      }
+    },
+    "B3": {
+      "attribution": {
+        "total_records": 75,
+        "canonical_count": 60,
+        "ambiguous_count": 15,
+        "excluded_unmapped_count": 0,
+        "full_coverage_macro_f1": {
+          "mean": 0.7709,
+          "ci95": [
+            0.6727,
+            0.8535
+          ],
+          "n": 60
+        },
+        "raw_pre_abstention_macro_f1": {
+          "mean": 0.7709,
+          "ci95": [
+            0.6762,
+            0.8559
+          ],
+          "n": 60
+        },
+        "selective_macro_f1": {
+          "mean": 0.7709,
+          "ci95": [
+            0.6744,
+            0.8581
+          ],
+          "n": 60
+        },
+        "coverage": 1.0,
+        "accuracy": {
+          "mean": 0.7833,
+          "ci95": [
+            0.6833,
+            0.8833
+          ],
+          "n": 60
+        },
+        "physically_admissible_rate": {
+          "mean": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "n": 75
+        },
+        "ambiguous_abstention_rate": {
+          "mean": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "n": 15
+        },
+        "per_class": {
+          "CAMERA_MISS_RADAR_CATCH": {
+            "precision": 0.625,
+            "recall": 0.3333,
+            "f1": 0.4348,
+            "tp": 5,
+            "fp": 3,
+            "fn": 10,
+            "support": 15
+          },
+          "RADAR_GHOST_CLUTTER": {
+            "precision": 0.5455,
+            "recall": 0.8,
+            "f1": 0.6486,
+            "tp": 12,
+            "fp": 10,
+            "fn": 3,
+            "support": 15
+          },
+          "RADAR_MISS_CAMERA_CATCH": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "tp": 15,
+            "fp": 0,
+            "fn": 0,
+            "support": 15
+          },
+          "CONSISTENT_AGREEMENT": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "tp": 15,
+            "fp": 0,
+            "fn": 0,
+            "support": 15
+          }
+        },
+        "selective_per_class": {
+          "CAMERA_MISS_RADAR_CATCH": {
+            "precision": 0.625,
+            "recall": 0.3333,
+            "f1": 0.4348,
+            "tp": 5,
+            "fp": 3,
+            "fn": 10,
+            "support": 15
+          },
+          "RADAR_GHOST_CLUTTER": {
+            "precision": 0.5455,
+            "recall": 0.8,
+            "f1": 0.6486,
+            "tp": 12,
+            "fp": 10,
+            "fn": 3,
+            "support": 15
+          },
+          "RADAR_MISS_CAMERA_CATCH": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "tp": 15,
+            "fp": 0,
+            "fn": 0,
+            "support": 15
+          },
+          "CONSISTENT_AGREEMENT": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "tp": 15,
+            "fp": 0,
+            "fn": 0,
+            "support": 15
+          }
+        },
+        "confusion_matrix": {
+          "CAMERA_MISS_RADAR_CATCH": {
+            "CAMERA_MISS_RADAR_CATCH": 5,
+            "RADAR_GHOST_CLUTTER": 10,
+            "RADAR_MISS_CAMERA_CATCH": 0,
+            "CONSISTENT_AGREEMENT": 0,
+            "ABSTAIN_INSUFFICIENT_EVIDENCE": 0
+          },
+          "RADAR_GHOST_CLUTTER": {
+            "CAMERA_MISS_RADAR_CATCH": 3,
+            "RADAR_GHOST_CLUTTER": 12,
+            "RADAR_MISS_CAMERA_CATCH": 0,
+            "CONSISTENT_AGREEMENT": 0,
+            "ABSTAIN_INSUFFICIENT_EVIDENCE": 0
+          },
+          "RADAR_MISS_CAMERA_CATCH": {
+            "CAMERA_MISS_RADAR_CATCH": 0,
+            "RADAR_GHOST_CLUTTER": 0,
+            "RADAR_MISS_CAMERA_CATCH": 15,
+            "CONSISTENT_AGREEMENT": 0,
+            "ABSTAIN_INSUFFICIENT_EVIDENCE": 0
+          },
+          "CONSISTENT_AGREEMENT": {
+            "CAMERA_MISS_RADAR_CATCH": 0,
+            "RADAR_GHOST_CLUTTER": 0,
+            "RADAR_MISS_CAMERA_CATCH": 0,
+            "CONSISTENT_AGREEMENT": 15,
+            "ABSTAIN_INSUFFICIENT_EVIDENCE": 0
+          }
+        }
+      },
+      "faithfulness": {
+        "count": 0,
+        "pass_rate": {
+          "mean": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "n": 0
+        },
+        "non_fabrication_rate": {
+          "mean": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "n": 0
+        },
+        "mean_score": {
+          "mean": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "n": 0
+        },
+        "total_matched": 0,
+        "total_mismatched": 0,
+        "total_fabricated": 0,
+        "missing_core_count": 0
+      }
+    },
+    "S4": {
+      "attribution": {
+        "total_records": 75,
+        "canonical_count": 60,
+        "ambiguous_count": 15,
+        "excluded_unmapped_count": 0,
+        "full_coverage_macro_f1": {
+          "mean": 0.5406,
+          "ci95": [
+            0.4529,
+            0.6102
+          ],
+          "n": 60
+        },
+        "raw_pre_abstention_macro_f1": {
+          "mean": 0.5694,
+          "ci95": [
+            0.4878,
+            0.6335
+          ],
+          "n": 60
+        },
+        "selective_macro_f1": {
+          "mean": 0.6667,
+          "ci95": [
+            0.6,
+            0.7115
+          ],
+          "n": 37
+        },
+        "coverage": 0.6167,
+        "accuracy": {
+          "mean": 0.4833,
+          "ci95": [
+            0.3667,
+            0.6167
+          ],
+          "n": 60
+        },
+        "physically_admissible_rate": {
+          "mean": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "n": 75
+        },
+        "ambiguous_abstention_rate": {
+          "mean": 0.8667,
+          "ci95": [
+            0.6667,
+            1.0
+          ],
+          "n": 15
+        },
+        "per_class": {
+          "CAMERA_MISS_RADAR_CATCH": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 15,
+            "support": 15
+          },
+          "RADAR_GHOST_CLUTTER": {
+            "precision": 0.5,
+            "recall": 0.5333,
+            "f1": 0.5161,
+            "tp": 8,
+            "fp": 8,
+            "fn": 7,
+            "support": 15
+          },
+          "RADAR_MISS_CAMERA_CATCH": {
+            "precision": 1.0,
+            "recall": 0.7333,
+            "f1": 0.8462,
+            "tp": 11,
+            "fp": 0,
+            "fn": 4,
+            "support": 15
+          },
+          "CONSISTENT_AGREEMENT": {
+            "precision": 1.0,
+            "recall": 0.6667,
+            "f1": 0.8,
+            "tp": 10,
+            "fp": 0,
+            "fn": 5,
+            "support": 15
+          }
+        },
+        "selective_per_class": {
+          "CAMERA_MISS_RADAR_CATCH": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 8,
+            "support": 8
+          },
+          "RADAR_GHOST_CLUTTER": {
+            "precision": 0.5,
+            "recall": 1.0,
+            "f1": 0.6667,
+            "tp": 8,
+            "fp": 8,
+            "fn": 0,
+            "support": 8
+          },
+          "RADAR_MISS_CAMERA_CATCH": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "tp": 11,
+            "fp": 0,
+            "fn": 0,
+            "support": 11
+          },
+          "CONSISTENT_AGREEMENT": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "tp": 10,
+            "fp": 0,
+            "fn": 0,
+            "support": 10
+          }
+        },
+        "confusion_matrix": {
+          "CAMERA_MISS_RADAR_CATCH": {
+            "CAMERA_MISS_RADAR_CATCH": 0,
+            "RADAR_GHOST_CLUTTER": 8,
+            "RADAR_MISS_CAMERA_CATCH": 0,
+            "CONSISTENT_AGREEMENT": 0,
+            "ABSTAIN_INSUFFICIENT_EVIDENCE": 7
+          },
+          "RADAR_GHOST_CLUTTER": {
+            "CAMERA_MISS_RADAR_CATCH": 0,
+            "RADAR_GHOST_CLUTTER": 8,
+            "RADAR_MISS_CAMERA_CATCH": 0,
+            "CONSISTENT_AGREEMENT": 0,
+            "ABSTAIN_INSUFFICIENT_EVIDENCE": 7
+          },
+          "RADAR_MISS_CAMERA_CATCH": {
+            "CAMERA_MISS_RADAR_CATCH": 0,
+            "RADAR_GHOST_CLUTTER": 0,
+            "RADAR_MISS_CAMERA_CATCH": 11,
+            "CONSISTENT_AGREEMENT": 0,
+            "ABSTAIN_INSUFFICIENT_EVIDENCE": 4
+          },
+          "CONSISTENT_AGREEMENT": {
+            "CAMERA_MISS_RADAR_CATCH": 0,
+            "RADAR_GHOST_CLUTTER": 0,
+            "RADAR_MISS_CAMERA_CATCH": 0,
+            "CONSISTENT_AGREEMENT": 10,
+            "ABSTAIN_INSUFFICIENT_EVIDENCE": 5
+          }
+        }
+      },
+      "faithfulness": {
+        "count": 75,
+        "pass_rate": {
+          "mean": 0.96,
+          "ci95": [
+            0.9067,
+            1.0
+          ],
+          "n": 75
+        },
+        "non_fabrication_rate": {
+          "mean": 0.96,
+          "ci95": [
+            0.9067,
+            1.0
+          ],
+          "n": 75
+        },
+        "mean_score": {
+          "mean": 0.995,
+          "ci95": [
+            0.9883,
+            1.0
+          ],
+          "n": 75
+        },
+        "total_matched": 467,
+        "total_mismatched": 3,
+        "total_fabricated": 0,
+        "missing_core_count": 0
+      }
+    }
+  },
+  "paired_deltas": {
+    "h1_retrieval": {
+      "S4_minus_B1": {
+        "overall_recall@10": {
+          "mean_delta": 0.11,
+          "ci95": [
+            0.025,
+            0.1967
+          ],
+          "p_value": 0.011,
+          "n": 60
+        },
+        "overall_mrr@20": {
+          "mean_delta": 0.0945,
+          "ci95": [
+            -0.0033,
+            0.1942
+          ],
+          "p_value": 0.068,
+          "n": 60
+        },
+        "overall_ap@20": {
+          "mean_delta": 0.0973,
+          "ci95": [
+            0.0142,
+            0.1784
+          ],
+          "p_value": 0.022,
+          "n": 60
+        },
+        "cross_modal_recall@10": {
+          "mean_delta": 0.16,
+          "ci95": [
+            0.04,
+            0.295
+          ],
+          "p_value": 0.01,
+          "n": 20
+        },
+        "cross_modal_ap@20": {
+          "mean_delta": 0.1202,
+          "ci95": [
+            0.011,
+            0.2354
+          ],
+          "p_value": 0.034,
+          "n": 20
+        }
+      },
+      "S4_minus_B2": {
+        "overall_recall@10": {
+          "mean_delta": 0.14,
+          "ci95": [
+            0.055,
+            0.2283
+          ],
+          "p_value": 0.0,
+          "n": 60
+        },
+        "overall_mrr@20": {
+          "mean_delta": 0.1556,
+          "ci95": [
+            0.0519,
+            0.2655
+          ],
+          "p_value": 0.004,
+          "n": 60
+        },
+        "overall_ap@20": {
+          "mean_delta": 0.1075,
+          "ci95": [
+            0.0314,
+            0.1868
+          ],
+          "p_value": 0.005,
+          "n": 60
+        },
+        "cross_modal_recall@10": {
+          "mean_delta": 0.06,
+          "ci95": [
+            -0.1,
+            0.215
+          ],
+          "p_value": 0.483,
+          "n": 20
+        },
+        "cross_modal_ap@20": {
+          "mean_delta": 0.0006,
+          "ci95": [
+            -0.126,
+            0.1208
+          ],
+          "p_value": 0.983,
+          "n": 20
+        }
+      },
+      "S4_minus_B3": {
+        "overall_recall@10": {
+          "mean_delta": 0.0933,
+          "ci95": [
+            0.01,
+            0.1783
+          ],
+          "p_value": 0.029,
+          "n": 60
+        },
+        "overall_mrr@20": {
+          "mean_delta": 0.0594,
+          "ci95": [
+            -0.0415,
+            0.155
+          ],
+          "p_value": 0.224,
+          "n": 60
+        },
+        "overall_ap@20": {
+          "mean_delta": 0.1142,
+          "ci95": [
+            0.0329,
+            0.1931
+          ],
+          "p_value": 0.005,
+          "n": 60
+        },
+        "cross_modal_recall@10": {
+          "mean_delta": 0.15,
+          "ci95": [
+            0.0349,
+            0.285
+          ],
+          "p_value": 0.012,
+          "n": 20
+        },
+        "cross_modal_ap@20": {
+          "mean_delta": 0.1174,
+          "ci95": [
+            0.0189,
+            0.2255
+          ],
+          "p_value": 0.019,
+          "n": 20
+        }
+      },
+      "B3_minus_B1": {
+        "overall_recall@10": {
+          "mean_delta": 0.0167,
+          "ci95": [
+            -0.0017,
+            0.035
+          ],
+          "p_value": 0.051,
+          "n": 60
+        },
+        "overall_mrr@20": {
+          "mean_delta": 0.035,
+          "ci95": [
+            -0.0387,
+            0.115
+          ],
+          "p_value": 0.375,
+          "n": 60
+        },
+        "overall_ap@20": {
+          "mean_delta": -0.0169,
+          "ci95": [
+            -0.0349,
+            0.0018
+          ],
+          "p_value": 0.079,
+          "n": 60
+        },
+        "cross_modal_recall@10": {
+          "mean_delta": 0.01,
+          "ci95": [
+            -0.025,
+            0.0501
+          ],
+          "p_value": 0.621,
+          "n": 20
+        },
+        "cross_modal_ap@20": {
+          "mean_delta": 0.0028,
+          "ci95": [
+            -0.0259,
+            0.0284
+          ],
+          "p_value": 0.786,
+          "n": 20
+        }
+      }
+    },
+    "h2_faithfulness": {
+      "S4_minus_B1": {
+        "pass_rate": {
+          "mean_delta": 0.1067,
+          "ci95": [
+            0.0267,
+            0.2
+          ],
+          "p_value": 0.023,
+          "n": 75
+        },
+        "non_fabrication_rate": {
+          "mean_delta": -0.04,
+          "ci95": [
+            -0.0933,
+            0.0
+          ],
+          "p_value": 0.11,
+          "n": 75
+        }
+      }
+    }
+  },
+  "plots": [
+    "experiments\\m6_heldout_test\\plots\\tier1_retrieval_by_regime.png",
+    "experiments\\m6_heldout_test\\plots\\tier2_attribution_faithfulness_abstention.png",
+    "experiments\\m6_heldout_test\\plots\\confusion_matrices_b1_vs_s4.png",
+    "experiments\\m6_heldout_test\\plots\\latency_breakdown.png",
+    "experiments\\m6_heldout_test\\plots\\dev_schema_ablation.png"
+  ]
+}

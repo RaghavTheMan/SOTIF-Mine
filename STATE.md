@@ -1,8 +1,8 @@
 # STATE.md — Session Handoff
 
 - **Current Phase:** Phase 3 — Milestone Execution Loop
-- **Last Completed Milestone:** M5 — Full-Scale Trainval Corpus Ingestion, Query Suite & 50-Frame Oracle Audit (`passed`)
-- **Next Milestone:** M6 — Module A Scientific Evaluation, Controlled Ablations & Error Analysis (`pending`, start in fresh session)
+- **Last Completed Milestone:** M6 — Module A Scientific Evaluation, Controlled Ablations & Error Analysis (`passed`)
+- **Next Milestone:** M7 — C++17 pybind11 Deterministic Projection & Conflict Kernel (`pending`, start in fresh session)
 - **Latest Verified Commit:** See `git log -1 --oneline`
 - **Verified Environment & `v1.0-mini` CI Stores (preserved untouched):**
   - OS / Env: Windows 11 (PowerShell 5.1), Python `3.11.18` via `uv`, NVIDIA GeForce RTX 4070 (`11.99 GiB` VRAM)
@@ -35,8 +35,17 @@
       - `EXCLUDED_UNMAPPED_OBJECT`: `4/4 = 100.0%` (CI `[51.01%, 100.0%]`; `4/5 = 80.00%` strict, `1` uncertain)
     - Observed edge cases / caveats: single-annotator visual audit; 2D depth-overlap occlusion (`sc_35`); fast-passing motion blur / radar-camera timestamp lag (`sc_37`); `bev_margin` false agreement (`sc_45`); dark/low-luma nighttime visual ambiguity (`7/7` uncertain frames at night, `5/7` in `night_rain`).
   - Verification Gates: `uv run ruff check .` (`0` errors), `uv run pytest -q` (`47 passed`, `0` failures).
+- **Verified M6 Module A Scientific Evaluation & Controlled Ablations (`experiments/m6_heldout_test/`):**
+  - Frozen Config: `configs/frozen_test.yaml` (SHA-256: `f68f47e6134ca893b4365fcb9abd51e070faf5e2cf66de5da8afe93718caacb1`, logged prior to Held-Out `test`)
+  - M4 Carry-Forward Dev Schema Ablation (`40` stratified `dev` conflicts, `experiments/m6_dev_tuning/schema_ablation.json`): `V1` (conflict-type-specialized Pydantic schemas + M4 prompt) selected — physical admissibility `0.750 → 1.000`, raw Macro-F1 `0.537 → 0.657`, calibrated Macro-F1 `0.539 → 0.629`, faithfulness `1.000`.
+  - Dev-only Planner Fix & Calibration: planner false abstentions `26 → 0` on `60` answerable `dev` queries; RRF `k=60`, `w=(1.2, 0.6, 1.0)`; `min_visual_similarity=0.125` (`bal_acc=0.950`); fixed `pc.` alias bug in `sql_telemetry.py` CTE `ORDER BY`.
+  - Split & Hardware Audits (`test`, `102` scenes): `0` split-leakage violations across `B1/B2/B3/S4`, `stage2_torch_cuda_bytes=0`, `peak_nvidia_vram_mb=7142.0`, `post_unload_nvidia_vram_mb=443.0`, `ollama_unloaded_ok=true`.
+  - Tier 1 Retrieval (`60` answerable `test` queries, capped `Recall@10` / `MRR@20` / `mAP@20`): `B1` `0.4067 / 0.5246 / 0.3296`, `B2` `0.3767 / 0.4635 / 0.3194`, `B3` `0.4233 / 0.5597 / 0.3126`, **`S4` `0.5167 / 0.6191 / 0.4269`** (`S4-B1` R@10 `+0.1100`, `p=0.011`; `S4-B2` `+0.1400`, `p<0.001`; `S4-B3` `+0.0933`, `p=0.029`).
+  - Tier 2 Balanced Paired H2 Diagnostic (`60` canonical + `15` ambiguous): `B1` Full-F1 `0.1000`, adm `52.0%`, ambig-abs `73.3%`, faith `85.3%` (`0` matched); `B3` Full-F1 `0.7709`, adm `100.0%`, ambig-abs `0.0%`; `S4` Full-F1 `0.5406` (Sel `0.6667`, cov `61.7%`), adm `100.0%`, ambig-abs `86.7%`, faith `96.0%` (`467` matched, `0` fabricated, `0` structured mismatches, `3` prose regex artifacts).
+  - Tier 2 Query-Driven Abstention (`80` `test` queries): `S4` Acc **`0.8250`**, F1 **`0.7200`**, Rec `0.9000`, Reason Match **`0.8500`**, True-Conflict Recall `0.9500` (vs `B1` Acc `0.3750` / `CM_Rec` `0.4000`, `B2` Acc `0.7875` / Rec `0.5500`, `B3` Acc `0.7500` / Rec `0.0000`).
+  - Report & Plots: `research/eval_report.md` (`12` categorized real failure cases, honest H1/H2/H3 verdicts) + `5` 300-DPI PNG plots in `experiments/m6_heldout_test/plots/`.
 - **Active Blockers:** None.
-- **Next Resume Command (Fresh Session for M6):**
-  1. Run `uv run pytest -q` to verify clean baseline (`47 passed`).
-  2. Read `SPEC.md` Section 4, `milestones.json` (`M6`), `configs/m4_vlm_locked.yaml`, and `eval/trainval/oracle_spotcheck_audit.json`.
-  3. Tune thresholds, prompts, and RRF weights strictly on `v1.0-trainval` `dev` (`68` scenes), freeze `configs/frozen_test.yaml`, and execute B1 / B2 / B3 / S4 ablations on Held-Out `test` (`102` scenes) with bootstrap 95% CIs, plots, and >= 10 categorized failure cases in `research/eval_report.md`.
+- **Next Resume Command (Fresh Session for M7):**
+  1. Run `uv run pytest -q` to verify clean M6 baseline (`51 passed`).
+  2. Read `milestones.json` (`M7`) and `src/sotif_mine/geometry/{base.py,numpy_backend.py,clustering.py,conflicts.py}`.
+  3. Implement C++17 `pybind11` deterministic projection/conflict kernel (`cpp/` + `src/sotif_mine/geometry/cpp_backend.py`) with automatic NumPy fallback, verify `atol=1e-6` parity across 100+ real nuScenes frames (`tests/test_cpp_parity.py`), and log C++17 vs NumPy latency benchmark to `experiments/geom_benchmark/results.json`.

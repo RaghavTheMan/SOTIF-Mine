@@ -22,11 +22,13 @@ from sotif_mine.agent import (
 )
 from sotif_mine.config import get_settings, resolve_version_paths
 from sotif_mine.eval import (
+    ALL_SYSTEMS,
     build_benchmark_query_suite,
     build_eval_oracle,
     build_oracle_spotcheck_review,
     build_stratified_splits,
     inspect_trainval_meta,
+    run_eval,
     validate_oracle_spotcheck,
 )
 from sotif_mine.geometry import build_runtime_conflicts, get_geometry_backend
@@ -662,6 +664,67 @@ def validate_spotcheck(
         output_audit_path=paths.eval_dir / "oracle_spotcheck_audit.json",
     )
     typer.echo(json.dumps(audit, indent=2))
+
+
+@app.command("eval")
+def eval_cmd(
+    split: Annotated[str, typer.Option(help="Evaluation split: dev or test.")] = "dev",
+    config: Annotated[
+        Path, typer.Option(help="Path to YAML EvalConfig (e.g. configs/frozen_test.yaml).")
+    ] = Path("configs/frozen_test.yaml"),
+    version: Annotated[
+        str, typer.Option(help="Dataset version (e.g. v1.0-trainval).")
+    ] = "v1.0-trainval",
+    exp_id: Annotated[
+        str | None, typer.Option(help="Experiment ID under experiments/<exp_id>/.")
+    ] = None,
+    systems: Annotated[
+        str | None, typer.Option(help="Comma-separated systems subset (default B1,B2,B3,S4).")
+    ] = None,
+    skip_balanced_diag: Annotated[
+        bool, typer.Option(help="Skip paired balanced H2 diagnostic.")
+    ] = False,
+    resume: Annotated[
+        bool,
+        typer.Option("--resume/--no-resume", help="Resume from matching config SHA-256 JSONL."),
+    ] = True,
+) -> None:
+    """Execute Module A controlled ablations (B1, B2, B3, S4) with bootstrap 95% CIs."""
+    split_norm = split.strip().lower()
+    if split_norm not in ("dev", "test"):
+        typer.echo(f"Invalid --split {split!r}; expected 'dev' or 'test'.", err=True)
+        raise typer.Exit(code=2)
+    if not config.is_file():
+        typer.echo(f"Config file not found: {config}", err=True)
+        raise typer.Exit(code=2)
+    if systems:
+        parsed_sys = tuple(s.strip().upper() for s in systems.split(",") if s.strip())
+        invalid = [s for s in parsed_sys if s not in ALL_SYSTEMS]
+        if invalid:
+            typer.echo(f"Invalid system(s): {invalid}; allowed={ALL_SYSTEMS}", err=True)
+            raise typer.Exit(code=2)
+    else:
+        parsed_sys = ALL_SYSTEMS
+
+    summary = run_eval(
+        split=split_norm,  # type: ignore[arg-type]
+        config_path=config,
+        version=version,
+        exp_id=exp_id,
+        systems=parsed_sys,  # type: ignore[arg-type]
+        skip_balanced_diag=skip_balanced_diag,
+        resume=resume,
+    )
+    compact = {
+        "exp_id": summary["exp_id"],
+        "split": summary["split"],
+        "config_sha256": summary["config_sha256"],
+        "total_elapsed_s": summary["total_elapsed_s"],
+        "hardware_audit": summary["hardware_audit"],
+        "split_audit": summary["split_audit"],
+        "plots": summary.get("plots", []),
+    }
+    typer.echo(json.dumps(compact, indent=2))
 
 
 if __name__ == "__main__":

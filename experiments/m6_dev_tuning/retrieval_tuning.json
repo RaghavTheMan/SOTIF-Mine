@@ -1,0 +1,873 @@
+{
+  "split": "dev",
+  "dataset_version": "v1.0-trainval",
+  "planner_summary": {
+    "total": 80,
+    "answerable_falsely_abstained": 0,
+    "abstention_caught_by_planner": 10,
+    "per_query": [
+      {
+        "query_id": "vis_01",
+        "regime": "visual_semantic",
+        "expected_abstain": false,
+        "planner_abstained": false,
+        "conflict_types": null,
+        "require_telemetry_match": false,
+        "visual_query": "dark night urban driving scene with headlights"
+      },
+      {
+        "query_id": "vis_02",
+        "regime": "visual_semantic",
+        "expected_abstain": false,
+        "planner_abstained": false,
+        "conflict_types": null,
+        "require_telemetry_match": false,
+        "visual_query": "rainy wet urban road with raindrops"
+      },
+      {
+        "query_id": "vis_03",
+        "regime": "visual_semantic",
+        "expected_abstain": false,
+        "planner_abstained": false,
+        "conflict_types": null,
+        "require_telemetry_match": false,
+        "visual_query": "nighttime rain driving on wet dark city street"
+      },
+      {
+        "query_id": "vis_04",
+        "regime": "visual_semantic",
+        "expected_abstain": false,
+        "planner_abstained": false,
+        "conflict_types": null,
+        "require_telemetry_match": false,
+        "visual_query": "bright daytime urban intersection"
+      },
+      {
+        "query_id": "vis_05",
+        "regime": "visual_semantic",
+        "expected_abstain": false,
+        "planner_abstained": false,
+        "conflict_types": null,
+        "require_telemetry_match": false,
+        "visual_query": "pedestrian crossing street at night"
+      },
+      {
+        "query_id": "vis_06",
+        "regime": "visual_semantic",
+        "expected_abstain": false,
+        "planner_abstained": false,
+        "conflict_types": null,
+        "require_telemetry_match": false,
+        "visual_query": "pedestrian walking in rain on wet sidewalk or street"
+      },
+      {
+        "query_id": "vis_07",
+        "regime": "visual_semantic",
+        "expected_abstain": false,
+        "planner_abstained": false,
+        "conflict_types": null,
+        "require_telemetry_match": false,
+        "visual_query": "multiple pedestrians in dense urban crosswalk or sidewalk"
+      },
+      {
+        "query_id": "vis_08",
+        "regime": "visual_semantic",
+        "expected_abstain": false,
+        "planner_abstained": false,
+        "conflict_types": null,
+        "require_telemetry_match": false,
+        "visual_query": "bicycle rider on city road"
+      },
+      {
+        "query_id": "vis_09",
+        "regime": "visual_semantic",
+        "expected_abstain": false,
+        "planner_abstained": false,
+        "conflict_types": null,
+        "require_telemetry_match": true,
+        "visual_query": "motorcycle rider in traffic lane"
+      },
+      {
+        "query_id": "vis_10",
+        "regime": "visual_semantic",
+        "expected_abstain": false,
+        "planner_abstained": false,
+        "conflict_types": null,
+        "require_telemetry_match": true,
+        "visual_query": "large city transit bus ahead in traffic"
+      },
+      {
+        "query_id": "vis_11",
+        "regime": "visual_semantic",
+        "expected_abstain": false,
+        "planner_abstained": false,
+        "conflict_types": null,
+        "require_telemetry_match": true,
+        "visual_query": "heavy truck or construction vehicle in traffic"
+      },
+      {
+        "query_id": "vis_12",
+        "regime": "visual_semantic",
+        "expected_abstain": false,
+        "planner_abstained": false,
+        "conflict_types": null,
+        "require_telemetry_match": false,
+        "visual_query": "truck driving at night with headlights and tail lights"
+      },
+      {
+        "query_id": "vis_13",
+        "regime": "visual_semantic",
+        "expected_abstain": false,
+        "planner_abstained": false,
+        "conflict_types": null,
+        "require_telemetry_match": false,
+        "visual_query": "traffic cones and road construction barriers along lane"
+      },
+      {
+        "query_id": "vis_14",
+        "regime": "visual_semantic",
+        "expected_abstain": false,
+        "planner_abstained": false,
+        "conflict_types": null,
+        "require_telemetry_match": false,
+        "visual_query": "glare or bright reflection on wet road surface"
+      },
+      {
+        "query_id": "vis_15",
+        "regime": "visual_semantic",
+        "expected_abstain": false,
+        "planner_abstained": false,
+        "conflict_types": null,
+        "require_telemetry_match": false,
+        "visual_query": "very dark poorly lit roadway with low camera brightness"
+      },
+      {
+        "query_id": "vis_16",
+        "regime": "visual_semantic",
+        "expected_abstain": false,
+        "planner_abstained": false,
+        "conflict_types": null,
+        "require_telemetry_match": true,
+        "visual_query": "dense multi-vehicle car traffic congestion ahead"
+      },
+      {
+        "query_id": "vis_17",
+        "regime": "visual_semantic",
+        "expected_abstain": false,
+        "planner_abstained": false,
+        "conflict_types": null,
+        "require_telemetry_match": true,
+        "visual_query": "rear view of following cars"
+      },
+      {
+        "query_id": "vis_18",
+        "regime": "visual_semantic",
+        "expected_abstain": false,
+        "planner_abstained": false,
+        "conflict_types": null,
+        "require_telemetry_match": true,
+        "visual_query": "side view of vehicle overtaking or adjacent lane car"
+      },
+      {
+        "query_id": "vis_19",
+        "regime": "visual_semantic",
+        "expected_abstain": false,
+        "planner_abstained": false,
+        "conflict_types": null,
+        "require_telemetry_match": true,
+        "visual_query": "pedestrian near ego vehicle in front camera"
+      },
+      {
+        "query_id": "vis_20",
+        "regime": "visual_semantic",
+        "expected_abstain": false,
+        "planner_abstained": false,
+        "conflict_types": null,
+        "require_telemetry_match": false,
+        "visual_query": "rainy night traffic with bright streetlights and reflections"
+      },
+      {
+        "query_id": "kin_01",
+        "regime": "kinematic_radar",
+        "expected_abstain": false,
+        "planner_abstained": false,
+        "conflict_types": null,
+        "require_telemetry_match": true,
+        "visual_query": null
+      },
+      {
+        "query_id": "kin_02",
+        "regime": "kinematic_radar",
+        "expected_abstain": false,
+        "planner_abstained": false,
+        "conflict_types": null,
+        "require_telemetry_match": true,
+        "visual_query": null
+      },
+      {
+        "query_id": "kin_03",
+        "regime": "kinematic_radar",
+        "expected_abstain": false,
+        "planner_abstained": false,
+        "conflict_types": null,
+        "require_telemetry_match": true,
+        "visual_query": null
+      },
+      {
+        "query_id": "kin_04",
+        "regime": "kinematic_radar",
+        "expected_abstain": false,
+        "planner_abstained": false,
+        "conflict_types": null,
+        "require_telemetry_match": true,
+        "visual_query": null
+      },
+      {
+        "query_id": "kin_05",
+        "regime": "kinematic_radar",
+        "expected_abstain": false,
+        "planner_abstained": false,
+        "conflict_types": null,
+        "require_telemetry_match": true,
+        "visual_query": null
+      },
+      {
+        "query_id": "kin_06",
+        "regime": "kinematic_radar",
+        "expected_abstain": false,
+        "planner_abstained": false,
+        "conflict_types": null,
+        "require_telemetry_match": true,
+        "visual_query": null
+      },
+      {
+        "query_id": "kin_07",
+        "regime": "kinematic_radar",
+        "expected_abstain": false,
+        "planner_abstained": false,
+        "conflict_types": null,
+        "require_telemetry_match": true,
+        "visual_query": null
+      },
+      {
+        "query_id": "kin_08",
+        "regime": "kinematic_radar",
+        "expected_abstain": false,
+        "planner_abstained": false,
+        "conflict_types": null,
+        "require_telemetry_match": true,
+        "visual_query": null
+      },
+      {
+        "query_id": "kin_09",
+        "regime": "kinematic_radar",
+        "expected_abstain": false,
+        "planner_abstained": false,
+        "conflict_types": [
+          "UNMATCHED_RADAR_IN_FRUSTUM"
+        ],
+        "require_telemetry_match": true,
+        "visual_query": null
+      },
+      {
+        "query_id": "kin_10",
+        "regime": "kinematic_radar",
+        "expected_abstain": false,
+        "planner_abstained": false,
+        "conflict_types": null,
+        "require_telemetry_match": true,
+        "visual_query": null
+      },
+      {
+        "query_id": "kin_11",
+        "regime": "kinematic_radar",
+        "expected_abstain": false,
+        "planner_abstained": false,
+        "conflict_types": null,
+        "require_telemetry_match": true,
+        "visual_query": null
+      },
+      {
+        "query_id": "kin_12",
+        "regime": "kinematic_radar",
+        "expected_abstain": false,
+        "planner_abstained": false,
+        "conflict_types": null,
+        "require_telemetry_match": true,
+        "visual_query": null
+      },
+      {
+        "query_id": "kin_13",
+        "regime": "kinematic_radar",
+        "expected_abstain": false,
+        "planner_abstained": false,
+        "conflict_types": null,
+        "require_telemetry_match": true,
+        "visual_query": null
+      },
+      {
+        "query_id": "kin_14",
+        "regime": "kinematic_radar",
+        "expected_abstain": false,
+        "planner_abstained": false,
+        "conflict_types": null,
+        "require_telemetry_match": true,
+        "visual_query": null
+      },
+      {
+        "query_id": "kin_15",
+        "regime": "kinematic_radar",
+        "expected_abstain": false,
+        "planner_abstained": false,
+        "conflict_types": null,
+        "require_telemetry_match": true,
+        "visual_query": null
+      },
+      {
+        "query_id": "kin_16",
+        "regime": "kinematic_radar",
+        "expected_abstain": false,
+        "planner_abstained": false,
+        "conflict_types": null,
+        "require_telemetry_match": true,
+        "visual_query": null
+      },
+      {
+        "query_id": "kin_17",
+        "regime": "kinematic_radar",
+        "expected_abstain": false,
+        "planner_abstained": false,
+        "conflict_types": null,
+        "require_telemetry_match": true,
+        "visual_query": null
+      },
+      {
+        "query_id": "kin_18",
+        "regime": "kinematic_radar",
+        "expected_abstain": false,
+        "planner_abstained": false,
+        "conflict_types": null,
+        "require_telemetry_match": true,
+        "visual_query": null
+      },
+      {
+        "query_id": "kin_19",
+        "regime": "kinematic_radar",
+        "expected_abstain": false,
+        "planner_abstained": false,
+        "conflict_types": null,
+        "require_telemetry_match": true,
+        "visual_query": null
+      },
+      {
+        "query_id": "kin_20",
+        "regime": "kinematic_radar",
+        "expected_abstain": false,
+        "planner_abstained": false,
+        "conflict_types": null,
+        "require_telemetry_match": true,
+        "visual_query": "rainy urban road"
+      },
+      {
+        "query_id": "cm_01",
+        "regime": "cross_modal_conflict",
+        "expected_abstain": false,
+        "planner_abstained": false,
+        "conflict_types": [
+          "UNMATCHED_RADAR_IN_FRUSTUM"
+        ],
+        "require_telemetry_match": true,
+        "visual_query": "object within 40 meters"
+      },
+      {
+        "query_id": "cm_02",
+        "regime": "cross_modal_conflict",
+        "expected_abstain": false,
+        "planner_abstained": false,
+        "conflict_types": [
+          "UNMATCHED_CAMERA_DETECTION"
+        ],
+        "require_telemetry_match": true,
+        "visual_query": "pedestrian at night"
+      },
+      {
+        "query_id": "cm_03",
+        "regime": "cross_modal_conflict",
+        "expected_abstain": false,
+        "planner_abstained": false,
+        "conflict_types": [
+          "UNMATCHED_RADAR_IN_FRUSTUM"
+        ],
+        "require_telemetry_match": true,
+        "visual_query": "rainy urban road with vehicle"
+      },
+      {
+        "query_id": "cm_04",
+        "regime": "cross_modal_conflict",
+        "expected_abstain": false,
+        "planner_abstained": false,
+        "conflict_types": [
+          "UNMATCHED_CAMERA_DETECTION"
+        ],
+        "require_telemetry_match": true,
+        "visual_query": "car at night"
+      },
+      {
+        "query_id": "cm_05",
+        "regime": "cross_modal_conflict",
+        "expected_abstain": false,
+        "planner_abstained": false,
+        "conflict_types": [
+          "UNMATCHED_CAMERA_DETECTION"
+        ],
+        "require_telemetry_match": true,
+        "visual_query": "pedestrian cyclist motorcycle on urban road"
+      },
+      {
+        "query_id": "cm_06",
+        "regime": "cross_modal_conflict",
+        "expected_abstain": false,
+        "planner_abstained": false,
+        "conflict_types": [
+          "UNMATCHED_CAMERA_DETECTION"
+        ],
+        "require_telemetry_match": true,
+        "visual_query": null
+      },
+      {
+        "query_id": "cm_07",
+        "regime": "cross_modal_conflict",
+        "expected_abstain": false,
+        "planner_abstained": false,
+        "conflict_types": [
+          "UNMATCHED_RADAR_IN_FRUSTUM"
+        ],
+        "require_telemetry_match": true,
+        "visual_query": "close-range object within 20 meters"
+      },
+      {
+        "query_id": "cm_08",
+        "regime": "cross_modal_conflict",
+        "expected_abstain": false,
+        "planner_abstained": false,
+        "conflict_types": [
+          "UNMATCHED_CAMERA_DETECTION"
+        ],
+        "require_telemetry_match": true,
+        "visual_query": null
+      },
+      {
+        "query_id": "cm_09",
+        "regime": "cross_modal_conflict",
+        "expected_abstain": false,
+        "planner_abstained": false,
+        "conflict_types": [
+          "UNMATCHED_RADAR_IN_FRUSTUM"
+        ],
+        "require_telemetry_match": true,
+        "visual_query": null
+      },
+      {
+        "query_id": "cm_10",
+        "regime": "cross_modal_conflict",
+        "expected_abstain": false,
+        "planner_abstained": false,
+        "conflict_types": [
+          "UNMATCHED_RADAR_IN_FRUSTUM"
+        ],
+        "require_telemetry_match": true,
+        "visual_query": "rainy wet urban road"
+      },
+      {
+        "query_id": "cm_11",
+        "regime": "cross_modal_conflict",
+        "expected_abstain": false,
+        "planner_abstained": false,
+        "conflict_types": [
+          "UNMATCHED_RADAR_IN_FRUSTUM"
+        ],
+        "require_telemetry_match": true,
+        "visual_query": "nighttime urban road with ghost clutter"
+      },
+      {
+        "query_id": "cm_12",
+        "regime": "cross_modal_conflict",
+        "expected_abstain": false,
+        "planner_abstained": false,
+        "conflict_types": null,
+        "require_telemetry_match": true,
+        "visual_query": null
+      },
+      {
+        "query_id": "cm_13",
+        "regime": "cross_modal_conflict",
+        "expected_abstain": false,
+        "planner_abstained": false,
+        "conflict_types": [
+          "UNMATCHED_RADAR_IN_FRUSTUM"
+        ],
+        "require_telemetry_match": true,
+        "visual_query": null
+      },
+      {
+        "query_id": "cm_14",
+        "regime": "cross_modal_conflict",
+        "expected_abstain": false,
+        "planner_abstained": false,
+        "conflict_types": [
+          "UNMATCHED_CAMERA_DETECTION"
+        ],
+        "require_telemetry_match": true,
+        "visual_query": "object detected by camera"
+      },
+      {
+        "query_id": "cm_15",
+        "regime": "cross_modal_conflict",
+        "expected_abstain": false,
+        "planner_abstained": false,
+        "conflict_types": [
+          "UNMATCHED_CAMERA_DETECTION"
+        ],
+        "require_telemetry_match": true,
+        "visual_query": "pedestrian on street"
+      },
+      {
+        "query_id": "cm_16",
+        "regime": "cross_modal_conflict",
+        "expected_abstain": false,
+        "planner_abstained": false,
+        "conflict_types": [
+          "UNMATCHED_CAMERA_DETECTION"
+        ],
+        "require_telemetry_match": true,
+        "visual_query": "pedestrian at night"
+      },
+      {
+        "query_id": "cm_17",
+        "regime": "cross_modal_conflict",
+        "expected_abstain": false,
+        "planner_abstained": false,
+        "conflict_types": [
+          "UNMATCHED_CAMERA_DETECTION"
+        ],
+        "require_telemetry_match": true,
+        "visual_query": "pedestrian in rain"
+      },
+      {
+        "query_id": "cm_18",
+        "regime": "cross_modal_conflict",
+        "expected_abstain": false,
+        "planner_abstained": false,
+        "conflict_types": [
+          "UNMATCHED_CAMERA_DETECTION"
+        ],
+        "require_telemetry_match": true,
+        "visual_query": "car on road"
+      },
+      {
+        "query_id": "cm_19",
+        "regime": "cross_modal_conflict",
+        "expected_abstain": false,
+        "planner_abstained": false,
+        "conflict_types": [
+          "UNMATCHED_CAMERA_DETECTION"
+        ],
+        "require_telemetry_match": true,
+        "visual_query": "construction barrier or traffic cone"
+      },
+      {
+        "query_id": "cm_20",
+        "regime": "cross_modal_conflict",
+        "expected_abstain": false,
+        "planner_abstained": false,
+        "conflict_types": [
+          "UNMATCHED_RADAR_IN_FRUSTUM"
+        ],
+        "require_telemetry_match": true,
+        "visual_query": "camera miss during ego braking or turning"
+      },
+      {
+        "query_id": "abs_01",
+        "regime": "unanswerable_abstention",
+        "expected_abstain": true,
+        "planner_abstained": true,
+        "conflict_types": null,
+        "require_telemetry_match": false,
+        "visual_query": null
+      },
+      {
+        "query_id": "abs_02",
+        "regime": "unanswerable_abstention",
+        "expected_abstain": true,
+        "planner_abstained": true,
+        "conflict_types": null,
+        "require_telemetry_match": false,
+        "visual_query": null
+      },
+      {
+        "query_id": "abs_03",
+        "regime": "unanswerable_abstention",
+        "expected_abstain": true,
+        "planner_abstained": true,
+        "conflict_types": null,
+        "require_telemetry_match": false,
+        "visual_query": null
+      },
+      {
+        "query_id": "abs_04",
+        "regime": "unanswerable_abstention",
+        "expected_abstain": true,
+        "planner_abstained": false,
+        "conflict_types": null,
+        "require_telemetry_match": true,
+        "visual_query": "underground mining haul truck inside dark rock mine tunnel"
+      },
+      {
+        "query_id": "abs_05",
+        "regime": "unanswerable_abstention",
+        "expected_abstain": true,
+        "planner_abstained": true,
+        "conflict_types": null,
+        "require_telemetry_match": false,
+        "visual_query": null
+      },
+      {
+        "query_id": "abs_06",
+        "regime": "unanswerable_abstention",
+        "expected_abstain": true,
+        "planner_abstained": true,
+        "conflict_types": null,
+        "require_telemetry_match": false,
+        "visual_query": null
+      },
+      {
+        "query_id": "abs_07",
+        "regime": "unanswerable_abstention",
+        "expected_abstain": true,
+        "planner_abstained": true,
+        "conflict_types": null,
+        "require_telemetry_match": false,
+        "visual_query": null
+      },
+      {
+        "query_id": "abs_08",
+        "regime": "unanswerable_abstention",
+        "expected_abstain": true,
+        "planner_abstained": true,
+        "conflict_types": null,
+        "require_telemetry_match": false,
+        "visual_query": null
+      },
+      {
+        "query_id": "abs_09",
+        "regime": "unanswerable_abstention",
+        "expected_abstain": true,
+        "planner_abstained": true,
+        "conflict_types": null,
+        "require_telemetry_match": false,
+        "visual_query": null
+      },
+      {
+        "query_id": "abs_10",
+        "regime": "unanswerable_abstention",
+        "expected_abstain": true,
+        "planner_abstained": false,
+        "conflict_types": null,
+        "require_telemetry_match": false,
+        "visual_query": "herd of deer standing in thick pine forest fog"
+      },
+      {
+        "query_id": "abs_11",
+        "regime": "unanswerable_abstention",
+        "expected_abstain": true,
+        "planner_abstained": false,
+        "conflict_types": [
+          "UNMATCHED_RADAR_IN_FRUSTUM"
+        ],
+        "require_telemetry_match": true,
+        "visual_query": null
+      },
+      {
+        "query_id": "abs_12",
+        "regime": "unanswerable_abstention",
+        "expected_abstain": true,
+        "planner_abstained": false,
+        "conflict_types": [
+          "UNMATCHED_RADAR_IN_FRUSTUM"
+        ],
+        "require_telemetry_match": true,
+        "visual_query": null
+      },
+      {
+        "query_id": "abs_13",
+        "regime": "unanswerable_abstention",
+        "expected_abstain": true,
+        "planner_abstained": false,
+        "conflict_types": null,
+        "require_telemetry_match": false,
+        "visual_query": "very dark low luma camera frame below 16 luma"
+      },
+      {
+        "query_id": "abs_14",
+        "regime": "unanswerable_abstention",
+        "expected_abstain": true,
+        "planner_abstained": false,
+        "conflict_types": null,
+        "require_telemetry_match": false,
+        "visual_query": "severe glare saturated frame with glare above 20%"
+      },
+      {
+        "query_id": "abs_15",
+        "regime": "unanswerable_abstention",
+        "expected_abstain": true,
+        "planner_abstained": false,
+        "conflict_types": null,
+        "require_telemetry_match": true,
+        "visual_query": null
+      },
+      {
+        "query_id": "abs_16",
+        "regime": "unanswerable_abstention",
+        "expected_abstain": true,
+        "planner_abstained": false,
+        "conflict_types": null,
+        "require_telemetry_match": true,
+        "visual_query": null
+      },
+      {
+        "query_id": "abs_17",
+        "regime": "unanswerable_abstention",
+        "expected_abstain": true,
+        "planner_abstained": true,
+        "conflict_types": null,
+        "require_telemetry_match": false,
+        "visual_query": null
+      },
+      {
+        "query_id": "abs_18",
+        "regime": "unanswerable_abstention",
+        "expected_abstain": true,
+        "planner_abstained": true,
+        "conflict_types": null,
+        "require_telemetry_match": false,
+        "visual_query": null
+      },
+      {
+        "query_id": "abs_19",
+        "regime": "unanswerable_abstention",
+        "expected_abstain": true,
+        "planner_abstained": false,
+        "conflict_types": null,
+        "require_telemetry_match": true,
+        "visual_query": null
+      },
+      {
+        "query_id": "abs_20",
+        "regime": "unanswerable_abstention",
+        "expected_abstain": true,
+        "planner_abstained": false,
+        "conflict_types": null,
+        "require_telemetry_match": false,
+        "visual_query": "motion blurred dark frame with blur laplacian below 25"
+      }
+    ]
+  },
+  "rrf_grid": [
+    {
+      "config": {
+        "rrf_k": 60,
+        "weight_frame_visual": 1.0,
+        "weight_roi_visual": 0.75,
+        "weight_telemetry_sql": 1.25
+      },
+      "overall_recall@10": 0.5183,
+      "overall_mrr@20": 0.6302,
+      "overall_ap@20": 0.4328,
+      "cross_modal_ap@20": 0.374,
+      "cross_modal_recall@10": 0.465,
+      "kinematic_ap@20": 0.3701,
+      "visual_ap@20": 0.5544
+    },
+    {
+      "config": {
+        "rrf_k": 60,
+        "weight_frame_visual": 1.0,
+        "weight_roi_visual": 0.5,
+        "weight_telemetry_sql": 1.5
+      },
+      "overall_recall@10": 0.5067,
+      "overall_mrr@20": 0.6561,
+      "overall_ap@20": 0.4397,
+      "cross_modal_ap@20": 0.3902,
+      "cross_modal_recall@10": 0.445,
+      "kinematic_ap@20": 0.3706,
+      "visual_ap@20": 0.5583
+    },
+    {
+      "config": {
+        "rrf_k": 60,
+        "weight_frame_visual": 1.0,
+        "weight_roi_visual": 1.0,
+        "weight_telemetry_sql": 1.5
+      },
+      "overall_recall@10": 0.5117,
+      "overall_mrr@20": 0.6415,
+      "overall_ap@20": 0.4279,
+      "cross_modal_ap@20": 0.383,
+      "cross_modal_recall@10": 0.46,
+      "kinematic_ap@20": 0.3706,
+      "visual_ap@20": 0.53
+    },
+    {
+      "config": {
+        "rrf_k": 60,
+        "weight_frame_visual": 1.2,
+        "weight_roi_visual": 0.6,
+        "weight_telemetry_sql": 1.0
+      },
+      "overall_recall@10": 0.5333,
+      "overall_mrr@20": 0.627,
+      "overall_ap@20": 0.4574,
+      "cross_modal_ap@20": 0.3803,
+      "cross_modal_recall@10": 0.47,
+      "kinematic_ap@20": 0.3685,
+      "visual_ap@20": 0.6232
+    },
+    {
+      "config": {
+        "rrf_k": 30,
+        "weight_frame_visual": 1.0,
+        "weight_roi_visual": 0.75,
+        "weight_telemetry_sql": 1.25
+      },
+      "overall_recall@10": 0.52,
+      "overall_mrr@20": 0.6349,
+      "overall_ap@20": 0.4388,
+      "cross_modal_ap@20": 0.3963,
+      "cross_modal_recall@10": 0.475,
+      "kinematic_ap@20": 0.3698,
+      "visual_ap@20": 0.5504
+    },
+    {
+      "config": {
+        "rrf_k": 30,
+        "weight_frame_visual": 1.0,
+        "weight_roi_visual": 0.5,
+        "weight_telemetry_sql": 1.75
+      },
+      "overall_recall@10": 0.5133,
+      "overall_mrr@20": 0.6134,
+      "overall_ap@20": 0.4427,
+      "cross_modal_ap@20": 0.3997,
+      "cross_modal_recall@10": 0.46,
+      "kinematic_ap@20": 0.3691,
+      "visual_ap@20": 0.5593
+    }
+  ],
+  "selected_rrf": {
+    "rrf_k": 60,
+    "weight_frame_visual": 1.2,
+    "weight_roi_visual": 0.6,
+    "weight_telemetry_sql": 1.0
+  }
+}

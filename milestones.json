@@ -154,7 +154,7 @@
     {
       "id": "M6",
       "name": "Module A Scientific Evaluation, Controlled Ablations & Error Analysis",
-      "status": "pending",
+      "status": "passed",
       "prerequisites": ["M5"],
       "objective": "Tune thresholds/prompts/RRF strictly on dev, freeze config, execute B1/B2/B3/S4 ablations on Held-Out Test, compute all metrics with bootstrap 95% CIs, generate plots, and write categorized failure analysis.",
       "deliverables": [

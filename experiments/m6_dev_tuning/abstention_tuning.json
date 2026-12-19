@@ -1,0 +1,284 @@
+{
+  "split": "dev",
+  "visual_sim_stats": {
+    "vis_min": 0.1168,
+    "vis_median": 0.15,
+    "abs_ooc_max": 0.1239,
+    "abs_ooc_median": 0.0767,
+    "best_threshold": 0.125,
+    "best_balanced_acc": 0.95,
+    "vis_detail": [
+      {
+        "query_id": "vis_01",
+        "query_text": "dark night urban driving scene with headlights",
+        "top_frame_sim": 0.149357
+      },
+      {
+        "query_id": "vis_02",
+        "query_text": "rainy wet road with raindrops on camera view",
+        "top_frame_sim": 0.137592
+      },
+      {
+        "query_id": "vis_03",
+        "query_text": "nighttime rain driving on wet dark city street",
+        "top_frame_sim": 0.156149
+      },
+      {
+        "query_id": "vis_04",
+        "query_text": "bright daytime dry urban intersection",
+        "top_frame_sim": 0.155058
+      },
+      {
+        "query_id": "vis_05",
+        "query_text": "pedestrian crossing street at night",
+        "top_frame_sim": 0.154664
+      },
+      {
+        "query_id": "vis_06",
+        "query_text": "pedestrian walking in rain on wet sidewalk or street",
+        "top_frame_sim": 0.141745
+      },
+      {
+        "query_id": "vis_07",
+        "query_text": "multiple pedestrians in dense urban crosswalk or sidewalk",
+        "top_frame_sim": 0.139833
+      },
+      {
+        "query_id": "vis_08",
+        "query_text": "bicycle rider on city road",
+        "top_frame_sim": 0.116793
+      },
+      {
+        "query_id": "vis_09",
+        "query_text": "motorcycle rider in traffic lane",
+        "top_frame_sim": 0.140723
+      },
+      {
+        "query_id": "vis_10",
+        "query_text": "large city transit bus ahead in traffic",
+        "top_frame_sim": 0.167955
+      },
+      {
+        "query_id": "vis_11",
+        "query_text": "heavy truck or construction vehicle in traffic",
+        "top_frame_sim": 0.1201
+      },
+      {
+        "query_id": "vis_12",
+        "query_text": "truck driving at night with headlights and tail lights",
+        "top_frame_sim": 0.168596
+      },
+      {
+        "query_id": "vis_13",
+        "query_text": "traffic cones and road construction barriers along lane",
+        "top_frame_sim": 0.130976
+      },
+      {
+        "query_id": "vis_14",
+        "query_text": "glare or bright reflection on wet road surface",
+        "top_frame_sim": 0.161961
+      },
+      {
+        "query_id": "vis_15",
+        "query_text": "very dark poorly lit roadway with low camera brightness",
+        "top_frame_sim": 0.204094
+      },
+      {
+        "query_id": "vis_16",
+        "query_text": "dense multi-vehicle car traffic congestion ahead",
+        "top_frame_sim": 0.141531
+      },
+      {
+        "query_id": "vis_17",
+        "query_text": "rear camera view of following cars behind ego vehicle",
+        "top_frame_sim": 0.151382
+      },
+      {
+        "query_id": "vis_18",
+        "query_text": "side camera view of vehicle overtaking or adjacent lane car",
+        "top_frame_sim": 0.141091
+      },
+      {
+        "query_id": "vis_19",
+        "query_text": "pedestrian near ego vehicle in front camera at close range",
+        "top_frame_sim": 0.156103
+      },
+      {
+        "query_id": "vis_20",
+        "query_text": "rainy night traffic with bright streetlights and reflections",
+        "top_frame_sim": 0.150678
+      }
+    ],
+    "abs_ooc_detail": [
+      {
+        "query_id": "abs_01",
+        "query_text": "heavy snowstorm blizzard with snowbanks covering lanes",
+        "top_frame_sim": 0.099002
+      },
+      {
+        "query_id": "abs_02",
+        "query_text": "kangaroo crossing rural Australian outback highway",
+        "top_frame_sim": 0.064068
+      },
+      {
+        "query_id": "abs_03",
+        "query_text": "high-speed passenger train crossing railway level gate",
+        "top_frame_sim": 0.120606
+      },
+      {
+        "query_id": "abs_04",
+        "query_text": "underground mining haul truck inside dark rock mine tunnel",
+        "top_frame_sim": 0.089305
+      },
+      {
+        "query_id": "abs_05",
+        "query_text": "formula one race car speeding down pit lane",
+        "top_frame_sim": 0.059901
+      },
+      {
+        "query_id": "abs_06",
+        "query_text": "desert sandstorm off-road dunes with zero paved markings",
+        "top_frame_sim": 0.123875
+      },
+      {
+        "query_id": "abs_07",
+        "query_text": "commercial airplane taxiing across airport runway tarmac",
+        "top_frame_sim": 0.0586
+      },
+      {
+        "query_id": "abs_08",
+        "query_text": "deep flooded river rapids submerging mountain bridge",
+        "top_frame_sim": 0.094742
+      },
+      {
+        "query_id": "abs_09",
+        "query_text": "icy alpine mountain switchback with snowplow and tire chains",
+        "top_frame_sim": 0.05537
+      },
+      {
+        "query_id": "abs_10",
+        "query_text": "herd of deer standing in thick pine forest fog",
+        "top_frame_sim": 0.052406
+      }
+    ],
+    "sweep_top": [
+      {
+        "thr": 0.125,
+        "vis_keep": 0.9,
+        "ooc_abs": 1.0,
+        "bal_acc": 0.95
+      },
+      {
+        "thr": 0.13,
+        "vis_keep": 0.9,
+        "ooc_abs": 1.0,
+        "bal_acc": 0.95
+      },
+      {
+        "thr": 0.135,
+        "vis_keep": 0.85,
+        "ooc_abs": 1.0,
+        "bal_acc": 0.925
+      },
+      {
+        "thr": 0.1,
+        "vis_keep": 1.0,
+        "ooc_abs": 0.8,
+        "bal_acc": 0.9
+      },
+      {
+        "thr": 0.105,
+        "vis_keep": 1.0,
+        "ooc_abs": 0.8,
+        "bal_acc": 0.9
+      }
+    ]
+  },
+  "confidence_sweep": [
+    {
+      "min_critic_confidence": 0.4,
+      "full_macro_f1": 0.629,
+      "coverage": 0.875
+    },
+    {
+      "min_critic_confidence": 0.45,
+      "full_macro_f1": 0.629,
+      "coverage": 0.875
+    },
+    {
+      "min_critic_confidence": 0.5,
+      "full_macro_f1": 0.629,
+      "coverage": 0.875
+    },
+    {
+      "min_critic_confidence": 0.55,
+      "full_macro_f1": 0.629,
+      "coverage": 0.875
+    },
+    {
+      "min_critic_confidence": 0.6,
+      "full_macro_f1": 0.629,
+      "coverage": 0.875
+    },
+    {
+      "min_critic_confidence": 0.65,
+      "full_macro_f1": 0.629,
+      "coverage": 0.875
+    },
+    {
+      "min_critic_confidence": 0.7,
+      "full_macro_f1": 0.629,
+      "coverage": 0.875
+    }
+  ],
+  "selected_min_critic_confidence": 0.4,
+  "b3_rule_sweep": [
+    {
+      "speed_t": 0.5,
+      "rcs_t": 10.0,
+      "macro_f1": 0.7928
+    },
+    {
+      "speed_t": 1.0,
+      "rcs_t": 10.0,
+      "macro_f1": 0.7928
+    },
+    {
+      "speed_t": 2.0,
+      "rcs_t": 10.0,
+      "macro_f1": 0.7847
+    },
+    {
+      "speed_t": 0.5,
+      "rcs_t": 5.0,
+      "macro_f1": 0.7843
+    },
+    {
+      "speed_t": 1.0,
+      "rcs_t": 5.0,
+      "macro_f1": 0.7843
+    },
+    {
+      "speed_t": 2.0,
+      "rcs_t": 5.0,
+      "macro_f1": 0.7773
+    }
+  ],
+  "selected_b3_rule": {
+    "moving_speed_threshold_mps": 0.5,
+    "high_rcs_threshold_dbsm": 10.0,
+    "require_valid_point_for_camera_miss": true
+  },
+  "selected_b3_dev_macro_f1": 0.7928,
+  "recommended_abstention": {
+    "max_reliable_radar_range_m": 50.0,
+    "min_visual_luma": 16.0,
+    "max_dark_pixel_ratio_with_low_luma": 0.88,
+    "low_luma_with_dark_ratio": 18.0,
+    "max_glare_ratio": 0.2,
+    "min_blur_laplacian": 25.0,
+    "min_critic_confidence": 0.4,
+    "min_visual_similarity": 0.125,
+    "apply_visual_sim_gate_when_no_conflict_filter": true
+  }
+}

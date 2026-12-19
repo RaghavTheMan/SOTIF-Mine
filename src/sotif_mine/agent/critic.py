@@ -18,9 +18,10 @@ from sotif_mine.agent.schemas import (
     CitedMeasurement,
     CriticAssessment,
     VerificationPacket,
+    get_critic_schema_for_conflict_type,
 )
 
-_GROUNDED_CRITIC_SYSTEM_PROMPT = """You are the Local VLM SOTIF Critic for an ADAS Camera + Radar \
+GROUNDED_CRITIC_SYSTEM_PROMPT = """You are the Local VLM SOTIF Critic for an ADAS Camera + Radar \
 validation pipeline.
 You receive:
 1) Image 1: Full camera frame with projected radar clusters (cyan), 2D camera detections (green),
@@ -50,6 +51,55 @@ STRICT GROUNDING RULES:
 3. If `deterministic_abstention_triggers` is non-empty, set `abstained: true`,
    `attribution_label: "ABSTAIN_INSUFFICIENT_EVIDENCE"`, and `abstention_reason` to the trigger.
 4. Set `confidence` to 0.75-0.95 when visual + telemetry evidence is clear, or < 0.50 if unsure."""
+
+_GROUNDED_CRITIC_SYSTEM_PROMPT = GROUNDED_CRITIC_SYSTEM_PROMPT
+
+GROUNDED_CRITIC_REFINED_PROMPT = """You are the Local VLM SOTIF Critic for an ADAS Camera + Radar \
+validation pipeline.
+You receive:
+1) Image 1: Full camera frame with projected radar clusters (cyan), 2D camera detections (green),
+   and the target conflict ROI/crosshair (red/yellow) plus top HUD telemetry.
+2) Image 2: Zoomed 1.4x crop around the target conflict ROI and yellow crosshair.
+3) VERIFIER_TELEMETRY: Exact measured values from deterministic geometry and runtime DuckDB.
+
+Admissible attribution rules (grammar-enforced strictly by conflict_type):
+- If conflict_type == UNMATCHED_RADAR_IN_FRUSTUM:
+  * CAMERA_MISS_RADAR_CATCH: The zoomed crop RIGHT AT the yellow crosshair shows a real road user
+    (pedestrian, bicycle, motorcycle, car, bus, truck) that has NO green detector box around it.
+    Valid radar points (valid_point_count >= 1, dominant_invalid_state == 0), speed_comp_mps >= 0.5,
+    or vehicle-like RCS (>= 0 dBsm) strongly support a missed target when pixels show a road user.
+  * RADAR_GHOST_CLUTTER: The yellow crosshair lands on empty asphalt/road surface, sky, reflection,
+    shadow, guardrail, wall, building, pole, curb, barrier, cone, or vegetation with NO missed
+    canonical road user. Note: multipath ghosts often have dominant_invalid_state != 0,
+    valid_point_count == 0, low/unstable RCS, or land away from any visible road user.
+    If you clearly identify RADAR_GHOST_CLUTTER, report honest confidence (0.65-0.90), NOT 0.0.
+  * ABSTAIN_INSUFFICIENT_EVIDENCE: Only when deterministic_abstention_triggers is non-empty OR
+    pixels at the crosshair are truly unreadable (pitch-black, severe glare, heavy occlusion/blur).
+- If conflict_type == UNMATCHED_CAMERA_DETECTION:
+  * Note: range_m, speed_comp_mps, vx_comp_mps, vy_comp_mps, and max_rcs_dbsm are ALL null because
+    deterministic geometry found NO matching radar cluster for this green camera box.
+  * Do NOT claim a nearby cyan radar dot matches this detection when range_m is null.
+  * RADAR_MISS_CAMERA_CATCH: The red/green box clearly contains a real road user (pedestrian,
+    bicycle, motorcycle, car, bus, truck) missed by radar.
+  * ABSTAIN_INSUFFICIENT_EVIDENCE: Only when deterministic_abstention_triggers is non-empty OR the
+    boxed detection is clearly occluded/unreadable/ambiguous.
+- If conflict_type == CROSS_MODAL_MATCH:
+  * CONSISTENT_AGREEMENT: Camera detection and radar cluster matched on the same real road user.
+  * ABSTAIN_INSUFFICIENT_EVIDENCE: Only when deterministic_abstention_triggers is non-empty OR
+    pixels are unreadable/heavily occluded.
+
+STRICT GROUNDING & CALIBRATION RULES:
+1. Copy EVERY non-null numeric field from VERIFIER_TELEMETRY (range_m, speed_comp_mps, vx_comp_mps,
+   vy_comp_mps, max_rcs_dbsm, u_px, v_px) verbatim into `cited_telemetry`. Leave a field null ONLY
+   when it is None in VERIFIER_TELEMETRY (if UNMATCHED_CAMERA_DETECTION, range/speed/vx/vy/rcs
+   MUST be null).
+2. In `root_cause_summary` and `visual_evidence`, cite exact values from VERIFIER_TELEMETRY; never
+   invent or round off distances, speeds, or RCS.
+3. If `deterministic_abstention_triggers` is non-empty, set `abstained: true`,
+   `attribution_label: "ABSTAIN_INSUFFICIENT_EVIDENCE"`, and `abstention_reason` to the trigger.
+4. Confidence calibration: 0.70-0.95 for clear visual + telemetry evidence (including clear ghost
+   clutter on empty road/walls/guardrails or clear camera/radar misses); 0.30-0.54 ONLY when
+   genuinely unsure."""
 
 _UNGROUNDED_CRITIC_SYSTEM_PROMPT = """You are a visual-only ADAS perception critic inspecting ONLY
 a single raw camera image (without radar overlays or numeric radar telemetry).
@@ -184,6 +234,8 @@ class VlmCritic:
         model: str = DEFAULT_VLM_MODEL,
         think: bool | None = DEFAULT_VLM_THINK,
         grounded: bool = True,
+        use_specialized_schemas: bool = True,
+        system_prompt_override: str | None = None,
         num_ctx: int = 4096,
         num_predict: int = 1024,
         timeout: float = 120.0,
@@ -192,6 +244,8 @@ class VlmCritic:
         self.model = model
         self.think = think
         self.grounded = bool(grounded)
+        self.use_specialized_schemas = bool(use_specialized_schemas)
+        self.system_prompt_override = system_prompt_override
         self.num_ctx = int(num_ctx)
         self.num_predict = int(num_predict)
         self.timeout = float(timeout)
@@ -210,15 +264,20 @@ class VlmCritic:
                 encode_image_base64(Path(packet.overlay_image_path)),
                 encode_image_base64(Path(packet.roi_crop_image_path)),
             ]
-            system_prompt = _GROUNDED_CRITIC_SYSTEM_PROMPT
+            system_prompt = self.system_prompt_override or _GROUNDED_CRITIC_SYSTEM_PROMPT
             user_prompt = format_verifier_telemetry_prompt(packet, user_query=user_query)
         else:
             images = [encode_image_base64(Path(packet.raw_image_path))]
-            system_prompt = _UNGROUNDED_CRITIC_SYSTEM_PROMPT
+            system_prompt = self.system_prompt_override or _UNGROUNDED_CRITIC_SYSTEM_PROMPT
             user_prompt = (
                 f"USER_QUERY: {user_query or 'Inspect this camera frame for sensor conflicts.'}\n"
                 f"Channel: {packet.channel}. Inspect the raw image and return JSON."
             )
+
+        response_schema = get_critic_schema_for_conflict_type(
+            packet.target_conflict.conflict_type,
+            specialize=(self.grounded and self.use_specialized_schemas),
+        )
 
         messages: list[dict[str, str]] = [
             {"role": "system", "content": system_prompt},
@@ -227,7 +286,7 @@ class VlmCritic:
         res = self.client.chat_structured(
             self.model,
             messages,
-            CriticAssessment,
+            response_schema,
             images_b64=images,
             think=self.think,
             temperature=0.0,
@@ -252,7 +311,7 @@ class VlmCritic:
             retry_res = self.client.chat_structured(
                 self.model,
                 retry_messages,
-                CriticAssessment,
+                response_schema,
                 images_b64=images,
                 think=self.think,
                 temperature=0.0,
@@ -262,9 +321,19 @@ class VlmCritic:
                 keep_alive=keep_alive,
                 timeout=self.timeout,
             )
-            return retry_res.parsed, retry_res
+            normalized_retry = (
+                CriticAssessment.model_validate(retry_res.parsed.model_dump())
+                if retry_res.parsed is not None
+                else None
+            )
+            return normalized_retry, retry_res
 
-        return res.parsed, res
+        normalized = (
+            CriticAssessment.model_validate(res.parsed.model_dump())
+            if res.parsed is not None
+            else None
+        )
+        return normalized, res
 
     def assess(
         self,

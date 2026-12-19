@@ -131,6 +131,14 @@ class AgenticTriagePipeline:
             dataset_version=dataset_version,
             allowed_scene_tokens=allowed_scene_tokens,
         )
+        if plan.telemetry_filter.allowed_scene_tokens != allowed_scene_tokens:
+            plan = plan.model_copy(
+                update={
+                    "telemetry_filter": plan.telemetry_filter.model_copy(
+                        update={"allowed_scene_tokens": allowed_scene_tokens}
+                    )
+                }
+            )
         stage_latencies["planner_ms"] = round((time.perf_counter() - t0) * 1000.0, 2)
 
         if plan.query_intent == "unanswerable_or_out_of_corpus":
@@ -173,12 +181,18 @@ class AgenticTriagePipeline:
                 abstained=True,
                 abstention_reason="OUT_OF_CORPUS_OR_NO_EVIDENCE",
                 summary="Zero matching frames returned by Hybrid RRF retrieval.",
+                retrieval_hits=[],
                 candidates=[],
                 total_latency_ms=total_ms,
                 stage_latencies_ms=stage_latencies,
             )
 
-        if not plan.telemetry_filter.has_any_constraints():
+        check_vis_sim = (not plan.telemetry_filter.has_any_constraints()) or (
+            self.abstention_config.apply_visual_sim_gate_when_no_conflict_filter
+            and not plan.telemetry_filter.has_conflict_constraints()
+            and plan.visual_query is not None
+        )
+        if check_vis_sim:
             max_sim = _max_visual_similarity(hits)
             if max_sim < self.abstention_config.min_visual_similarity:
                 total_ms = round((time.perf_counter() - t_total_start) * 1000.0, 2)
@@ -193,6 +207,7 @@ class AgenticTriagePipeline:
                         f"Top visual similarity ({max_sim:.4f}) is below calibrated threshold "
                         f"({self.abstention_config.min_visual_similarity:.4f})."
                     ),
+                    retrieval_hits=hits,
                     candidates=[],
                     total_latency_ms=total_ms,
                     stage_latencies_ms=stage_latencies,
@@ -256,6 +271,7 @@ class AgenticTriagePipeline:
                 abstained=True,
                 abstention_reason="OUT_OF_CORPUS_OR_NO_EVIDENCE",
                 summary="Retrieved frames contained no verifiable projected conflict candidates.",
+                retrieval_hits=hits,
                 candidates=[],
                 total_latency_ms=total_ms,
                 stage_latencies_ms=stage_latencies,
@@ -291,6 +307,7 @@ class AgenticTriagePipeline:
             abstained=all_abstained,
             abstention_reason=top_reason,
             summary=summary,
+            retrieval_hits=hits,
             candidates=candidates,
             total_latency_ms=total_ms,
             stage_latencies_ms=stage_latencies,

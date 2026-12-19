@@ -26,6 +26,25 @@ AttributionLabel = Literal[
     "ABSTAIN_INSUFFICIENT_EVIDENCE",
 ]
 
+# Conflict-type-specialized physically admissible attribution label sets (M4 carry-forward).
+UnmatchedRadarAttributionLabel = Literal[
+    "CAMERA_MISS_RADAR_CATCH",
+    "RADAR_GHOST_CLUTTER",
+    "CONSISTENT_AGREEMENT",
+    "ABSTAIN_INSUFFICIENT_EVIDENCE",
+]
+
+UnmatchedCameraAttributionLabel = Literal[
+    "RADAR_MISS_CAMERA_CATCH",
+    "CONSISTENT_AGREEMENT",
+    "ABSTAIN_INSUFFICIENT_EVIDENCE",
+]
+
+CrossModalMatchAttributionLabel = Literal[
+    "CONSISTENT_AGREEMENT",
+    "ABSTAIN_INSUFFICIENT_EVIDENCE",
+]
+
 AbstentionReason = Literal[
     "NONE",
     "OUT_OF_CORPUS_OR_NO_EVIDENCE",
@@ -68,6 +87,7 @@ class AbstentionConfig(BaseModel):
     min_blur_laplacian: float = Field(default=10.0, ge=0.0)
     min_critic_confidence: float = Field(default=0.55, ge=0.0, le=1.0)
     min_visual_similarity: float = Field(default=0.09, ge=-1.0, le=1.0)
+    apply_visual_sim_gate_when_no_conflict_filter: bool = False
 
 
 class PlannerLLMOutput(BaseModel):
@@ -79,17 +99,26 @@ class PlannerLLMOutput(BaseModel):
     visual_query: str | None = None
     conflict_types: list[ConflictTypeLiteral] | None = None
     class_names: list[CanonicalClassLiteral] | None = None
+    frame_detected_classes: list[CanonicalClassLiteral] | None = None
     channels: list[str] | None = None
     max_range_m: float | None = None
     min_range_m: float | None = None
     min_speed_comp_mps: float | None = None
     max_speed_comp_mps: float | None = None
+    min_radial_vel_mps: float | None = None
+    max_radial_vel_mps: float | None = None
     min_rcs: float | None = None
     max_rcs: float | None = None
+    min_cluster_point_count: int | None = None
+    max_valid_point_count: int | None = None
+    ambig_states: list[int] | None = None
+    min_mean_luma: float | None = None
     max_mean_luma: float | None = None
     min_glare_ratio: float | None = None
     max_blur_laplacian: float | None = None
     min_ego_speed_mps: float | None = None
+    max_ego_speed_mps: float | None = None
+    min_ego_accel_mps2: float | None = None
     max_ego_accel_mps2: float | None = None
     min_abs_yaw_rate_rad_s: float | None = None
     require_valid_radar: bool | None = None
@@ -213,6 +242,47 @@ class CriticAssessment(BaseModel):
     sotif_triggering_condition: str
 
 
+class UnmatchedRadarCriticAssessment(CriticAssessment):
+    """Grammar-constrained critic schema for `UNMATCHED_RADAR_IN_FRUSTUM` conflicts."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    attribution_label: UnmatchedRadarAttributionLabel
+
+
+class UnmatchedCameraCriticAssessment(CriticAssessment):
+    """Grammar-constrained critic schema for `UNMATCHED_CAMERA_DETECTION` conflicts."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    attribution_label: UnmatchedCameraAttributionLabel
+
+
+class CrossModalMatchCriticAssessment(CriticAssessment):
+    """Grammar-constrained critic schema for `CROSS_MODAL_MATCH` pairs."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    attribution_label: CrossModalMatchAttributionLabel
+
+
+def get_critic_schema_for_conflict_type(
+    conflict_type: ConflictTypeLiteral | None,
+    *,
+    specialize: bool = True,
+) -> type[CriticAssessment]:
+    """Return the Pydantic critic schema matching observable conflict physics."""
+    if not specialize or conflict_type is None:
+        return CriticAssessment
+    if conflict_type == "UNMATCHED_RADAR_IN_FRUSTUM":
+        return UnmatchedRadarCriticAssessment
+    if conflict_type == "UNMATCHED_CAMERA_DETECTION":
+        return UnmatchedCameraCriticAssessment
+    if conflict_type == "CROSS_MODAL_MATCH":
+        return CrossModalMatchCriticAssessment
+    return CriticAssessment
+
+
 class TriageCandidateResult(BaseModel):
     """End-to-end verified & calibrated triage result for a single candidate frame."""
 
@@ -240,6 +310,7 @@ class TriageResponse(BaseModel):
     abstained: bool
     abstention_reason: AbstentionReason = "NONE"
     summary: str
+    retrieval_hits: list[RetrievalHit] = Field(default_factory=list)
     candidates: list[TriageCandidateResult] = Field(default_factory=list)
     total_latency_ms: float = Field(ge=0.0)
     stage_latencies_ms: dict[str, float] = Field(default_factory=dict)

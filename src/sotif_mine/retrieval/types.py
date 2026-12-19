@@ -81,6 +81,7 @@ class TelemetryFilter(BaseModel):
     min_det_score: float | None = None
     max_det_score: float | None = None
     min_cluster_point_count: int | None = None
+    max_valid_point_count: int | None = None
     require_valid_radar: bool | None = None
     ambig_states: list[int] | None = None
     dyn_props: list[int] | None = None
@@ -106,6 +107,7 @@ class TelemetryFilter(BaseModel):
                 self.min_det_score,
                 self.max_det_score,
                 self.min_cluster_point_count,
+                self.max_valid_point_count,
                 self.require_valid_radar,
                 self.ambig_states,
                 self.dyn_props,
@@ -150,6 +152,7 @@ class RRFConfig(BaseModel):
     min_candidate_pool: int = Field(default=100, ge=10)
     include_roi_visual: bool = True
     require_telemetry_match: bool = False
+    force_sql: bool = False
 
 
 class RetrievalHit(BaseModel):
