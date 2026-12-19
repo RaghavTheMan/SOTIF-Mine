@@ -14,10 +14,12 @@ from scipy.spatial.transform import Rotation
 from sotif_mine.config import PROJECT_ROOT, RUNTIME_DB_PATH
 from sotif_mine.geometry import (
     CameraIntrinsics,
+    CppGeometryBackend,
     NumPyGeometryBackend,
     RigidTransform,
     build_radar_clusters_for_frame,
     get_geometry_backend,
+    is_cpp_extension_available,
 )
 
 
@@ -302,10 +304,17 @@ def test_real_v1_0_mini_projection_parity_with_scipy_all_channels() -> None:
 
 
 def test_geometry_backend_fallback_and_runtime_isolation() -> None:
-    """Verify NumPy fallback when C++ extension is absent and zero eval leakage in runtime code."""
+    """Verify backend selection/fallback and zero eval leakage in runtime geometry code."""
     backend = get_geometry_backend(prefer_cpp=True)
-    assert isinstance(backend, NumPyGeometryBackend)
-    assert backend.backend_name == "numpy"
+    if is_cpp_extension_available():
+        assert isinstance(backend, CppGeometryBackend)
+        assert backend.backend_name == "cpp"
+        numpy_backend = get_geometry_backend(prefer_cpp=False)
+        assert isinstance(numpy_backend, NumPyGeometryBackend)
+        assert numpy_backend.backend_name == "numpy"
+    else:
+        assert isinstance(backend, NumPyGeometryBackend)
+        assert backend.backend_name == "numpy"
 
     pkg_root = PROJECT_ROOT / "src" / "sotif_mine"
     for sub in ("geometry", "perception"):

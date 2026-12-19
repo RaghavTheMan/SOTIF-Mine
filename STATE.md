@@ -1,8 +1,8 @@
 # STATE.md — Session Handoff
 
 - **Current Phase:** Phase 3 — Milestone Execution Loop
-- **Last Completed Milestone:** M6 — Module A Scientific Evaluation, Controlled Ablations & Error Analysis (`passed`)
-- **Next Milestone:** M7 — C++17 pybind11 Deterministic Projection & Conflict Kernel (`pending`, start in fresh session)
+- **Last Completed Milestone:** M7 — C++17 pybind11 Deterministic Projection & Conflict Kernel (`passed`)
+- **Next Milestone:** M8 — FastAPI + Single-Page Foxglove-Style Inspector UI & Final Delivery Audit (`pending`, start in fresh session)
 - **Latest Verified Commit:** See `git log -1 --oneline`
 - **Verified Environment & `v1.0-mini` CI Stores (preserved untouched):**
   - OS / Env: Windows 11 (PowerShell 5.1), Python `3.11.18` via `uv`, NVIDIA GeForce RTX 4070 (`11.99 GiB` VRAM)
@@ -44,8 +44,21 @@
   - Tier 2 Balanced Paired H2 Diagnostic (`60` canonical + `15` ambiguous): `B1` Full-F1 `0.1000`, adm `52.0%`, ambig-abs `73.3%`, faith `85.3%` (`0` matched); `B3` Full-F1 `0.7709`, adm `100.0%`, ambig-abs `0.0%`; `S4` Full-F1 `0.5406` (Sel `0.6667`, cov `61.7%`), adm `100.0%`, ambig-abs `86.7%`, faith `96.0%` (`467` matched, `0` fabricated, `0` structured mismatches, `3` prose regex artifacts).
   - Tier 2 Query-Driven Abstention (`80` `test` queries): `S4` Acc **`0.8250`**, F1 **`0.7200`**, Rec `0.9000`, Reason Match **`0.8500`**, True-Conflict Recall `0.9500` (vs `B1` Acc `0.3750` / `CM_Rec` `0.4000`, `B2` Acc `0.7875` / Rec `0.5500`, `B3` Acc `0.7500` / Rec `0.0000`).
   - Report & Plots: `research/eval_report.md` (`12` categorized real failure cases, honest H1/H2/H3 verdicts) + `5` 300-DPI PNG plots in `experiments/m6_heldout_test/plots/`.
+- **Verified M7 C++17 `pybind11` Deterministic Geometry Kernel (`experiments/geom_benchmark/results.json`):**
+  - Build: Cross-platform `cpp/CMakeLists.txt` (C++17, strict IEEE-754 `-O3 -Wall -Wextra -Wpedantic`, zero `-ffast-math`). Compiled & verified in WSL2 `Ubuntu-24.04` (`GCC 13.3.0`, `pybind11 3.1.0`, `Python 3.12.3`, `NumPy 2.4.6`, `DuckDB 2.0.1`, CPU: `AMD Ryzen 5 5600X 6-Core Processor`, 0 compiler warnings) as `_sotif_geom_cpp.cpython-312-x86_64-linux-gnu.so` (gitignored); native Windows lacks `cl`/`g++`/`cmake` and automatically ignores `.so` with verified `NumPyGeometryBackend` fallback (`False numpy`).
+  - Numerical Parity (`atol=1e-6, rtol=0.0` across `240` real `v1.0-mini` frames, `1,200` sweeps, `83,118` radar points, `6,759` clusters, `793` detector boxes, `3,552` GT 3D boxes): `exact_bool_or_int_mismatches=0`, `passed=true`; `u_in_frustum=3.51e-11 px`, `v_in_frustum=1.17e-11 px`, `u_depth_gt_min=5.70e-09 px`, `v_depth_gt_min=1.29e-10 px`, `depth/points_cam/points_ego=1.42e-13 m`, `vel=1.42e-14 m/s`, `box_2d=5.00e-12 px`, `cluster_to_box_dist_px=0.0`, `iou_matrix=0.0` (out-of-frustum near-plane points at `depth ~ 3–19 mm`, `u ~ 1e6–1.6e7 px`: `max_abs_err_u=1.71e-04 px`, `max_rel_err_uv=2.25e-11 <= 1e-7`).
+  - Warmed-Up Benchmark (240 frames × 5 alternating repeats, `experiments/geom_benchmark/results.json`):
+    - `project_radar_to_camera` (5 sweeps/frame): p50 `23.23 us` vs `283.90 us` (`12.22×`), p95 `29.68 us` vs `361.64 us` (`12.18×`); batch `5.86 ms` vs `71.41 ms` (`12.19×`, `40,952 fps` vs `3,361 fps`).
+    - `cluster_radar_points`: p50 `2.77 us` vs `92.58 us` (`33.47×`), p95 `26.65 us` vs `524.67 us` (`19.69×`); batch `1.48 ms` vs `37.53 ms` (`25.37×`, `162,241 fps` vs `6,395 fps`).
+    - `match_clusters_to_boxes_2d`: p50 `2.43 us` vs `72.70 us` (`29.94×`), p95 `8.42 us` vs `233.44 us` (`27.72×`); batch `0.84 ms` vs `20.98 ms` (`25.04×`, `286,437 fps` vs `11,437 fps`).
+    - `combined_runtime_frame_pipeline`: p50 `29.41 us` vs `492.93 us` (`16.76×`), p95 `64.73 us` vs `1,154.78 us` (`17.84×`); batch `8.31 ms` vs `144.11 ms` (`17.34×`, `28,880 fps` vs `1,665 fps`).
+    - `project_boxes_3d_to_2d`: p50 `4.65 us` vs `650.06 us` (`139.80×`), p95 `7.53 us` vs `932.02 us` (`123.81×`); batch `1.28 ms` vs `156.80 ms` (`122.54×`, `187,557 fps` vs `1,531 fps`).
+    - `compute_iou_matrix`: p50 `0.88 us` vs `18.81 us` (`21.39×`), p95 `1.52 us` vs `31.69 us` (`20.91×`); batch `0.27 ms` vs `3.40 ms` (`12.67×`).
+    - Fixed `pybind11` boundary overhead (`N=1`, 5,000 calls): `project_radar_to_camera` `5.03 us` vs `50.45 us` (`10.03×`), `cluster_radar_points` `0.89 us` vs `11.07 us` (`12.45×`), `match_clusters_to_boxes_2d` `1.82 us` vs `22.99 us` (`12.66×`).
+    - Synthetic dense 4D-radar scaling: `N=500` proj `10.70 us` vs `83.49 us` (`7.81×`), cluster `181.77 us` vs `7,737.47 us` (`42.57×`); `N=2000` proj `22.72 us` vs `165.15 us` (`7.27×`), cluster `3,118.14 us` vs `79,049.46 us` (`25.35×`).
+  - Verification Gates: WSL2 `pytest -q tests/test_cpp_parity.py tests/test_geometry.py` (`SOTIF_REQUIRE_CPP=1`, `11 passed`, `0` skipped); native Windows `uv run ruff check .` (`0` errors), fallback probe (`False numpy`), and `uv run pytest -q` (`53 passed`, `2 skipped` [C++-only parity tests skipped on Windows without `.pyd`], `0` failures).
 - **Active Blockers:** None.
-- **Next Resume Command (Fresh Session for M7):**
-  1. Run `uv run pytest -q` to verify clean M6 baseline (`51 passed`).
-  2. Read `milestones.json` (`M7`) and `src/sotif_mine/geometry/{base.py,numpy_backend.py,clustering.py,conflicts.py}`.
-  3. Implement C++17 `pybind11` deterministic projection/conflict kernel (`cpp/` + `src/sotif_mine/geometry/cpp_backend.py`) with automatic NumPy fallback, verify `atol=1e-6` parity across 100+ real nuScenes frames (`tests/test_cpp_parity.py`), and log C++17 vs NumPy latency benchmark to `experiments/geom_benchmark/results.json`.
+- **Next Resume Command (Fresh Session for M8):**
+  1. Orient from `AGENTS.md`, `STATE.md`, and `milestones.json` (`M8`).
+  2. Build FastAPI backend (`src/sotif_mine/api/server.py`) + lean single-page React/TS Foxglove-style inspector (`web/`), `tests/test_api.py`, and finalize `README.md`.
+  3. Run Final Delivery Audit (`npm run build`, `uv run pytest -q tests/test_api.py`, `uv run sotif serve`).

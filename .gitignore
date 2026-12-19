@@ -26,6 +26,11 @@ logs/
 node_modules/
 web/dist/
 
+# C++17 pybind11 extension artifacts
+*.so
+*.pyd
+cpp/build/
+
 # Environment / secrets
 .env
 .env.*

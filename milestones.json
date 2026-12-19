@@ -175,7 +175,7 @@
     {
       "id": "M7",
       "name": "C++17 pybind11 Deterministic Projection & Conflict Kernel",
-      "status": "pending",
+      "status": "passed",
       "prerequisites": ["M6"],
       "objective": "Implement drop-in C++17 pybind11 backend matching GeometryBackend protocol with automatic NumPy fallback; verify atol=1e-6 numerical parity and benchmark C++17 vs NumPy latency.",
       "deliverables": [
