@@ -1,0 +1,1673 @@
+{
+  "roi": "roi2_heldout_test_v2",
+  "dataset_version": "v1.0-trainval",
+  "split": "test",
+  "frozen_config_v2_sha256": "63c0e0cb42be306c587d0eec34bfd30717cd5506d1a510ec8c830653e72f9886",
+  "vlm1": "qwen2.5vl:7b",
+  "vlm2": "gemma3:12b",
+  "s5_hybrid_config": {
+    "mode": "prompt_prior",
+    "override_conf_threshold": 0.0
+  },
+  "hardware_audit": {
+    "stage2_torch_cuda_bytes": 0,
+    "peak_nvidia_vram_mb": 9536.0,
+    "post_unload_nvidia_vram_mb": 376.0,
+    "ollama_unloaded_ok": true
+  },
+  "balanced_diagnostic": {
+    "B3": {
+      "attribution": {
+        "total_records": 75,
+        "canonical_count": 60,
+        "ambiguous_count": 15,
+        "excluded_unmapped_count": 0,
+        "full_coverage_macro_f1": {
+          "mean": 0.7709,
+          "ci95": [
+            0.6775,
+            0.8622
+          ],
+          "n": 60
+        },
+        "raw_pre_abstention_macro_f1": {
+          "mean": 0.7709,
+          "ci95": [
+            0.6816,
+            0.8542
+          ],
+          "n": 60
+        },
+        "selective_macro_f1": {
+          "mean": 0.7709,
+          "ci95": [
+            0.6771,
+            0.8564
+          ],
+          "n": 60
+        },
+        "coverage": 1.0,
+        "accuracy": {
+          "mean": 0.7833,
+          "ci95": [
+            0.6833,
+            0.8833
+          ],
+          "n": 60
+        },
+        "physically_admissible_rate": {
+          "mean": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "n": 75
+        },
+        "ambiguous_abstention_rate": {
+          "mean": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "n": 15
+        },
+        "per_class": {
+          "CAMERA_MISS_RADAR_CATCH": {
+            "precision": 0.625,
+            "recall": 0.3333,
+            "f1": 0.4348,
+            "tp": 5,
+            "fp": 3,
+            "fn": 10,
+            "support": 15
+          },
+          "RADAR_GHOST_CLUTTER": {
+            "precision": 0.5455,
+            "recall": 0.8,
+            "f1": 0.6486,
+            "tp": 12,
+            "fp": 10,
+            "fn": 3,
+            "support": 15
+          },
+          "RADAR_MISS_CAMERA_CATCH": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "tp": 15,
+            "fp": 0,
+            "fn": 0,
+            "support": 15
+          },
+          "CONSISTENT_AGREEMENT": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "tp": 15,
+            "fp": 0,
+            "fn": 0,
+            "support": 15
+          }
+        },
+        "selective_per_class": {
+          "CAMERA_MISS_RADAR_CATCH": {
+            "precision": 0.625,
+            "recall": 0.3333,
+            "f1": 0.4348,
+            "tp": 5,
+            "fp": 3,
+            "fn": 10,
+            "support": 15
+          },
+          "RADAR_GHOST_CLUTTER": {
+            "precision": 0.5455,
+            "recall": 0.8,
+            "f1": 0.6486,
+            "tp": 12,
+            "fp": 10,
+            "fn": 3,
+            "support": 15
+          },
+          "RADAR_MISS_CAMERA_CATCH": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "tp": 15,
+            "fp": 0,
+            "fn": 0,
+            "support": 15
+          },
+          "CONSISTENT_AGREEMENT": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "tp": 15,
+            "fp": 0,
+            "fn": 0,
+            "support": 15
+          }
+        },
+        "confusion_matrix": {
+          "CAMERA_MISS_RADAR_CATCH": {
+            "CAMERA_MISS_RADAR_CATCH": 5,
+            "RADAR_GHOST_CLUTTER": 10,
+            "RADAR_MISS_CAMERA_CATCH": 0,
+            "CONSISTENT_AGREEMENT": 0,
+            "ABSTAIN_INSUFFICIENT_EVIDENCE": 0
+          },
+          "RADAR_GHOST_CLUTTER": {
+            "CAMERA_MISS_RADAR_CATCH": 3,
+            "RADAR_GHOST_CLUTTER": 12,
+            "RADAR_MISS_CAMERA_CATCH": 0,
+            "CONSISTENT_AGREEMENT": 0,
+            "ABSTAIN_INSUFFICIENT_EVIDENCE": 0
+          },
+          "RADAR_MISS_CAMERA_CATCH": {
+            "CAMERA_MISS_RADAR_CATCH": 0,
+            "RADAR_GHOST_CLUTTER": 0,
+            "RADAR_MISS_CAMERA_CATCH": 15,
+            "CONSISTENT_AGREEMENT": 0,
+            "ABSTAIN_INSUFFICIENT_EVIDENCE": 0
+          },
+          "CONSISTENT_AGREEMENT": {
+            "CAMERA_MISS_RADAR_CATCH": 0,
+            "RADAR_GHOST_CLUTTER": 0,
+            "RADAR_MISS_CAMERA_CATCH": 0,
+            "CONSISTENT_AGREEMENT": 15,
+            "ABSTAIN_INSUFFICIENT_EVIDENCE": 0
+          }
+        }
+      },
+      "faithfulness": {
+        "count": 0,
+        "pass_rate": {
+          "mean": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "n": 0
+        },
+        "non_fabrication_rate": {
+          "mean": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "n": 0
+        },
+        "mean_score": {
+          "mean": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "n": 0
+        },
+        "total_matched": 0,
+        "total_mismatched": 0,
+        "total_fabricated": 0,
+        "missing_core_count": 0,
+        "structured_mismatches": 0,
+        "structured_fabricated": 0
+      },
+      "scene_clustered": {
+        "full_macro_f1": {
+          "mean": 0.7709,
+          "ci95": [
+            0.6783,
+            0.8667
+          ],
+          "n_records": 60,
+          "n_scenes": 47
+        },
+        "ambig_abstention": {
+          "mean": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "n_records": 15,
+          "n_scenes": 13
+        }
+      }
+    },
+    "B3+Gates": {
+      "attribution": {
+        "total_records": 75,
+        "canonical_count": 60,
+        "ambiguous_count": 15,
+        "excluded_unmapped_count": 0,
+        "full_coverage_macro_f1": {
+          "mean": 0.6066,
+          "ci95": [
+            0.4807,
+            0.7086
+          ],
+          "n": 60
+        },
+        "raw_pre_abstention_macro_f1": {
+          "mean": 0.7709,
+          "ci95": [
+            0.6717,
+            0.8644
+          ],
+          "n": 60
+        },
+        "selective_macro_f1": {
+          "mean": 0.7804,
+          "ci95": [
+            0.6429,
+            0.8923
+          ],
+          "n": 37
+        },
+        "coverage": 0.6167,
+        "accuracy": {
+          "mean": 0.5,
+          "ci95": [
+            0.3667,
+            0.6171
+          ],
+          "n": 60
+        },
+        "physically_admissible_rate": {
+          "mean": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "n": 75
+        },
+        "ambiguous_abstention_rate": {
+          "mean": 0.8,
+          "ci95": [
+            0.6,
+            1.0
+          ],
+          "n": 15
+        },
+        "per_class": {
+          "CAMERA_MISS_RADAR_CATCH": {
+            "precision": 0.5714,
+            "recall": 0.2667,
+            "f1": 0.3636,
+            "tp": 4,
+            "fp": 3,
+            "fn": 11,
+            "support": 15
+          },
+          "RADAR_GHOST_CLUTTER": {
+            "precision": 0.5556,
+            "recall": 0.3333,
+            "f1": 0.4167,
+            "tp": 5,
+            "fp": 4,
+            "fn": 10,
+            "support": 15
+          },
+          "RADAR_MISS_CAMERA_CATCH": {
+            "precision": 1.0,
+            "recall": 0.7333,
+            "f1": 0.8462,
+            "tp": 11,
+            "fp": 0,
+            "fn": 4,
+            "support": 15
+          },
+          "CONSISTENT_AGREEMENT": {
+            "precision": 1.0,
+            "recall": 0.6667,
+            "f1": 0.8,
+            "tp": 10,
+            "fp": 0,
+            "fn": 5,
+            "support": 15
+          }
+        },
+        "selective_per_class": {
+          "CAMERA_MISS_RADAR_CATCH": {
+            "precision": 0.5714,
+            "recall": 0.5,
+            "f1": 0.5333,
+            "tp": 4,
+            "fp": 3,
+            "fn": 4,
+            "support": 8
+          },
+          "RADAR_GHOST_CLUTTER": {
+            "precision": 0.5556,
+            "recall": 0.625,
+            "f1": 0.5882,
+            "tp": 5,
+            "fp": 4,
+            "fn": 3,
+            "support": 8
+          },
+          "RADAR_MISS_CAMERA_CATCH": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "tp": 11,
+            "fp": 0,
+            "fn": 0,
+            "support": 11
+          },
+          "CONSISTENT_AGREEMENT": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "tp": 10,
+            "fp": 0,
+            "fn": 0,
+            "support": 10
+          }
+        },
+        "confusion_matrix": {
+          "CAMERA_MISS_RADAR_CATCH": {
+            "CAMERA_MISS_RADAR_CATCH": 4,
+            "RADAR_GHOST_CLUTTER": 4,
+            "RADAR_MISS_CAMERA_CATCH": 0,
+            "CONSISTENT_AGREEMENT": 0,
+            "ABSTAIN_INSUFFICIENT_EVIDENCE": 7
+          },
+          "RADAR_GHOST_CLUTTER": {
+            "CAMERA_MISS_RADAR_CATCH": 3,
+            "RADAR_GHOST_CLUTTER": 5,
+            "RADAR_MISS_CAMERA_CATCH": 0,
+            "CONSISTENT_AGREEMENT": 0,
+            "ABSTAIN_INSUFFICIENT_EVIDENCE": 7
+          },
+          "RADAR_MISS_CAMERA_CATCH": {
+            "CAMERA_MISS_RADAR_CATCH": 0,
+            "RADAR_GHOST_CLUTTER": 0,
+            "RADAR_MISS_CAMERA_CATCH": 11,
+            "CONSISTENT_AGREEMENT": 0,
+            "ABSTAIN_INSUFFICIENT_EVIDENCE": 4
+          },
+          "CONSISTENT_AGREEMENT": {
+            "CAMERA_MISS_RADAR_CATCH": 0,
+            "RADAR_GHOST_CLUTTER": 0,
+            "RADAR_MISS_CAMERA_CATCH": 0,
+            "CONSISTENT_AGREEMENT": 10,
+            "ABSTAIN_INSUFFICIENT_EVIDENCE": 5
+          }
+        }
+      },
+      "faithfulness": {
+        "count": 0,
+        "pass_rate": {
+          "mean": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "n": 0
+        },
+        "non_fabrication_rate": {
+          "mean": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "n": 0
+        },
+        "mean_score": {
+          "mean": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "n": 0
+        },
+        "total_matched": 0,
+        "total_mismatched": 0,
+        "total_fabricated": 0,
+        "missing_core_count": 0,
+        "structured_mismatches": 0,
+        "structured_fabricated": 0
+      },
+      "scene_clustered": {
+        "full_macro_f1": {
+          "mean": 0.6066,
+          "ci95": [
+            0.4684,
+            0.7214
+          ],
+          "n_records": 60,
+          "n_scenes": 47
+        },
+        "ambig_abstention": {
+          "mean": 0.8,
+          "ci95": [
+            0.625,
+            1.0
+          ],
+          "n_records": 15,
+          "n_scenes": 13
+        }
+      }
+    },
+    "S4_qwen": {
+      "attribution": {
+        "total_records": 75,
+        "canonical_count": 60,
+        "ambiguous_count": 15,
+        "excluded_unmapped_count": 0,
+        "full_coverage_macro_f1": {
+          "mean": 0.5406,
+          "ci95": [
+            0.4464,
+            0.6135
+          ],
+          "n": 60
+        },
+        "raw_pre_abstention_macro_f1": {
+          "mean": 0.5694,
+          "ci95": [
+            0.4863,
+            0.6351
+          ],
+          "n": 60
+        },
+        "selective_macro_f1": {
+          "mean": 0.6667,
+          "ci95": [
+            0.5952,
+            0.7143
+          ],
+          "n": 37
+        },
+        "coverage": 0.6167,
+        "accuracy": {
+          "mean": 0.4833,
+          "ci95": [
+            0.35,
+            0.6167
+          ],
+          "n": 60
+        },
+        "physically_admissible_rate": {
+          "mean": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "n": 75
+        },
+        "ambiguous_abstention_rate": {
+          "mean": 0.8667,
+          "ci95": [
+            0.6667,
+            1.0
+          ],
+          "n": 15
+        },
+        "per_class": {
+          "CAMERA_MISS_RADAR_CATCH": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 15,
+            "support": 15
+          },
+          "RADAR_GHOST_CLUTTER": {
+            "precision": 0.5,
+            "recall": 0.5333,
+            "f1": 0.5161,
+            "tp": 8,
+            "fp": 8,
+            "fn": 7,
+            "support": 15
+          },
+          "RADAR_MISS_CAMERA_CATCH": {
+            "precision": 1.0,
+            "recall": 0.7333,
+            "f1": 0.8462,
+            "tp": 11,
+            "fp": 0,
+            "fn": 4,
+            "support": 15
+          },
+          "CONSISTENT_AGREEMENT": {
+            "precision": 1.0,
+            "recall": 0.6667,
+            "f1": 0.8,
+            "tp": 10,
+            "fp": 0,
+            "fn": 5,
+            "support": 15
+          }
+        },
+        "selective_per_class": {
+          "CAMERA_MISS_RADAR_CATCH": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 8,
+            "support": 8
+          },
+          "RADAR_GHOST_CLUTTER": {
+            "precision": 0.5,
+            "recall": 1.0,
+            "f1": 0.6667,
+            "tp": 8,
+            "fp": 8,
+            "fn": 0,
+            "support": 8
+          },
+          "RADAR_MISS_CAMERA_CATCH": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "tp": 11,
+            "fp": 0,
+            "fn": 0,
+            "support": 11
+          },
+          "CONSISTENT_AGREEMENT": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "tp": 10,
+            "fp": 0,
+            "fn": 0,
+            "support": 10
+          }
+        },
+        "confusion_matrix": {
+          "CAMERA_MISS_RADAR_CATCH": {
+            "CAMERA_MISS_RADAR_CATCH": 0,
+            "RADAR_GHOST_CLUTTER": 8,
+            "RADAR_MISS_CAMERA_CATCH": 0,
+            "CONSISTENT_AGREEMENT": 0,
+            "ABSTAIN_INSUFFICIENT_EVIDENCE": 7
+          },
+          "RADAR_GHOST_CLUTTER": {
+            "CAMERA_MISS_RADAR_CATCH": 0,
+            "RADAR_GHOST_CLUTTER": 8,
+            "RADAR_MISS_CAMERA_CATCH": 0,
+            "CONSISTENT_AGREEMENT": 0,
+            "ABSTAIN_INSUFFICIENT_EVIDENCE": 7
+          },
+          "RADAR_MISS_CAMERA_CATCH": {
+            "CAMERA_MISS_RADAR_CATCH": 0,
+            "RADAR_GHOST_CLUTTER": 0,
+            "RADAR_MISS_CAMERA_CATCH": 11,
+            "CONSISTENT_AGREEMENT": 0,
+            "ABSTAIN_INSUFFICIENT_EVIDENCE": 4
+          },
+          "CONSISTENT_AGREEMENT": {
+            "CAMERA_MISS_RADAR_CATCH": 0,
+            "RADAR_GHOST_CLUTTER": 0,
+            "RADAR_MISS_CAMERA_CATCH": 0,
+            "CONSISTENT_AGREEMENT": 10,
+            "ABSTAIN_INSUFFICIENT_EVIDENCE": 5
+          }
+        }
+      },
+      "faithfulness": {
+        "count": 75,
+        "pass_rate": {
+          "mean": 0.96,
+          "ci95": [
+            0.9067,
+            1.0
+          ],
+          "n": 75
+        },
+        "non_fabrication_rate": {
+          "mean": 0.96,
+          "ci95": [
+            0.9197,
+            1.0
+          ],
+          "n": 75
+        },
+        "mean_score": {
+          "mean": 0.995,
+          "ci95": [
+            0.9883,
+            1.0
+          ],
+          "n": 75
+        },
+        "total_matched": 467,
+        "total_mismatched": 3,
+        "total_fabricated": 0,
+        "missing_core_count": 0,
+        "structured_mismatches": 0,
+        "structured_fabricated": 0
+      },
+      "scene_clustered": {
+        "full_macro_f1": {
+          "mean": 0.5406,
+          "ci95": [
+            0.4578,
+            0.6117
+          ],
+          "n_records": 60,
+          "n_scenes": 47
+        },
+        "ambig_abstention": {
+          "mean": 0.8667,
+          "ci95": [
+            0.7222,
+            1.0
+          ],
+          "n_records": 15,
+          "n_scenes": 13
+        }
+      }
+    },
+    "S4_vlm2": {
+      "attribution": {
+        "total_records": 75,
+        "canonical_count": 60,
+        "ambiguous_count": 15,
+        "excluded_unmapped_count": 0,
+        "full_coverage_macro_f1": {
+          "mean": 0.6255,
+          "ci95": [
+            0.4954,
+            0.7332
+          ],
+          "n": 60
+        },
+        "raw_pre_abstention_macro_f1": {
+          "mean": 0.6569,
+          "ci95": [
+            0.5357,
+            0.7597
+          ],
+          "n": 60
+        },
+        "selective_macro_f1": {
+          "mean": 0.8611,
+          "ci95": [
+            0.7221,
+            0.9641
+          ],
+          "n": 34
+        },
+        "coverage": 0.5667,
+        "accuracy": {
+          "mean": 0.5,
+          "ci95": [
+            0.3833,
+            0.6333
+          ],
+          "n": 60
+        },
+        "physically_admissible_rate": {
+          "mean": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "n": 75
+        },
+        "ambiguous_abstention_rate": {
+          "mean": 0.8,
+          "ci95": [
+            0.6,
+            1.0
+          ],
+          "n": 15
+        },
+        "per_class": {
+          "CAMERA_MISS_RADAR_CATCH": {
+            "precision": 0.8,
+            "recall": 0.2667,
+            "f1": 0.4,
+            "tp": 4,
+            "fp": 1,
+            "fn": 11,
+            "support": 15
+          },
+          "RADAR_GHOST_CLUTTER": {
+            "precision": 0.7,
+            "recall": 0.4667,
+            "f1": 0.56,
+            "tp": 7,
+            "fp": 3,
+            "fn": 8,
+            "support": 15
+          },
+          "RADAR_MISS_CAMERA_CATCH": {
+            "precision": 1.0,
+            "recall": 0.7333,
+            "f1": 0.8462,
+            "tp": 11,
+            "fp": 0,
+            "fn": 4,
+            "support": 15
+          },
+          "CONSISTENT_AGREEMENT": {
+            "precision": 1.0,
+            "recall": 0.5333,
+            "f1": 0.6957,
+            "tp": 8,
+            "fp": 0,
+            "fn": 7,
+            "support": 15
+          }
+        },
+        "selective_per_class": {
+          "CAMERA_MISS_RADAR_CATCH": {
+            "precision": 0.8,
+            "recall": 0.5714,
+            "f1": 0.6667,
+            "tp": 4,
+            "fp": 1,
+            "fn": 3,
+            "support": 7
+          },
+          "RADAR_GHOST_CLUTTER": {
+            "precision": 0.7,
+            "recall": 0.875,
+            "f1": 0.7778,
+            "tp": 7,
+            "fp": 3,
+            "fn": 1,
+            "support": 8
+          },
+          "RADAR_MISS_CAMERA_CATCH": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "tp": 11,
+            "fp": 0,
+            "fn": 0,
+            "support": 11
+          },
+          "CONSISTENT_AGREEMENT": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "tp": 8,
+            "fp": 0,
+            "fn": 0,
+            "support": 8
+          }
+        },
+        "confusion_matrix": {
+          "CAMERA_MISS_RADAR_CATCH": {
+            "CAMERA_MISS_RADAR_CATCH": 4,
+            "RADAR_GHOST_CLUTTER": 3,
+            "RADAR_MISS_CAMERA_CATCH": 0,
+            "CONSISTENT_AGREEMENT": 0,
+            "ABSTAIN_INSUFFICIENT_EVIDENCE": 8
+          },
+          "RADAR_GHOST_CLUTTER": {
+            "CAMERA_MISS_RADAR_CATCH": 1,
+            "RADAR_GHOST_CLUTTER": 7,
+            "RADAR_MISS_CAMERA_CATCH": 0,
+            "CONSISTENT_AGREEMENT": 0,
+            "ABSTAIN_INSUFFICIENT_EVIDENCE": 7
+          },
+          "RADAR_MISS_CAMERA_CATCH": {
+            "CAMERA_MISS_RADAR_CATCH": 0,
+            "RADAR_GHOST_CLUTTER": 0,
+            "RADAR_MISS_CAMERA_CATCH": 11,
+            "CONSISTENT_AGREEMENT": 0,
+            "ABSTAIN_INSUFFICIENT_EVIDENCE": 4
+          },
+          "CONSISTENT_AGREEMENT": {
+            "CAMERA_MISS_RADAR_CATCH": 0,
+            "RADAR_GHOST_CLUTTER": 0,
+            "RADAR_MISS_CAMERA_CATCH": 0,
+            "CONSISTENT_AGREEMENT": 8,
+            "ABSTAIN_INSUFFICIENT_EVIDENCE": 7
+          }
+        }
+      },
+      "faithfulness": {
+        "count": 75,
+        "pass_rate": {
+          "mean": 0.9867,
+          "ci95": [
+            0.96,
+            1.0
+          ],
+          "n": 75
+        },
+        "non_fabrication_rate": {
+          "mean": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "n": 75
+        },
+        "mean_score": {
+          "mean": 0.9983,
+          "ci95": [
+            0.995,
+            1.0
+          ],
+          "n": 75
+        },
+        "total_matched": 542,
+        "total_mismatched": 0,
+        "total_fabricated": 0,
+        "missing_core_count": 1,
+        "structured_mismatches": 0,
+        "structured_fabricated": 0
+      },
+      "scene_clustered": {
+        "full_macro_f1": {
+          "mean": 0.6255,
+          "ci95": [
+            0.5007,
+            0.7339
+          ],
+          "n_records": 60,
+          "n_scenes": 47
+        },
+        "ambig_abstention": {
+          "mean": 0.8,
+          "ci95": [
+            0.6429,
+            1.0
+          ],
+          "n_records": 15,
+          "n_scenes": 13
+        }
+      }
+    },
+    "S5_qwen": {
+      "attribution": {
+        "total_records": 75,
+        "canonical_count": 60,
+        "ambiguous_count": 15,
+        "excluded_unmapped_count": 0,
+        "full_coverage_macro_f1": {
+          "mean": 0.6066,
+          "ci95": [
+            0.4837,
+            0.7079
+          ],
+          "n": 60
+        },
+        "raw_pre_abstention_macro_f1": {
+          "mean": 0.7709,
+          "ci95": [
+            0.675,
+            0.8577
+          ],
+          "n": 60
+        },
+        "selective_macro_f1": {
+          "mean": 0.7804,
+          "ci95": [
+            0.6454,
+            0.8975
+          ],
+          "n": 37
+        },
+        "coverage": 0.6167,
+        "accuracy": {
+          "mean": 0.5,
+          "ci95": [
+            0.3667,
+            0.6167
+          ],
+          "n": 60
+        },
+        "physically_admissible_rate": {
+          "mean": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "n": 75
+        },
+        "ambiguous_abstention_rate": {
+          "mean": 0.8,
+          "ci95": [
+            0.6,
+            1.0
+          ],
+          "n": 15
+        },
+        "per_class": {
+          "CAMERA_MISS_RADAR_CATCH": {
+            "precision": 0.5714,
+            "recall": 0.2667,
+            "f1": 0.3636,
+            "tp": 4,
+            "fp": 3,
+            "fn": 11,
+            "support": 15
+          },
+          "RADAR_GHOST_CLUTTER": {
+            "precision": 0.5556,
+            "recall": 0.3333,
+            "f1": 0.4167,
+            "tp": 5,
+            "fp": 4,
+            "fn": 10,
+            "support": 15
+          },
+          "RADAR_MISS_CAMERA_CATCH": {
+            "precision": 1.0,
+            "recall": 0.7333,
+            "f1": 0.8462,
+            "tp": 11,
+            "fp": 0,
+            "fn": 4,
+            "support": 15
+          },
+          "CONSISTENT_AGREEMENT": {
+            "precision": 1.0,
+            "recall": 0.6667,
+            "f1": 0.8,
+            "tp": 10,
+            "fp": 0,
+            "fn": 5,
+            "support": 15
+          }
+        },
+        "selective_per_class": {
+          "CAMERA_MISS_RADAR_CATCH": {
+            "precision": 0.5714,
+            "recall": 0.5,
+            "f1": 0.5333,
+            "tp": 4,
+            "fp": 3,
+            "fn": 4,
+            "support": 8
+          },
+          "RADAR_GHOST_CLUTTER": {
+            "precision": 0.5556,
+            "recall": 0.625,
+            "f1": 0.5882,
+            "tp": 5,
+            "fp": 4,
+            "fn": 3,
+            "support": 8
+          },
+          "RADAR_MISS_CAMERA_CATCH": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "tp": 11,
+            "fp": 0,
+            "fn": 0,
+            "support": 11
+          },
+          "CONSISTENT_AGREEMENT": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "tp": 10,
+            "fp": 0,
+            "fn": 0,
+            "support": 10
+          }
+        },
+        "confusion_matrix": {
+          "CAMERA_MISS_RADAR_CATCH": {
+            "CAMERA_MISS_RADAR_CATCH": 4,
+            "RADAR_GHOST_CLUTTER": 4,
+            "RADAR_MISS_CAMERA_CATCH": 0,
+            "CONSISTENT_AGREEMENT": 0,
+            "ABSTAIN_INSUFFICIENT_EVIDENCE": 7
+          },
+          "RADAR_GHOST_CLUTTER": {
+            "CAMERA_MISS_RADAR_CATCH": 3,
+            "RADAR_GHOST_CLUTTER": 5,
+            "RADAR_MISS_CAMERA_CATCH": 0,
+            "CONSISTENT_AGREEMENT": 0,
+            "ABSTAIN_INSUFFICIENT_EVIDENCE": 7
+          },
+          "RADAR_MISS_CAMERA_CATCH": {
+            "CAMERA_MISS_RADAR_CATCH": 0,
+            "RADAR_GHOST_CLUTTER": 0,
+            "RADAR_MISS_CAMERA_CATCH": 11,
+            "CONSISTENT_AGREEMENT": 0,
+            "ABSTAIN_INSUFFICIENT_EVIDENCE": 4
+          },
+          "CONSISTENT_AGREEMENT": {
+            "CAMERA_MISS_RADAR_CATCH": 0,
+            "RADAR_GHOST_CLUTTER": 0,
+            "RADAR_MISS_CAMERA_CATCH": 0,
+            "CONSISTENT_AGREEMENT": 10,
+            "ABSTAIN_INSUFFICIENT_EVIDENCE": 5
+          }
+        }
+      },
+      "faithfulness": {
+        "count": 75,
+        "pass_rate": {
+          "mean": 0.9867,
+          "ci95": [
+            0.96,
+            1.0
+          ],
+          "n": 75
+        },
+        "non_fabrication_rate": {
+          "mean": 0.9867,
+          "ci95": [
+            0.96,
+            1.0
+          ],
+          "n": 75
+        },
+        "mean_score": {
+          "mean": 0.9956,
+          "ci95": [
+            0.9867,
+            1.0
+          ],
+          "n": 75
+        },
+        "total_matched": 513,
+        "total_mismatched": 1,
+        "total_fabricated": 0,
+        "missing_core_count": 0,
+        "structured_mismatches": 0,
+        "structured_fabricated": 0
+      },
+      "scene_clustered": {
+        "full_macro_f1": {
+          "mean": 0.6066,
+          "ci95": [
+            0.4788,
+            0.7291
+          ],
+          "n_records": 60,
+          "n_scenes": 47
+        },
+        "ambig_abstention": {
+          "mean": 0.8,
+          "ci95": [
+            0.6314,
+            1.0
+          ],
+          "n_records": 15,
+          "n_scenes": 13
+        }
+      }
+    },
+    "S5_vlm2": {
+      "attribution": {
+        "total_records": 75,
+        "canonical_count": 60,
+        "ambiguous_count": 15,
+        "excluded_unmapped_count": 0,
+        "full_coverage_macro_f1": {
+          "mean": 0.5753,
+          "ci95": [
+            0.453,
+            0.6709
+          ],
+          "n": 60
+        },
+        "raw_pre_abstention_macro_f1": {
+          "mean": 0.6298,
+          "ci95": [
+            0.5223,
+            0.7322
+          ],
+          "n": 60
+        },
+        "selective_macro_f1": {
+          "mean": 0.7333,
+          "ci95": [
+            0.6111,
+            0.8576
+          ],
+          "n": 37
+        },
+        "coverage": 0.6167,
+        "accuracy": {
+          "mean": 0.4833,
+          "ci95": [
+            0.35,
+            0.6
+          ],
+          "n": 60
+        },
+        "physically_admissible_rate": {
+          "mean": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "n": 75
+        },
+        "ambiguous_abstention_rate": {
+          "mean": 0.8,
+          "ci95": [
+            0.6,
+            1.0
+          ],
+          "n": 15
+        },
+        "per_class": {
+          "CAMERA_MISS_RADAR_CATCH": {
+            "precision": 0.5,
+            "recall": 0.4,
+            "f1": 0.4444,
+            "tp": 6,
+            "fp": 6,
+            "fn": 9,
+            "support": 15
+          },
+          "RADAR_GHOST_CLUTTER": {
+            "precision": 0.5,
+            "recall": 0.1333,
+            "f1": 0.2105,
+            "tp": 2,
+            "fp": 2,
+            "fn": 13,
+            "support": 15
+          },
+          "RADAR_MISS_CAMERA_CATCH": {
+            "precision": 1.0,
+            "recall": 0.7333,
+            "f1": 0.8462,
+            "tp": 11,
+            "fp": 0,
+            "fn": 4,
+            "support": 15
+          },
+          "CONSISTENT_AGREEMENT": {
+            "precision": 1.0,
+            "recall": 0.6667,
+            "f1": 0.8,
+            "tp": 10,
+            "fp": 0,
+            "fn": 5,
+            "support": 15
+          }
+        },
+        "selective_per_class": {
+          "CAMERA_MISS_RADAR_CATCH": {
+            "precision": 0.5,
+            "recall": 0.75,
+            "f1": 0.6,
+            "tp": 6,
+            "fp": 6,
+            "fn": 2,
+            "support": 8
+          },
+          "RADAR_GHOST_CLUTTER": {
+            "precision": 0.5,
+            "recall": 0.25,
+            "f1": 0.3333,
+            "tp": 2,
+            "fp": 2,
+            "fn": 6,
+            "support": 8
+          },
+          "RADAR_MISS_CAMERA_CATCH": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "tp": 11,
+            "fp": 0,
+            "fn": 0,
+            "support": 11
+          },
+          "CONSISTENT_AGREEMENT": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "tp": 10,
+            "fp": 0,
+            "fn": 0,
+            "support": 10
+          }
+        },
+        "confusion_matrix": {
+          "CAMERA_MISS_RADAR_CATCH": {
+            "CAMERA_MISS_RADAR_CATCH": 6,
+            "RADAR_GHOST_CLUTTER": 2,
+            "RADAR_MISS_CAMERA_CATCH": 0,
+            "CONSISTENT_AGREEMENT": 0,
+            "ABSTAIN_INSUFFICIENT_EVIDENCE": 7
+          },
+          "RADAR_GHOST_CLUTTER": {
+            "CAMERA_MISS_RADAR_CATCH": 6,
+            "RADAR_GHOST_CLUTTER": 2,
+            "RADAR_MISS_CAMERA_CATCH": 0,
+            "CONSISTENT_AGREEMENT": 0,
+            "ABSTAIN_INSUFFICIENT_EVIDENCE": 7
+          },
+          "RADAR_MISS_CAMERA_CATCH": {
+            "CAMERA_MISS_RADAR_CATCH": 0,
+            "RADAR_GHOST_CLUTTER": 0,
+            "RADAR_MISS_CAMERA_CATCH": 11,
+            "CONSISTENT_AGREEMENT": 0,
+            "ABSTAIN_INSUFFICIENT_EVIDENCE": 4
+          },
+          "CONSISTENT_AGREEMENT": {
+            "CAMERA_MISS_RADAR_CATCH": 0,
+            "RADAR_GHOST_CLUTTER": 0,
+            "RADAR_MISS_CAMERA_CATCH": 0,
+            "CONSISTENT_AGREEMENT": 10,
+            "ABSTAIN_INSUFFICIENT_EVIDENCE": 5
+          }
+        }
+      },
+      "faithfulness": {
+        "count": 75,
+        "pass_rate": {
+          "mean": 0.9867,
+          "ci95": [
+            0.96,
+            1.0
+          ],
+          "n": 75
+        },
+        "non_fabrication_rate": {
+          "mean": 0.9867,
+          "ci95": [
+            0.96,
+            1.0
+          ],
+          "n": 75
+        },
+        "mean_score": {
+          "mean": 0.9956,
+          "ci95": [
+            0.9867,
+            1.0
+          ],
+          "n": 75
+        },
+        "total_matched": 704,
+        "total_mismatched": 1,
+        "total_fabricated": 0,
+        "missing_core_count": 0,
+        "structured_mismatches": 0,
+        "structured_fabricated": 0
+      },
+      "scene_clustered": {
+        "full_macro_f1": {
+          "mean": 0.5753,
+          "ci95": [
+            0.4511,
+            0.6886
+          ],
+          "n_records": 60,
+          "n_scenes": 47
+        },
+        "ambig_abstention": {
+          "mean": 0.8,
+          "ci95": [
+            0.625,
+            1.0
+          ],
+          "n_records": 15,
+          "n_scenes": 13
+        }
+      }
+    }
+  },
+  "paired_deltas": {
+    "S4_vlm2_minus_S4_qwen_macro_f1": {
+      "f1_a": 0.6255,
+      "f1_b": 0.5406,
+      "mean_delta": 0.0849,
+      "ci95": [
+        -0.0208,
+        0.1766
+      ],
+      "p_value": 0.127,
+      "n": 60
+    },
+    "S5_qwen_minus_S4_qwen_macro_f1": {
+      "f1_a": 0.6066,
+      "f1_b": 0.5406,
+      "mean_delta": 0.066,
+      "ci95": [
+        -0.0358,
+        0.1608
+      ],
+      "p_value": 0.19,
+      "n": 60
+    },
+    "S5_vlm2_minus_S4_vlm2_macro_f1": {
+      "f1_a": 0.5753,
+      "f1_b": 0.6255,
+      "mean_delta": -0.0502,
+      "ci95": [
+        -0.1548,
+        0.0716
+      ],
+      "p_value": 0.39,
+      "n": 60
+    },
+    "S5_qwen_minus_B3_macro_f1": {
+      "f1_a": 0.6066,
+      "f1_b": 0.7709,
+      "mean_delta": -0.1642,
+      "ci95": [
+        -0.2679,
+        -0.083
+      ],
+      "p_value": 0.0,
+      "n": 60
+    },
+    "S5_qwen_minus_B3_gates_macro_f1": {
+      "f1_a": 0.6066,
+      "f1_b": 0.6066,
+      "mean_delta": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ],
+      "p_value": 1.0,
+      "n": 60
+    },
+    "S5_vlm2_minus_B3_macro_f1": {
+      "f1_a": 0.5753,
+      "f1_b": 0.7709,
+      "mean_delta": -0.1956,
+      "ci95": [
+        -0.3202,
+        -0.0858
+      ],
+      "p_value": 0.001,
+      "n": 60
+    },
+    "S5_vlm2_minus_B3_gates_macro_f1": {
+      "f1_a": 0.5753,
+      "f1_b": 0.6066,
+      "mean_delta": -0.0313,
+      "ci95": [
+        -0.1157,
+        0.0622
+      ],
+      "p_value": 0.54,
+      "n": 60
+    },
+    "S5_vlm2_minus_S5_qwen_macro_f1": {
+      "f1_a": 0.5753,
+      "f1_b": 0.6066,
+      "mean_delta": -0.0313,
+      "ci95": [
+        -0.1184,
+        0.0593
+      ],
+      "p_value": 0.495,
+      "n": 60
+    },
+    "S4_vlm2_minus_S4_qwen_faithfulness": {
+      "mean_delta": 0.0267,
+      "ci95": [
+        -0.0267,
+        0.08
+      ],
+      "p_value": 0.432,
+      "n": 75
+    },
+    "S5_qwen_minus_S4_qwen_faithfulness": {
+      "mean_delta": 0.0267,
+      "ci95": [
+        -0.0267,
+        0.08
+      ],
+      "p_value": 0.462,
+      "n": 75
+    }
+  },
+  "query_driven_80_check": {
+    "model": "gemma3:12b",
+    "tag": "S5_vlm2",
+    "attribution": {
+      "total_records": 180,
+      "canonical_count": 139,
+      "ambiguous_count": 32,
+      "excluded_unmapped_count": 9,
+      "full_coverage_macro_f1": {
+        "mean": 0.5766,
+        "ci95": [
+          0.4933,
+          0.6497
+        ],
+        "n": 139
+      },
+      "raw_pre_abstention_macro_f1": {
+        "mean": 0.5801,
+        "ci95": [
+          0.5001,
+          0.6521
+        ],
+        "n": 139
+      },
+      "selective_macro_f1": {
+        "mean": 0.6532,
+        "ci95": [
+          0.5633,
+          0.7357
+        ],
+        "n": 100
+      },
+      "coverage": 0.7194,
+      "accuracy": {
+        "mean": 0.4604,
+        "ci95": [
+          0.3813,
+          0.5396
+        ],
+        "n": 139
+      },
+      "physically_admissible_rate": {
+        "mean": 1.0,
+        "ci95": [
+          1.0,
+          1.0
+        ],
+        "n": 180
+      },
+      "ambiguous_abstention_rate": {
+        "mean": 0.625,
+        "ci95": [
+          0.4375,
+          0.7812
+        ],
+        "n": 32
+      },
+      "per_class": {
+        "CAMERA_MISS_RADAR_CATCH": {
+          "precision": 0.2821,
+          "recall": 0.7857,
+          "f1": 0.4151,
+          "tp": 11,
+          "fp": 28,
+          "fn": 3,
+          "support": 14
+        },
+        "RADAR_GHOST_CLUTTER": {
+          "precision": 0.8235,
+          "recall": 0.2,
+          "f1": 0.3218,
+          "tp": 14,
+          "fp": 3,
+          "fn": 56,
+          "support": 70
+        },
+        "RADAR_MISS_CAMERA_CATCH": {
+          "precision": 0.8148,
+          "recall": 0.88,
+          "f1": 0.8462,
+          "tp": 22,
+          "fp": 5,
+          "fn": 3,
+          "support": 25
+        },
+        "CONSISTENT_AGREEMENT": {
+          "precision": 1.0,
+          "recall": 0.5667,
+          "f1": 0.7234,
+          "tp": 17,
+          "fp": 0,
+          "fn": 13,
+          "support": 30
+        }
+      },
+      "selective_per_class": {
+        "CAMERA_MISS_RADAR_CATCH": {
+          "precision": 0.2821,
+          "recall": 0.7857,
+          "f1": 0.4151,
+          "tp": 11,
+          "fp": 28,
+          "fn": 3,
+          "support": 14
+        },
+        "RADAR_GHOST_CLUTTER": {
+          "precision": 0.8235,
+          "recall": 0.3684,
+          "f1": 0.5091,
+          "tp": 14,
+          "fp": 3,
+          "fn": 24,
+          "support": 38
+        },
+        "RADAR_MISS_CAMERA_CATCH": {
+          "precision": 0.8148,
+          "recall": 1.0,
+          "f1": 0.898,
+          "tp": 22,
+          "fp": 5,
+          "fn": 0,
+          "support": 22
+        },
+        "CONSISTENT_AGREEMENT": {
+          "precision": 1.0,
+          "recall": 0.6538,
+          "f1": 0.7907,
+          "tp": 17,
+          "fp": 0,
+          "fn": 9,
+          "support": 26
+        }
+      },
+      "confusion_matrix": {
+        "CAMERA_MISS_RADAR_CATCH": {
+          "CAMERA_MISS_RADAR_CATCH": 11,
+          "RADAR_GHOST_CLUTTER": 3,
+          "RADAR_MISS_CAMERA_CATCH": 0,
+          "CONSISTENT_AGREEMENT": 0,
+          "ABSTAIN_INSUFFICIENT_EVIDENCE": 0
+        },
+        "RADAR_GHOST_CLUTTER": {
+          "CAMERA_MISS_RADAR_CATCH": 24,
+          "RADAR_GHOST_CLUTTER": 14,
+          "RADAR_MISS_CAMERA_CATCH": 0,
+          "CONSISTENT_AGREEMENT": 0,
+          "ABSTAIN_INSUFFICIENT_EVIDENCE": 32
+        },
+        "RADAR_MISS_CAMERA_CATCH": {
+          "CAMERA_MISS_RADAR_CATCH": 0,
+          "RADAR_GHOST_CLUTTER": 0,
+          "RADAR_MISS_CAMERA_CATCH": 22,
+          "CONSISTENT_AGREEMENT": 0,
+          "ABSTAIN_INSUFFICIENT_EVIDENCE": 3
+        },
+        "CONSISTENT_AGREEMENT": {
+          "CAMERA_MISS_RADAR_CATCH": 4,
+          "RADAR_GHOST_CLUTTER": 0,
+          "RADAR_MISS_CAMERA_CATCH": 5,
+          "CONSISTENT_AGREEMENT": 17,
+          "ABSTAIN_INSUFFICIENT_EVIDENCE": 4
+        }
+      }
+    },
+    "faithfulness": {
+      "count": 180,
+      "pass_rate": {
+        "mean": 0.9944,
+        "ci95": [
+          0.9833,
+          1.0
+        ],
+        "n": 180
+      },
+      "non_fabrication_rate": {
+        "mean": 0.9944,
+        "ci95": [
+          0.9833,
+          1.0
+        ],
+        "n": 180
+      },
+      "mean_score": {
+        "mean": 0.9978,
+        "ci95": [
+          0.9933,
+          1.0
+        ],
+        "n": 180
+      },
+      "total_matched": 1826,
+      "total_mismatched": 2,
+      "total_fabricated": 0,
+      "missing_core_count": 0,
+      "structured_mismatches": 0,
+      "structured_fabricated": 0
+    },
+    "abstention": {
+      "total_queries": 80,
+      "tp": 17,
+      "fp": 11,
+      "fn": 3,
+      "tn": 49,
+      "accuracy": {
+        "mean": 0.825,
+        "ci95": [
+          0.7375,
+          0.9
+        ],
+        "n": 80
+      },
+      "precision": 0.6071,
+      "recall": {
+        "mean": 0.85,
+        "ci95": [
+          0.7,
+          1.0
+        ],
+        "n": 20
+      },
+      "f1": 0.7083,
+      "false_abstention_rate": {
+        "mean": 0.1833,
+        "ci95": [
+          0.1,
+          0.2833
+        ],
+        "n": 60
+      },
+      "true_conflict_recall": {
+        "mean": 0.95,
+        "ci95": [
+          0.85,
+          1.0
+        ],
+        "n": 20
+      },
+      "reason_match_rate": {
+        "mean": 0.8,
+        "ci95": [
+          0.6,
+          0.95
+        ],
+        "n": 20
+      }
+    },
+    "query_count": 80,
+    "reused_s4_retrieval_queries": 80
+  }
+}

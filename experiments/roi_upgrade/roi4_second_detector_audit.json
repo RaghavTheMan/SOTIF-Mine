@@ -1,0 +1,334 @@
+{
+  "roi": "roi4b_second_detector_generalization_audit",
+  "detector": {
+    "model": "torchvision.models.detection.fasterrcnn_resnet50_fpn_v2",
+    "weights": "FasterRCNN_ResNet50_FPN_V2_Weights.DEFAULT",
+    "license": "BSD-3-Clause",
+    "torchvision_version": "0.26.0+cu128",
+    "torch_version": "2.11.0+cu128",
+    "device": "cuda"
+  },
+  "reference_detector": "PekingU/rtdetr_v2_r50vd (Apache-2.0)",
+  "dataset": {
+    "version": "v1.0-trainval",
+    "split": "test",
+    "manifest": "experiments\\m6_heldout_test\\balanced_diag_manifest.json",
+    "unique_frames": 75,
+    "condition_counts": {
+      "day_dry": 9,
+      "day_rain": 30,
+      "night_dry": 31,
+      "night_rain": 5
+    }
+  },
+  "hardware": {
+    "peak_vram_mb": 670.23,
+    "peak_vram_reserved_mb": 798.0,
+    "inference_elapsed_s": 5.99,
+    "fps": 12.53,
+    "total_elapsed_s": 14.24
+  },
+  "thresholds": {
+    "0.30": {
+      "score_threshold": 0.3,
+      "mean_canonical_boxes_per_frame": 8.81,
+      "camera_miss_radar_catch": {
+        "total": 15,
+        "also_missed_by_frcnn_cluster_match": 7,
+        "also_missed_rate": 0.4667,
+        "detected_by_frcnn_cluster_match": 8,
+        "detected_by_frcnn_gt_iou50": 5,
+        "missed_by_condition": {
+          "day_dry": 3,
+          "day_rain": 2,
+          "night_dry": 2
+        },
+        "detected_by_condition": {
+          "day_rain": 1,
+          "night_dry": 7
+        },
+        "missed_by_class": {
+          "car": 2,
+          "pedestrian": 3,
+          "truck": 2
+        },
+        "detected_by_class": {
+          "bus": 2,
+          "car": 4,
+          "motorcycle": 1,
+          "truck": 1
+        }
+      },
+      "radar_ghost_clutter": {
+        "total": 15,
+        "remained_unmatched_by_frcnn": 13,
+        "remained_unmatched_rate": 0.8667,
+        "matched_by_frcnn": 2
+      },
+      "radar_miss_camera_catch": {
+        "total": 15,
+        "cross_detector_agreed_iou50": 14,
+        "cross_detector_agreement_rate": 0.9333,
+        "cross_detector_class_agreed_iou50": 13
+      },
+      "consistent_agreement": {
+        "total": 15,
+        "cross_detector_agreed_iou50": 15,
+        "cross_detector_agreement_rate": 1.0,
+        "cross_detector_class_agreed_iou50": 11
+      }
+    },
+    "0.45": {
+      "score_threshold": 0.45,
+      "mean_canonical_boxes_per_frame": 6.76,
+      "camera_miss_radar_catch": {
+        "total": 15,
+        "also_missed_by_frcnn_cluster_match": 10,
+        "also_missed_rate": 0.6667,
+        "detected_by_frcnn_cluster_match": 5,
+        "detected_by_frcnn_gt_iou50": 3,
+        "missed_by_condition": {
+          "day_dry": 3,
+          "day_rain": 2,
+          "night_dry": 5
+        },
+        "detected_by_condition": {
+          "day_rain": 1,
+          "night_dry": 4
+        },
+        "missed_by_class": {
+          "bus": 1,
+          "car": 4,
+          "pedestrian": 3,
+          "truck": 2
+        },
+        "detected_by_class": {
+          "bus": 1,
+          "car": 2,
+          "motorcycle": 1,
+          "truck": 1
+        }
+      },
+      "radar_ghost_clutter": {
+        "total": 15,
+        "remained_unmatched_by_frcnn": 13,
+        "remained_unmatched_rate": 0.8667,
+        "matched_by_frcnn": 2
+      },
+      "radar_miss_camera_catch": {
+        "total": 15,
+        "cross_detector_agreed_iou50": 14,
+        "cross_detector_agreement_rate": 0.9333,
+        "cross_detector_class_agreed_iou50": 13
+      },
+      "consistent_agreement": {
+        "total": 15,
+        "cross_detector_agreed_iou50": 14,
+        "cross_detector_agreement_rate": 0.9333,
+        "cross_detector_class_agreed_iou50": 12
+      },
+      "camera_miss_details": [
+        {
+          "conflict_id": "357028a1e7fc44a0b16daeb93490678a:cf000",
+          "oracle_label": "CAMERA_MISS_RADAR_CATCH",
+          "gt_canonical_class": "pedestrian",
+          "condition": "night_dry",
+          "frcnn_cluster_matched": false,
+          "frcnn_gt_max_iou": 0.0,
+          "frcnn_matched_class": null,
+          "frcnn_matched_score": null
+        },
+        {
+          "conflict_id": "61dad5c52f9045d391d14c33241501d3:cf009",
+          "oracle_label": "CAMERA_MISS_RADAR_CATCH",
+          "gt_canonical_class": "motorcycle",
+          "condition": "night_dry",
+          "frcnn_cluster_matched": true,
+          "frcnn_gt_max_iou": 0.4872,
+          "frcnn_matched_class": "motorcycle",
+          "frcnn_matched_score": 0.9745
+        },
+        {
+          "conflict_id": "a946578fc2cc4bfd852708295af4ba86:cf019",
+          "oracle_label": "CAMERA_MISS_RADAR_CATCH",
+          "gt_canonical_class": "pedestrian",
+          "condition": "day_dry",
+          "frcnn_cluster_matched": false,
+          "frcnn_gt_max_iou": 0.0,
+          "frcnn_matched_class": null,
+          "frcnn_matched_score": null
+        },
+        {
+          "conflict_id": "b60cde8a701a4ef4a40d0b174882abdf:cf002",
+          "oracle_label": "CAMERA_MISS_RADAR_CATCH",
+          "gt_canonical_class": "car",
+          "condition": "night_dry",
+          "frcnn_cluster_matched": true,
+          "frcnn_gt_max_iou": 0.6495,
+          "frcnn_matched_class": "car",
+          "frcnn_matched_score": 0.8709
+        },
+        {
+          "conflict_id": "fea1459b1d54453187374da187ee8331:cf006",
+          "oracle_label": "CAMERA_MISS_RADAR_CATCH",
+          "gt_canonical_class": "car",
+          "condition": "night_dry",
+          "frcnn_cluster_matched": false,
+          "frcnn_gt_max_iou": 0.3326,
+          "frcnn_matched_class": null,
+          "frcnn_matched_score": null
+        },
+        {
+          "conflict_id": "0b67a321537f40d89283af610aa46208:cf002",
+          "oracle_label": "CAMERA_MISS_RADAR_CATCH",
+          "gt_canonical_class": "car",
+          "condition": "night_dry",
+          "frcnn_cluster_matched": false,
+          "frcnn_gt_max_iou": 0.0,
+          "frcnn_matched_class": null,
+          "frcnn_matched_score": null
+        },
+        {
+          "conflict_id": "ac0b7435b51a42d5b20900d102e376ee:cf000",
+          "oracle_label": "CAMERA_MISS_RADAR_CATCH",
+          "gt_canonical_class": "bus",
+          "condition": "night_dry",
+          "frcnn_cluster_matched": false,
+          "frcnn_gt_max_iou": 0.0,
+          "frcnn_matched_class": null,
+          "frcnn_matched_score": null
+        },
+        {
+          "conflict_id": "77732351f947406da1d83fbdd65c079c:cf006",
+          "oracle_label": "CAMERA_MISS_RADAR_CATCH",
+          "gt_canonical_class": "pedestrian",
+          "condition": "day_dry",
+          "frcnn_cluster_matched": false,
+          "frcnn_gt_max_iou": 0.0,
+          "frcnn_matched_class": null,
+          "frcnn_matched_score": null
+        },
+        {
+          "conflict_id": "4c64332e81d14dd08dbe0025b4278635:cf004",
+          "oracle_label": "CAMERA_MISS_RADAR_CATCH",
+          "gt_canonical_class": "truck",
+          "condition": "day_rain",
+          "frcnn_cluster_matched": true,
+          "frcnn_gt_max_iou": 0.5425,
+          "frcnn_matched_class": "truck",
+          "frcnn_matched_score": 0.854
+        },
+        {
+          "conflict_id": "364e863770b346a4a9ce2826334bf0f1:cf000",
+          "oracle_label": "CAMERA_MISS_RADAR_CATCH",
+          "gt_canonical_class": "car",
+          "condition": "night_dry",
+          "frcnn_cluster_matched": true,
+          "frcnn_gt_max_iou": 0.3148,
+          "frcnn_matched_class": "car",
+          "frcnn_matched_score": 0.7598
+        },
+        {
+          "conflict_id": "c4aacbc04b9946d78e68b155c04691a5:cf027",
+          "oracle_label": "CAMERA_MISS_RADAR_CATCH",
+          "gt_canonical_class": "truck",
+          "condition": "day_dry",
+          "frcnn_cluster_matched": false,
+          "frcnn_gt_max_iou": 0.0,
+          "frcnn_matched_class": null,
+          "frcnn_matched_score": null
+        },
+        {
+          "conflict_id": "8b16f3feeb4347ffb76a2d00a9771e6d:cf002",
+          "oracle_label": "CAMERA_MISS_RADAR_CATCH",
+          "gt_canonical_class": "car",
+          "condition": "night_dry",
+          "frcnn_cluster_matched": false,
+          "frcnn_gt_max_iou": 0.4075,
+          "frcnn_matched_class": null,
+          "frcnn_matched_score": null
+        },
+        {
+          "conflict_id": "dce88ae3402a4e849080c2aafee79f48:cf021",
+          "oracle_label": "CAMERA_MISS_RADAR_CATCH",
+          "gt_canonical_class": "bus",
+          "condition": "night_dry",
+          "frcnn_cluster_matched": true,
+          "frcnn_gt_max_iou": 0.6664,
+          "frcnn_matched_class": "car",
+          "frcnn_matched_score": 0.9006
+        },
+        {
+          "conflict_id": "4a464e2d865e40b2b80d4e0f65d13e9b:cf008",
+          "oracle_label": "CAMERA_MISS_RADAR_CATCH",
+          "gt_canonical_class": "truck",
+          "condition": "day_rain",
+          "frcnn_cluster_matched": false,
+          "frcnn_gt_max_iou": 0.0,
+          "frcnn_matched_class": null,
+          "frcnn_matched_score": null
+        },
+        {
+          "conflict_id": "68daf3da356245bb9ed5699df275faa6:cf004",
+          "oracle_label": "CAMERA_MISS_RADAR_CATCH",
+          "gt_canonical_class": "car",
+          "condition": "day_rain",
+          "frcnn_cluster_matched": false,
+          "frcnn_gt_max_iou": 0.0388,
+          "frcnn_matched_class": null,
+          "frcnn_matched_score": null
+        }
+      ]
+    },
+    "0.50": {
+      "score_threshold": 0.5,
+      "mean_canonical_boxes_per_frame": 6.21,
+      "camera_miss_radar_catch": {
+        "total": 15,
+        "also_missed_by_frcnn_cluster_match": 10,
+        "also_missed_rate": 0.6667,
+        "detected_by_frcnn_cluster_match": 5,
+        "detected_by_frcnn_gt_iou50": 2,
+        "missed_by_condition": {
+          "day_dry": 3,
+          "day_rain": 2,
+          "night_dry": 5
+        },
+        "detected_by_condition": {
+          "day_rain": 1,
+          "night_dry": 4
+        },
+        "missed_by_class": {
+          "bus": 1,
+          "car": 4,
+          "pedestrian": 3,
+          "truck": 2
+        },
+        "detected_by_class": {
+          "bus": 1,
+          "car": 2,
+          "motorcycle": 1,
+          "truck": 1
+        }
+      },
+      "radar_ghost_clutter": {
+        "total": 15,
+        "remained_unmatched_by_frcnn": 13,
+        "remained_unmatched_rate": 0.8667,
+        "matched_by_frcnn": 2
+      },
+      "radar_miss_camera_catch": {
+        "total": 15,
+        "cross_detector_agreed_iou50": 14,
+        "cross_detector_agreement_rate": 0.9333,
+        "cross_detector_class_agreed_iou50": 13
+      },
+      "consistent_agreement": {
+        "total": 15,
+        "cross_detector_agreed_iou50": 14,
+        "cross_detector_agreement_rate": 0.9333,
+        "cross_detector_class_agreed_iou50": 12
+      }
+    }
+  }
+}

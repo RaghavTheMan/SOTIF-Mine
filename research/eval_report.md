@@ -120,7 +120,7 @@ On `40` stratified canonical `dev` conflicts (`12` `CAMERA_MISS_RADAR_CATCH`, `1
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `B1` Visual-Only | `0.1000` `[0.065, 0.130]` | `0.1000` | `1.000` | `52.0%` | `73.3%` | `85.3%` `[0.773, 0.920]` | `100.0%` | `0 / 0 / 0 / 11` *(no citations)* |
 | `B3` Non-Agentic Rule | **`0.7709`** `[0.673, 0.854]` | **`0.7709`** | `1.000` | `100.0%` | `0.0%` | N/A | N/A | N/A |
-| **`S4` Full Agentic** | `0.5406` `[0.422, 0.650]` | `0.6667` | `0.617` | **`100.0%`** | **`86.7%`** | **`96.0%`** `[0.907, 1.000]` | `96.0%` | **`467 / 3* / 0 / 0`** |
+| **`S4` Full Agentic** | `0.5406` `[0.4529, 0.6102]` | `0.6667` | `0.617` | **`100.0%`** | **`86.7%`** | **`96.0%`** `[0.907, 1.000]` | `96.0%` | **`467 / 3* / 0 / 0`** |
 
 *\*All `3` balanced mismatches and all `8` query-driven mismatches in `S4` are free-text prose regex artifacts (e.g., VLM writing `"50.0 m/s"` instead of `"50.0 m"`, or echoing the user query threshold like `"40 meters"`). **Structured numeric fields had `0` mismatches and `0` fabrications across all `255` evaluated `S4` conflicts.***
 
@@ -187,3 +187,82 @@ All cases below are taken verbatim from `experiments/m6_heldout_test/predictions
 3. **7B Local VLM Visual Ceiling & Latency:** While `qwen2.5vl:7b` achieves `100%` JSON validity, `100%` physical admissibility (with specialized schemas), and `0` structured numeric fabrications, it struggles to visually confirm small/dark `CAMERA_MISS_RADAR_CATCH` crops (`0/15` TP on the balanced test diagnostic) and adds `~13–15 s` median latency per query vs `~1.4 s` for `B2`/`B3`.
 4. **Abstention vs Coverage Trade-Off:** Calibrated abstention protects engineers from noisy night/long-range/ambiguous alerts (`86.7%` ambiguous abstention, `90.0%` query abstention recall), but reduces canonical coverage on the balanced diagnostic to `61.7%` (`64.0%` query-driven) and lowers full-coverage Macro-F1 relative to selective Macro-F1 (`0.541 → 0.667` balanced; `0.603 → 0.724` query-driven).
 5. **Planner Structured-Filter Fragility:** As shown in Cases 1–5, a 7B planner occasionally swaps `conflict_type`, emits equality bounds (`min == max`), or injects spurious numeric filters. Future work should add deterministic post-plan schema validation (e.g., reject `min_val == max_val` for range/accel phrases, enforce `conflict_type` consistency with `class_names`/`speed_comp_mps`).
+
+---
+
+## 7. ROI Upgrade Package Addendum (Pre-Gate 2)
+
+> Generated **programmatically** from verified JSON artifacts under `experiments/roi_upgrade/` and `experiments/geom_benchmark/results_trainval.json`. Zero manual transcription.
+> **Frozen v2 Config SHA-256:** `63c0e0cb42be306c587d0eec34bfd30717cd5506d1a510ec8c830653e72f9886` (`configs/frozen_test_v2.yaml`, logged prior to Held-Out `test` v2).
+
+### 7.1 ROI #1 — Unconfounded `B3+Gates`, Holm-Bonferroni & Scene-Clustered Audit
+
+Exact frozen physical/similarity gates (`range > 50.0 m`, `luma < 16.0`, `dark_ratio > 0.88 & luma < 18.0`, `glare > 0.20`, `blur < 25.0`, `visual_sim < 0.125`) applied to `B3` with `stage2_torch_cuda_bytes = 0` and `split_leakage_violations = 0`:
+
+| Metric | `B3` (No Gates) | `B3+Gates` (Exact Frozen Gates) | `S4` (`qwen2.5vl:7b`) |
+| --- | --- | --- | --- |
+| Bal. Full Macro-F1 (conflict-level CI) | `0.7709` `[0.6775, 0.8622]` | `0.6066` `[0.4823, 0.7109]` | `0.5406` `[0.4464, 0.6135]` |
+| Bal. Full Macro-F1 (scene-clustered CI, `n_scenes=47`) | `0.7709` `[0.6750, 0.8726]` | `0.6066` `[0.4765, 0.7193]` | `0.5406` `[0.4521, 0.6093]` |
+| Bal. Selective Macro-F1 | `0.7709` | `0.7804` | `0.6667` |
+| Bal. Ambiguous Abstention (`n=15`, `n_scenes=13`) | `0.0000` | `0.8000` | `0.8667` |
+| Query Abstention Acc / F1 (`n=80`) | `0.7500 / 0.0000` | `0.8375 / 0.6667` | `0.8250 / 0.7200` |
+| Query Abstention Recall / Reason Match (`n=20`) | `0.0000 / 0.0000` | `0.6500 / 0.5000` | `0.9000 / 0.8500` |
+| Query True-Conflict Recall (`n=20`) | `1.0000` | `0.9500` | `0.9500` |
+
+**Holm-Bonferroni Adjusted `p`-Values (H1 Retrieval):**
+
+| Contrast (Prespecified 3-Contrast Primary Family: `overall_recall@10`) | Raw `p` | Holm-Adjusted `p` |
+| --- | :---: | :---: |
+| `S4_minus_B1:overall_recall@10` | `0.0110` | **`0.0220`** |
+| `S4_minus_B2:overall_recall@10` | `0.0000` | **`0.0000`** |
+| `S4_minus_B3:overall_recall@10` | `0.0290` | **`0.0290`** |
+
+### 7.2 ROI #2 — Second Open-Weight VLM (`gemma3:12b`) & Hybrid `S5` (`B3-Prior → VLM`)
+
+- **Dev Smoke Gate (`n=10`, `dev` split):** `gemma3:12b` passed (`json_valid=1.00`, `admissible=1.00`, `faithfulness=1.00`, `median=8542 ms`, `peak_vram=9603 MiB`, `ollama_unloaded_ok=True`).
+- **Strict `dev` Selection (`68` dev scenes, `75` balanced conflicts):** Selected `S5_vlm2` (`gemma3:12b`, `mode=prompt_prior`, `dev full_f1=0.7486`, `sel_f1=0.8683`, `cm_f1=0.6400`, `ambig_abs=0.6667`, `faith=1.0000`).
+- **Hardware Audit (Held-Out `test` v2):** `peak_nvidia_vram_mb=9536.0`, `post_unload_nvidia_vram_mb=376.0`, `stage2_torch_cuda_bytes=0`, `ollama_unloaded_ok=True`.
+
+**Held-Out `test` Balanced Diagnostic (`n=75`: 60 canonical + 15 ambiguous, frozen v2):**
+
+| System | Full Macro-F1 `[95% CI]` | Scene-Clust. Full F1 `[95% CI]` | Sel. F1 | Cov. | `CM` F1 | `Ghost` F1 | Ambig. Abs. | Faith. Pass | Struct Mis/Fab |
+| --- | --- | --- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `B3` | `0.7709` `[0.6775, 0.8622]` | `0.7709` `[0.6783, 0.8667]` | `0.7709` | `1.000` | `0.4348` | `0.6486` | `0.0000` | N/A | N/A |
+| `B3+Gates` | `0.6066` `[0.4807, 0.7086]` | `0.6066` `[0.4684, 0.7214]` | `0.7804` | `0.617` | `0.3636` | `0.4167` | `0.8000` | N/A | N/A |
+| `S4_qwen` | `0.5406` `[0.4464, 0.6135]` | `0.5406` `[0.4578, 0.6117]` | `0.6667` | `0.617` | `0.0000` | `0.5161` | `0.8667` | `0.9600` | `0/0` |
+| `S4_vlm2` | `0.6255` `[0.4954, 0.7332]` | `0.6255` `[0.5007, 0.7339]` | `0.8611` | `0.567` | `0.4000` | `0.5600` | `0.8000` | `0.9867` | `0/0` |
+| `S5_qwen` | `0.6066` `[0.4837, 0.7079]` | `0.6066` `[0.4788, 0.7291]` | `0.7804` | `0.617` | `0.3636` | `0.4167` | `0.8000` | `0.9867` | `0/0` |
+| `S5_vlm2` | `0.5753` `[0.4530, 0.6709]` | `0.5753` `[0.4511, 0.6886]` | `0.7333` | `0.617` | `0.4444` | `0.2105` | `0.8000` | `0.9867` | `0/0` |
+
+**Paired Bootstrap Macro-F1 Deltas (Held-Out `test`, `n=60` canonical):**
+
+| Comparison | Δ Macro-F1 `[95% CI]` (`p`) |
+| --- | --- |
+| `S4_vlm2_minus_S4_qwen_macro_f1` | `+0.0849` `[-0.0208, +0.1766]` (`p=0.1270`) |
+| `S5_qwen_minus_S4_qwen_macro_f1` | `+0.0660` `[-0.0358, +0.1608]` (`p=0.1900`) |
+| `S5_vlm2_minus_S4_vlm2_macro_f1` | `-0.0502` `[-0.1548, +0.0716]` (`p=0.3900`) |
+| `S5_qwen_minus_B3_macro_f1` | `-0.1642` `[-0.2679, -0.0830]` (`p=0.0000`) |
+| `S5_qwen_minus_B3_gates_macro_f1` | `+0.0000` `[+0.0000, +0.0000]` (`p=1.0000`) |
+| `S5_vlm2_minus_B3_macro_f1` | `-0.1956` `[-0.3202, -0.0858]` (`p=0.0010`) |
+| `S5_vlm2_minus_B3_gates_macro_f1` | `-0.0313` `[-0.1157, +0.0622]` (`p=0.5400`) |
+| `S5_vlm2_minus_S5_qwen_macro_f1` | `-0.0313` `[-0.1184, +0.0593]` (`p=0.4950`) |
+
+**80-Query Held-Out `test` Check (Exact Frozen `S4` Retrieval + `S5_vlm2` / `gemma3:12b`):**
+- Tier 2 Attribution: Full Macro-F1 `0.5766` `[0.4933, 0.6497]`, Selective Macro-F1 `0.6532` `[0.5633, 0.7357]` (`cov=0.7194`), `CM` F1 `0.4151`, Admissibility `1.0000`, Ambiguous Abstention `0.6250`.
+- Faithfulness (`n=180`): Pass `0.9944`, Structured Mismatches/Fabricated `0/0`, Total Matched `1826`.
+- Query Abstention (`n=80`): Acc `0.8250`, F1 `0.7083`, Recall `0.8500`, Reason Match `0.8000`, True-Conflict Recall `0.9500`.
+
+### 7.3 ROI #4 — WSL2 `v1.0-trainval` C++17 Kernel & BSD-3 Second 2D Detector Audit
+
+- **C++17 `pybind11` Benchmark (`v1.0-trainval` `test`, `600` frames, `2988` sweeps, `163428` radar points, `21432` GT 3D boxes):**
+  - Numerical parity (`atol=1e-6`): `passed=True`, `exact_bool_or_int_mismatches=0`, `u_in_frustum=1.14e-10 px`, `u_depth_gt_min=3.46e-08 px`.
+  - `combined_runtime_frame_pipeline`: C++17 p50 `33.41 us` vs NumPy `528.23 us` (**`15.81x`**; batch **`16.50x`**, `23657 fps`).
+  - `project_boxes_3d_to_2d`: C++17 p50 `8.45 us` vs NumPy `1695.90 us` (**`200.70x`**; batch **`211.03x`**).
+- **Second 2D Detector Audit (`torchvision.models.detection.fasterrcnn_resnet50_fpn_v2`, `BSD-3-Clause`, `peak_vram=670.2 MiB`, `12.53 fps`):**
+  - `@0.45`: **`10/15` (66.7%)** of RT-DETRv2's `CAMERA_MISS_RADAR_CATCH` conflicts are also missed by Faster R-CNN R50-FPN v2 (sensitivity `@0.30`: `7/15`, `@0.50`: `10/15`).
+  - `@0.45`: `RADAR_GHOST_CLUTTER` remained unmatched `13/15` (86.7%); cross-detector agreement (`IoU>=0.50`): `14/15` on `RADAR_MISS_CAMERA_CATCH`, `14/15` on `CONSISTENT_AGREEMENT`.
+
+### 7.4 ROI #3 — Blinded 2nd-Annotator Audit Infrastructure
+
+- Generated `eval/trainval/oracle_spotcheck_blinded_r2.html` (`50` unique frames / `50` unique scenes, shuffled `seed=2026`, GT boxes & oracle metadata strictly stripped; verified by `tests/test_roi_upgrade.py`).
+- Companion scorer ready at `scripts/compute_annotator_kappa.py` (no 2nd human annotator simulated).

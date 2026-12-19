@@ -1,8 +1,8 @@
 # STATE.md — Session Handoff
 
-- **Current Phase:** Phase 4 — Final Delivery Audit Complete (`M0–M8` Passed)
-- **Last Completed Milestone:** M8 — FastAPI + Single-Page Foxglove-Style Inspector UI & Final Delivery Audit (`passed`)
-- **Next Milestone:** None — All planned `M0–M8` milestones completed
+- **Current Phase:** Phase 5 — Pre-Gate 2 ROI Upgrade Package Complete (`M0–M8` + ROI #1/#2/#3/#4 Passed; Ready for Gate 2)
+- **Last Completed Milestone:** ROI Upgrade Package — `B3+Gates` + Holm-Bonferroni + Scene-Clustered Bootstrap, `gemma3:12b` + Hybrid `S5` Frozen v2 Held-Out `test`, WSL2 C++17 `v1.0-trainval` Benchmark, BSD-3 Faster R-CNN v2 Audit, Blinded R2 Audit Sheet
+- **Next Milestone:** Gate 2 — Verified Literature (`paper/references.bib`) & Publication Figures/Tables for Elsevier *Robotics and Autonomous Systems* (`RAS`) + IEEE TechRxiv preprint
 - **Latest Verified Commit:** See `git log -1 --oneline`
 - **Verified Environment & `v1.0-mini` CI Stores (preserved untouched):**
   - OS / Env: Windows 11 (PowerShell 5.1), Python `3.11.18` via `uv`, NVIDIA GeForce RTX 4070 (`11.99 GiB` VRAM)
@@ -67,4 +67,14 @@
   - Final `.gitignore` Update: Added `data/runtime/*/verifier_cache/` to keep trainval verifier cache JPEGs untracked.
   - Final Verification Gates: `cd web; npm run build` (exit `0`), `uv run ruff check .` (`0` errors), full `uv run pytest -q` (`57 passed`, `2 skipped` [C++-only parity tests skipped on Windows without `.pyd`], `0` failures), Ollama `/api/ps` (`0` models loaded).
 - **Active Blockers:** None.
-- **Next Resume Command:** All planned `M0–M8` milestones are complete. Run `uv run sotif serve` to launch the single-process inspector at `http://127.0.0.1:8000`.
+- **Verified Pre-Gate 2 ROI Upgrade Package (`experiments/roi_upgrade/` & `experiments/geom_benchmark/results_trainval.json`):**
+  - **ROI #1 (`B3+Gates` + Statistical Rigor, `roi1_b3_gates_stats.json`):** `stage2_torch_cuda_bytes=0`, `0` leakage violations. Balanced `B3+Gates`: Full F1 `0.6066` (scene-clust. `[0.4765, 0.7193]`), Sel F1 `0.7804`, Ambig. Abstain `0.8000` (vs `B3` `0.0000`). Query Abstention (`n=80`): Acc `0.8375`, F1 `0.6667`, Rec `0.6500`, Reason Match `0.5000`, True-Conflict Rec `0.9500` (vs `S4` Rec `0.9000` / Reason Match `0.8500`). Holm-Bonferroni on prespecified 3 primary `overall_recall@10` contrasts: `S4-B2 holm_p=0.0000`, `S4-B1 holm_p=0.0220`, `S4-B3 holm_p=0.0290`. Fixed `eval_report.md` CI typo (`[0.422, 0.650]` -> `[0.4529, 0.6102]`).
+  - **ROI #2 (`gemma3:12b` + Hybrid `S5`, `configs/frozen_test_v2.yaml` SHA-256 `63c0e0cb42be306c587d0eec34bfd30717cd5506d1a510ec8c830653e72f9886`):**
+    - `dev` smoke (`n=10`): `gemma3:12b` passed (`json=1.0`, `adm=1.0`, `faith=1.0`, `med=8.54 s`, `peak_vram=9,603 MiB`).
+    - `dev` tuning (`n=75`): `S5_vlm2` (`gemma3:12b`, `prompt_prior`) selected (`full_f1=0.7486`, `sel_f1=0.8683`, `cm_f1=0.6400`, `ambig=0.6667`, `faith=1.0000`).
+    - Held-Out `test` v2 balanced (`n=75`, `heldout_test_v2/summary.json`, `peak_vram=9,536 MiB`, `ollama_unloaded_ok=true`): `B3` `0.7709 / 0.7709` (`ambig=0.000`), `B3+Gates` `0.6066 / 0.7804` (`ambig=0.800`), `S4_qwen` `0.5406 / 0.6667` (`CM=0.0000`, `ambig=0.867`), **`S4_vlm2` (`gemma3:12b`) `0.6255 / 0.8611` (`CM=0.4000`, `Ghost=0.5600`, `ambig=0.800`)**, `S5_qwen` `0.6066 / 0.7804` (`CM=0.3636`), `S5_vlm2` `0.5753 / 0.7333` (`CM=0.4444`, `Ghost=0.2105`).
+    - Held-Out `test` 80-query check (`S5_vlm2` reusing exact frozen `S4` retrieval): Faithfulness **`99.44%`** (`1,826` matched, `0` structured mismatches, `0` fabricated), Abstention Acc `0.8250`, F1 `0.7083`, Rec `0.8500`, Reason Match `0.8000`, True-Conflict Rec `0.9500`.
+  - **ROI #4A (WSL2 C++17 `v1.0-trainval` `test` Benchmark, `results_trainval.json`):** `600` frames, `2,988` sweeps, `163,428` radar pts, `21,432` GT 3D boxes; parity `passed=true`, `0` mismatches, combined pipeline p50 `33.41 us` vs `528.23 us` (**`15.81×`**, batch **`16.50×`**, `23,657 fps`), 3D->2D boxes p50 **`200.70×`** (`batch 211.03×`).
+  - **ROI #4B (BSD-3 `fasterrcnn_resnet50_fpn_v2` Audit, `roi4_second_detector_audit.json`):** `75` balanced frames, `670.2 MiB` peak VRAM, `12.53 fps`; `@0.45`, **`10/15 (66.7%)`** of RT-DETRv2's `CAMERA_MISS_RADAR_CATCH` conflicts are also missed by Faster R-CNN v2; `13/15` ghosts unmatched; `14/15` agreement (`IoU>=0.50`) on both `RADAR_MISS` and `CONSISTENT`.
+  - **ROI #3 (Blinded 2nd Annotator):** Generated `eval/trainval/oracle_spotcheck_blinded_r2.html` (`50` frames, shuffled `seed=2026`, zero GT/oracle leakage verified by `tests/test_roi_upgrade.py`) + `scripts/compute_annotator_kappa.py` (no simulated annotator).
+- **Next Resume Command:** Ready for Gate 2 (`paper/references.bib` + Elsevier *RAS* publication figures & tables).

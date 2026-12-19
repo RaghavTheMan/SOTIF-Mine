@@ -1,0 +1,71 @@
+# Frozen ROI #2 Evaluation Configuration for Held-Out `test` (v2)
+# Derived from configs/frozen_test.yaml + dev-only S5 selection (68 dev scenes).
+# DO NOT MODIFY after SHA-256 hash is logged before running Held-Out `test`.
+
+dataset_version: v1.0-trainval
+vlm:
+  model: qwen2.5vl:7b
+  think: null
+  temperature: 0.0
+  seed: 42
+  num_ctx: 4096
+  num_predict: 1024
+  keep_alive: 5m
+  use_specialized_schemas: true
+  critic_prompt_variant: m4
+rrf:
+  rrf_k: 60
+  weight_frame_visual: 1.2
+  weight_roi_visual: 0.6
+  weight_telemetry_sql: 1.0
+  candidate_pool_multiplier: 5
+  min_candidate_pool: 100
+  include_roi_visual: true
+  require_telemetry_match: false
+  force_sql: false
+abstention:
+  max_reliable_radar_range_m: 50.0
+  min_visual_luma: 16.0
+  max_dark_pixel_ratio_with_low_luma: 0.88
+  low_luma_with_dark_ratio: 18.0
+  max_glare_ratio: 0.2
+  min_blur_laplacian: 25.0
+  min_critic_confidence: 0.55
+  min_visual_similarity: 0.125
+  apply_visual_sim_gate_when_no_conflict_filter: true
+faithfulness_tolerances:
+  range_tol_m: 0.2
+  velocity_tol_mps: 0.2
+  rcs_tol_dbsm: 0.5
+  pixel_tol_px: 5.0
+b3_deterministic_rule:
+  moving_speed_threshold_mps: 0.5
+  high_rcs_threshold_dbsm: 10.0
+  require_valid_point_for_camera_miss: true
+eval:
+  top_k: 20
+  verify_top_n: 3
+  n_bootstrap: 2000
+  bootstrap_seed: 42
+  balanced_diag_per_class: 15
+  balanced_diag_ambiguous: 15
+  balanced_diag_seed: 42
+vlm2:
+  model: gemma3:12b
+  think: null
+  temperature: 0.0
+  seed: 42
+  num_ctx: 4096
+  num_predict: 1024
+  keep_alive: 5m
+  use_specialized_schemas: true
+  critic_prompt_variant: m4
+s5_hybrid:
+  mode: prompt_prior
+  override_conf_threshold: 0.0
+  camera_miss_min_conf: 0.55
+  winning_dev_model: gemma3:12b
+  winning_dev_family: S5_vlm2
+  selected_on_split: dev
+  dev_full_macro_f1: 0.7486
+  dev_ambig_abstain_rate: 0.6667

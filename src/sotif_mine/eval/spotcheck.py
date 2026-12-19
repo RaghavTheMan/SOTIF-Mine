@@ -895,3 +895,165 @@ def validate_oracle_spotcheck(
         output_audit_path.parent.mkdir(parents=True, exist_ok=True)
         output_audit_path.write_text(json.dumps(audit, indent=2), encoding="utf-8")
     return audit
+
+
+BLINDED_ALLOWED_FIELDS: tuple[str, ...] = (
+    "spotcheck_id",
+    "conflict_id",
+    "sample_data_token",
+    "camera_channel",
+    "runtime_conflict_type",
+    "condition",
+    "det_class",
+    "det_score",
+    "u_px",
+    "v_px",
+    "range_m",
+    "depth_m",
+    "speed_comp_mps",
+    "radial_vel_mps",
+    "max_rcs_dbsm",
+    "mean_rcs_dbsm",
+    "cluster_point_count",
+    "valid_point_count",
+    "dominant_invalid_state",
+    "dominant_ambig_state",
+    "mean_luma",
+    "glare_ratio",
+    "dark_pixel_ratio",
+    "blur_laplacian",
+    "ego_speed_mps",
+)
+
+
+def build_blinded_spotcheck_html(
+    *,
+    manifest_path: Path,
+    runtime_db_path: Path,
+    extracted_root: Path,
+    output_html_path: Path,
+    shuffle_seed: int = 2026,
+) -> dict[str, Any]:
+    """Generate a strictly blinded 50-frame HTML review sheet for a 2nd human annotator.
+
+    Re-renders overlays WITHOUT any GT boxes and strips all oracle/GT/split/description fields.
+    """
+    if not manifest_path.is_file():
+        raise FileNotFoundError(f"Spot-check manifest not found: {manifest_path}")
+    if not runtime_db_path.is_file():
+        raise FileNotFoundError(f"Runtime DuckDB not found: {runtime_db_path}")
+
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    version = str(manifest.get("dataset_version", "v1.0-trainval"))
+    m_items = list(manifest.get("items") or [])
+    if len(m_items) != 50:
+        raise ValueError(f"Expected 50 items in manifest, got {len(m_items)}")
+
+    rt_conn = duckdb.connect(str(runtime_db_path), read_only=True)
+    blinded_items: list[dict[str, Any]] = []
+    try:
+        for item in m_items:
+            sd_tok = str(item["sample_data_token"])
+            cf_id = str(item["conflict_id"])
+
+            frame_row = rt_conn.execute(
+                """
+                SELECT filename, width, height, ego_pose_token, calibrated_sensor_token
+                FROM camera_frames
+                WHERE sample_data_token = ?;
+                """,
+                [sd_tok],
+            ).fetchone()
+            if frame_row is None:
+                raise KeyError(f"Missing camera_frames row for {sd_tok}")
+            filename = str(frame_row[0])
+            width = int(frame_row[1])
+            height = int(frame_row[2])
+            cam_ep_tok = str(frame_row[3])
+            cam_cs_tok = str(frame_row[4])
+
+            pc_row = rt_conn.execute(
+                """
+                SELECT cluster_id, u, v, roi_x1, roi_y1, roi_x2, roi_y2
+                FROM projected_conflicts
+                WHERE conflict_id = ?;
+                """,
+                [cf_id],
+            ).fetchone()
+            if pc_row is None:
+                raise KeyError(f"Missing projected_conflicts row for {cf_id}")
+            cluster_id = str(pc_row[0]) if pc_row[0] is not None else None
+
+            det_rows = rt_conn.execute(
+                """
+                SELECT detection_id, class_name, score, x1, y1, x2, y2
+                FROM detector_boxes_2d
+                WHERE sample_data_token = ? AND class_name IS NOT NULL AND score >= 0.45
+                ORDER BY score DESC, detection_id;
+                """,
+                [sd_tok],
+            ).fetchall()
+            all_clusters = rt_conn.execute(
+                """
+                SELECT cluster_id, u_center, v_center, range_m
+                FROM radar_clusters
+                WHERE sample_data_token = ?
+                ORDER BY cluster_id;
+                """,
+                [sd_tok],
+            ).fetchall()
+            target_pts_uv = _reproject_cluster_points(
+                rt_conn,
+                cluster_id=cluster_id,
+                cam_ego_token=cam_ep_tok,
+                cam_cal_token=cam_cs_tok,
+                width=width,
+                height=height,
+            )
+
+            raw_img_path = extracted_root / filename
+            if not raw_img_path.is_file():
+                raw_img_path = extracted_root / version / filename
+
+            # Strictly ZERO GT boxes or matched annotation tokens!
+            full_uri, crop_uri = _render_pair_data_uris(
+                raw_img_path=raw_img_path,
+                width=width,
+                height=height,
+                roi_xyxy=(float(pc_row[3]), float(pc_row[4]), float(pc_row[5]), float(pc_row[6])),
+                target_uv=(float(pc_row[1]), float(pc_row[2])),
+                matched_ann_tok=None,
+                gt_boxes_2d=[],
+                det_boxes=det_rows,
+                all_clusters=all_clusters,
+                target_cluster_id=cluster_id,
+                target_cluster_pts_uv=target_pts_uv,
+            )
+
+            safe_rec = {k: item.get(k) for k in BLINDED_ALLOWED_FIELDS}
+            safe_rec["full_overlay_data_uri"] = full_uri
+            safe_rec["crop_overlay_data_uri"] = crop_uri
+            blinded_items.append(safe_rec)
+    finally:
+        rt_conn.close()
+
+    # Deterministic shuffle so item order never leaks label stratum blocks.
+    rng = random.Random(shuffle_seed)
+    rng.shuffle(blinded_items)
+
+    payload_json = json.dumps(blinded_items).replace("</", "<\\/")
+    template_path = Path(__file__).with_name("spotcheck_blinded_template.html")
+    template = template_path.read_text(encoding="utf-8")
+    rendered = (
+        template.replace("__ITEMS_JSON__", payload_json)
+        .replace("__VERSION__", html.escape(version))
+        .replace("__SHUFFLE_SEED__", str(shuffle_seed))
+    )
+    output_html_path.parent.mkdir(parents=True, exist_ok=True)
+    output_html_path.write_text(rendered, encoding="utf-8")
+    return {
+        "output_html_path": str(output_html_path.resolve()),
+        "item_count": len(blinded_items),
+        "shuffle_seed": shuffle_seed,
+        "dataset_version": version,
+    }

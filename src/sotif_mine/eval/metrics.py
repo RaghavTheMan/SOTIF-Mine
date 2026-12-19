@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import math
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from typing import Any
 
 import numpy as np
@@ -116,6 +116,215 @@ def paired_bootstrap_delta(
     p_neg = float(np.mean(boot_deltas <= 0.0))
     p_val = min(1.0, 2.0 * min(p_pos, p_neg))
     return {
+        "mean_delta": round(mean_delta, 4),
+        "ci95": [round(lo, 4), round(hi, 4)],
+        "p_value": round(p_val, 4),
+        "n": n,
+    }
+
+
+def holm_bonferroni_adjust(p_values: dict[str, float]) -> dict[str, float]:
+    """Apply exact step-down Holm-Bonferroni FWER adjustment to a family of p-values."""
+    if not p_values:
+        return {}
+    m = len(p_values)
+    ordered = sorted(p_values.items(), key=lambda kv: (float(kv[1]), str(kv[0])))
+    adjusted: dict[str, float] = {}
+    running_max = 0.0
+    for rank_idx, (key, raw_p) in enumerate(ordered):
+        p = max(0.0, min(1.0, float(raw_p)))
+        cand = min(1.0, p * float(m - rank_idx))
+        running_max = max(running_max, cand)
+        adjusted[key] = round(running_max, 4)
+    return {k: adjusted[k] for k in p_values}
+
+
+def scene_clustered_bootstrap_ci(
+    records: Sequence[dict[str, Any]],
+    value_fn: Callable[[dict[str, Any]], float],
+    *,
+    scene_key: str = "scene_token",
+    n_bootstrap: int = 2000,
+    seed: int = 42,
+    alpha: float = 0.05,
+) -> dict[str, Any]:
+    """Compute sample mean and scene-clustered percentile bootstrap 95% CI."""
+    n_records = len(records)
+    if n_records == 0:
+        return {"mean": 0.0, "ci95": [0.0, 0.0], "n_records": 0, "n_scenes": 0}
+
+    vals = np.asarray([float(value_fn(r)) for r in records], dtype=np.float64)
+    point = float(np.mean(vals))
+
+    by_scene: dict[str, list[float]] = {}
+    for r, v in zip(records, vals, strict=True):
+        st = str(r.get(scene_key) or "")
+        by_scene.setdefault(st, []).append(float(v))
+    scene_ids = sorted(by_scene.keys())
+    n_scenes = len(scene_ids)
+    if n_scenes <= 1:
+        r_pt = round(point, 4)
+        return {"mean": r_pt, "ci95": [r_pt, r_pt], "n_records": n_records, "n_scenes": n_scenes}
+
+    # Precompute per-scene sum and count for fast vectorized resampling.
+    scene_sums = np.asarray([sum(by_scene[s]) for s in scene_ids], dtype=np.float64)
+    scene_cnts = np.asarray([len(by_scene[s]) for s in scene_ids], dtype=np.float64)
+
+    rng = np.random.default_rng(seed)
+    idx = rng.integers(0, n_scenes, size=(n_bootstrap, n_scenes))
+    boot_means = np.sum(scene_sums[idx], axis=1) / np.maximum(np.sum(scene_cnts[idx], axis=1), 1.0)
+    lo = float(np.quantile(boot_means, alpha / 2.0))
+    hi = float(np.quantile(boot_means, 1.0 - alpha / 2.0))
+    return {
+        "mean": round(point, 4),
+        "ci95": [round(lo, 4), round(hi, 4)],
+        "n_records": n_records,
+        "n_scenes": n_scenes,
+    }
+
+
+def scene_clustered_bootstrap_macro_f1(
+    records: Sequence[dict[str, Any]],
+    labels: Sequence[str],
+    *,
+    pred_key: str = "effective_label",
+    scene_key: str = "scene_token",
+    n_bootstrap: int = 2000,
+    seed: int = 42,
+    alpha: float = 0.05,
+) -> dict[str, Any]:
+    """Compute canonical Macro-F1 and scene-clustered percentile bootstrap 95% CI."""
+    n_records = len(records)
+    if n_records == 0:
+        return {"mean": 0.0, "ci95": [0.0, 0.0], "n_records": 0, "n_scenes": 0}
+
+    y_true = [str(r["oracle_label"]) for r in records]
+    y_pred = [str(r.get(pred_key) or "ABSTAIN_INSUFFICIENT_EVIDENCE") for r in records]
+    _, point = _compute_f1_arrays(y_true, y_pred, labels)
+
+    by_scene: dict[str, list[tuple[str, str]]] = {}
+    for r, t, p in zip(records, y_true, y_pred, strict=True):
+        st = str(r.get(scene_key) or "")
+        by_scene.setdefault(st, []).append((t, p))
+    scene_ids = sorted(by_scene.keys())
+    n_scenes = len(scene_ids)
+    if n_scenes <= 1:
+        r_pt = round(point, 4)
+        return {"mean": r_pt, "ci95": [r_pt, r_pt], "n_records": n_records, "n_scenes": n_scenes}
+
+    n_lbl = len(labels)
+    lbl_to_i = {lbl: i for i, lbl in enumerate(labels)}
+    # Per-scene per-class (support, tp, fp) tensors for fast exact cluster resampling.
+    sc_sup = np.zeros((n_scenes, n_lbl), dtype=np.int64)
+    sc_tp = np.zeros((n_scenes, n_lbl), dtype=np.int64)
+    sc_fp = np.zeros((n_scenes, n_lbl), dtype=np.int64)
+    for si, sid in enumerate(scene_ids):
+        for t, p in by_scene[sid]:
+            ti = lbl_to_i.get(t)
+            pi = lbl_to_i.get(p)
+            if ti is not None:
+                sc_sup[si, ti] += 1
+                if pi == ti:
+                    sc_tp[si, ti] += 1
+            if pi is not None and pi != ti:
+                sc_fp[si, pi] += 1
+
+    rng = np.random.default_rng(seed)
+    idx = rng.integers(0, n_scenes, size=(n_bootstrap, n_scenes))
+    b_sup = np.sum(sc_sup[idx], axis=1)  # (B, L)
+    b_tp = np.sum(sc_tp[idx], axis=1)
+    b_fp = np.sum(sc_fp[idx], axis=1)
+
+    denom = 2.0 * b_tp + b_fp + (b_sup - b_tp)
+    f1_mat = np.where(denom > 0, (2.0 * b_tp) / np.maximum(denom, 1.0), 0.0)
+    sup_mask = b_sup > 0
+    sup_cnt = np.sum(sup_mask, axis=1)
+    boot_vals = np.where(
+        sup_cnt > 0,
+        np.sum(np.where(sup_mask, f1_mat, 0.0), axis=1) / np.maximum(sup_cnt, 1),
+        0.0,
+    )
+    lo = float(np.quantile(boot_vals, alpha / 2.0))
+    hi = float(np.quantile(boot_vals, 1.0 - alpha / 2.0))
+    return {
+        "mean": round(point, 4),
+        "ci95": [round(lo, 4), round(hi, 4)],
+        "n_records": n_records,
+        "n_scenes": n_scenes,
+    }
+
+
+def paired_bootstrap_macro_f1_delta(
+    y_true: Sequence[str],
+    y_pred_a: Sequence[str],
+    y_pred_b: Sequence[str],
+    labels: Sequence[str],
+    *,
+    n_bootstrap: int = 2000,
+    seed: int = 42,
+    alpha: float = 0.05,
+) -> dict[str, Any]:
+    """Compute paired Macro-F1 delta `F1(a) - F1(b)`, 95% bootstrap CI, and two-sided p-value."""
+    n = len(y_true)
+    if n == 0 or len(y_pred_a) != n or len(y_pred_b) != n:
+        raise ValueError("y_true, y_pred_a, and y_pred_b must be non-empty and equal length")
+    _, f1_a = _compute_f1_arrays(y_true, y_pred_a, labels)
+    _, f1_b = _compute_f1_arrays(y_true, y_pred_b, labels)
+    mean_delta = f1_a - f1_b
+    if n == 1:
+        r = round(mean_delta, 4)
+        return {
+            "f1_a": round(f1_a, 4),
+            "f1_b": round(f1_b, 4),
+            "mean_delta": r,
+            "ci95": [r, r],
+            "p_value": 1.0,
+            "n": 1,
+        }
+
+    n_lbl = len(labels)
+    lbl_to_i = {lbl: i for i, lbl in enumerate(labels)}
+    yt_idx = np.asarray([lbl_to_i.get(str(t), -1) for t in y_true], dtype=np.int64)
+    ya_idx = np.asarray([lbl_to_i.get(str(p), -1) for p in y_pred_a], dtype=np.int64)
+    yb_idx = np.asarray([lbl_to_i.get(str(p), -1) for p in y_pred_b], dtype=np.int64)
+
+    rng = np.random.default_rng(seed)
+    boot_deltas = np.empty(n_bootstrap, dtype=np.float64)
+    for b in range(n_bootstrap):
+        idx = rng.integers(0, n, size=n)
+        ts = yt_idx[idx]
+        as_ = ya_idx[idx]
+        bs_ = yb_idx[idx]
+        fa_sum = 0.0
+        fb_sum = 0.0
+        cnt = 0
+        for li in range(n_lbl):
+            t_mask = ts == li
+            sup = int(np.sum(t_mask))
+            if sup == 0:
+                continue
+            cnt += 1
+            pa_mask = as_ == li
+            tpa = int(np.sum(t_mask & pa_mask))
+            fpa = int(np.sum((~t_mask) & pa_mask))
+            da = tpa + fpa + sup
+            fa_sum += (2.0 * tpa / float(da)) if da > 0 else 0.0
+
+            pb_mask = bs_ == li
+            tpb = int(np.sum(t_mask & pb_mask))
+            fpb = int(np.sum((~t_mask) & pb_mask))
+            db = tpb + fpb + sup
+            fb_sum += (2.0 * tpb / float(db)) if db > 0 else 0.0
+        boot_deltas[b] = ((fa_sum - fb_sum) / float(cnt)) if cnt > 0 else 0.0
+
+    lo = float(np.quantile(boot_deltas, alpha / 2.0))
+    hi = float(np.quantile(boot_deltas, 1.0 - alpha / 2.0))
+    p_pos = float(np.mean(boot_deltas >= 0.0))
+    p_neg = float(np.mean(boot_deltas <= 0.0))
+    p_val = min(1.0, 2.0 * min(p_pos, p_neg))
+    return {
+        "f1_a": round(f1_a, 4),
+        "f1_b": round(f1_b, 4),
         "mean_delta": round(mean_delta, 4),
         "ci95": [round(lo, 4), round(hi, 4)],
         "p_value": round(p_val, 4),

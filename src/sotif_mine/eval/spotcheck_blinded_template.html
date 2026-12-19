@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>SOTIF-Mine — Blinded 2nd-Annotator Audit (__VERSION__)</title>
+<style>
+  :root {
+    --bg: #0b1017;
+    --panel: #131b26;
+    --panel2: #1a2433;
+    --border: #2a374b;
+    --text: #e6edf7;
+    --muted: #93a4bd;
+    --green: #22c55e;
+    --red: #ef4444;
+    --amber: #f59e0b;
+    --cyan: #00e5ff;
+    --purple: #a855f7;
+    --blue: #3b82f6;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.45;
+  }
+  .sticky-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: rgba(11, 16, 23, 0.96);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 20px;
+  }
+  .header-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .title-block h1 { margin: 0; font-size: 18px; font-weight: 700; }
+  .title-block .sub { font-size: 12px; color: var(--muted); }
+  .stats-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .stat-pill {
+    background: var(--panel2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 5px 10px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .btn {
+    border: 1px solid var(--border);
+    background: var(--panel2);
+    color: var(--text);
+    padding: 7px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .btn:hover { border-color: #4b6182; }
+  .btn-export { background: #2563eb; border-color: #3b82f6; color: #fff; }
+  .btn-export:hover { background: #1d4ed8; }
+  .container { max-width: 1440px; margin: 0 auto; padding: 16px 20px 60px; }
+  .legend-box {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 16px;
+    margin-bottom: 16px;
+    font-size: 12px;
+  }
+  .legend-box summary { cursor: pointer; font-weight: 700; font-size: 14px; }
+  .legend-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 10px;
+    margin-top: 10px;
+  }
+  .legend-card {
+    background: var(--panel2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 9px 11px;
+  }
+  .swatch {
+    display: inline-block;
+    width: 11px;
+    height: 11px;
+    border-radius: 2px;
+    margin-right: 6px;
+    vertical-align: middle;
+  }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin-bottom: 18px;
+    overflow: hidden;
+  }
+  .card.answered { border-left: 5px solid var(--green); }
+  .card.answered-uncertain { border-left: 5px solid var(--amber); }
+  .card-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    background: var(--panel2);
+    border-bottom: 1px solid var(--border);
+  }
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    margin-right: 6px;
+    background: #263347;
+    color: #cbd5e1;
+  }
+  .card-body {
+    display: grid;
+    grid-template-columns: 1.45fr 0.85fr 1.0fr;
+    gap: 12px;
+    padding: 12px 14px;
+  }
+  @media (max-width: 1100px) { .card-body { grid-template-columns: 1fr; } }
+  .img-pane {
+    background: #05080d;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px;
+  }
+  .img-pane .pane-title { font-size: 11px; color: var(--muted); margin-bottom: 4px; }
+  .img-pane img { width: 100%; height: auto; border-radius: 4px; cursor: zoom-in; display: block; }
+  .meta-pane { font-size: 12px; display: flex; flex-direction: column; gap: 8px; }
+  .kv-box {
+    background: var(--panel2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 10px;
+  }
+  .kv-box h4 {
+    margin: 0 0 6px;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+  }
+  .kv-grid { display: grid; grid-template-columns: 120px 1fr; gap: 3px 8px; }
+  .kv-k { color: var(--muted); }
+  .kv-v { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; word-break: break-word; }
+  .label-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .lbtn {
+    padding: 8px 6px;
+    border-radius: 7px;
+    border: 1px solid var(--border);
+    background: var(--panel2);
+    color: var(--text);
+    font-weight: 700;
+    font-size: 11px;
+    cursor: pointer;
+    text-align: center;
+  }
+  .lbtn:hover { border-color: #4b6182; }
+  .lbtn.sel-CAMERA_MISS_RADAR_CATCH { background: #991b1b; border-color: #ef4444; color: #fff; }
+  .lbtn.sel-RADAR_GHOST_CLUTTER { background: #92400e; border-color: #f59e0b; color: #fff; }
+  .lbtn.sel-RADAR_MISS_CAMERA_CATCH { background: #1e40af; border-color: #3b82f6; color: #fff; }
+  .lbtn.sel-CONSISTENT_AGREEMENT { background: #166534; border-color: #22c55e; color: #fff; }
+  .lbtn.sel-EXCLUDED_UNMAPPED_OBJECT { background: #6b21a8; border-color: #a855f7; color: #fff; }
+  .lbtn.sel-UNCERTAIN { background: #475569; border-color: #94a3b8; color: #fff; }
+  .note-input {
+    width: 100%;
+    background: #0d141e;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text);
+    padding: 7px 9px;
+    font-size: 12px;
+  }
+  .lightbox {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    background: rgba(0, 0, 0, 0.88);
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .lightbox.open { display: flex; }
+  .lightbox img { max-width: 96vw; max-height: 92vh; border-radius: 8px; border: 1px solid var(--border); }
+</style>
+</head>
+<body>
+<div class="sticky-header">
+  <div class="header-top">
+    <div class="title-block">
+      <h1>SOTIF-Mine — Blinded 2nd-Annotator Audit (__VERSION__)</h1>
+      <div class="sub">Strictly blinded: no oracle labels, no GT boxes, no scene descriptions, shuffled order (seed=__SHUFFLE_SEED__)</div>
+    </div>
+    <div class="stats-bar">
+      <div class="stat-pill" id="statReviewed">Labeled: 0 / 50</div>
+      <div class="actions">
+        <button class="btn" id="btnNextUnlabeled">Next Unlabeled</button>
+        <button class="btn" id="btnClearLocal">Reset Progress</button>
+        <button class="btn btn-export" id="btnExport">Export JSON</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+  <details class="legend-box" open>
+    <summary>Blinded Labeling Protocol &amp; Visual Overlay Legend (Click to toggle)</summary>
+    <div class="legend-grid">
+      <div class="legend-card">
+        <strong>Overlay Colors (Observable Sensors Only)</strong><br />
+        <div><span class="swatch" style="background:#22c55e;"></span>Green box: 2D camera detector (RT-DETRv2, score &ge; 0.45)</div>
+        <div><span class="swatch" style="background:#ef4444;"></span>Red box: Target conflict ROI</div>
+        <div><span class="swatch" style="background:#facc15;"></span>Yellow crosshair: Target projected center (u, v)</div>
+        <div><span class="swatch" style="background:#00e5ff;"></span>Cyan dots: Target radar cluster points</div>
+        <div><span class="swatch" style="background:#38bdf8;"></span>Sky-blue crosshair: Other radar clusters</div>
+      </div>
+      <div class="legend-card">
+        <strong>Assign One Independent Label Per Target</strong><br />
+        <b>CAMERA_MISS_RADAR_CATCH</b>: Visible canonical road user (pedestrian, bicycle, motorcycle, car, bus, truck) at crosshair with NO matching green box.<br />
+        <b>RADAR_GHOST_CLUTTER</b>: Empty road, sky, shadow, wall, guardrail, vegetation, or multipath clutter (no road user or unmapped object).<br />
+        <b>RADAR_MISS_CAMERA_CATCH</b>: Valid green camera detection of a canonical road user with NO matching radar cluster.
+      </div>
+      <div class="legend-card">
+        <b>CONSISTENT_AGREEMENT</b>: Camera detection and radar cluster correspond to the same real canonical road user.<br />
+        <b>EXCLUDED_UNMAPPED_OBJECT</b>: Target hits a real non-canonical roadside object (barrier, traffic cone, debris, bike rack, stroller, pushable object).<br />
+        <b>UNCERTAIN</b>: Too dark, blurred, glared, or occluded to decide reliably.
+      </div>
+    </div>
+  </details>
+  <div id="cardsRoot"></div>
+</div>
+
+<div class="lightbox" id="lightbox"><img id="lightboxImg" src="" alt="zoomed view" /></div>
+
+<script>
+const ITEMS = __ITEMS_JSON__;
+const STORAGE_KEY = "sotif_mine_blinded_r2_v1";
+const LABELS = [
+  ["CAMERA_MISS_RADAR_CATCH", "Camera Miss (Radar Catch)"],
+  ["RADAR_GHOST_CLUTTER", "Radar Ghost / Clutter"],
+  ["RADAR_MISS_CAMERA_CATCH", "Radar Miss (Camera Catch)"],
+  ["CONSISTENT_AGREEMENT", "Consistent Agreement"],
+  ["EXCLUDED_UNMAPPED_OBJECT", "Excluded Unmapped Obj."],
+  ["UNCERTAIN", "Uncertain / Unreadable"],
+];
+
+let state = {};
+try {
+  const saved = localStorage.getItem(STORAGE_KEY);
+  if (saved) state = JSON.parse(saved);
+} catch (_e) { state = {}; }
+
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_e) {}
+}
+
+function fmt(val, digits = 2, suffix = "") {
+  if (val === null || val === undefined || Number.isNaN(Number(val))) return "—";
+  return Number(val).toFixed(digits) + suffix;
+}
+
+function updateStats() {
+  let done = 0;
+  for (const it of ITEMS) {
+    if (state[it.spotcheck_id]?.label) done++;
+  }
+  document.getElementById("statReviewed").textContent = `Labeled: ${done} / ${ITEMS.length}`;
+}
+
+function renderCards() {
+  const root = document.getElementById("cardsRoot");
+  root.innerHTML = "";
+  ITEMS.forEach((it, displayIdx) => {
+    const rec = state[it.spotcheck_id] || {};
+    const sel = rec.label || "";
+    const note = rec.note || "";
+    const card = document.createElement("div");
+    card.className = "card" + (sel === "UNCERTAIN" ? " answered-uncertain" : (sel ? " answered" : ""));
+    card.id = `card-${it.spotcheck_id}`;
+
+    const head = document.createElement("div");
+    head.className = "card-head";
+    head.innerHTML = `
+      <div>
+        <span class="badge">#${displayIdx + 1} / ${ITEMS.length}</span>
+        <span class="badge">${it.camera_channel}</span>
+        <span class="badge">${it.runtime_conflict_type}</span>
+        <span class="badge">${it.condition}</span>
+      </div>
+      <div style="font-size:11px;color:var(--muted);font-family:monospace;">id=${it.spotcheck_id}</div>
+    `;
+
+    const body = document.createElement("div");
+    body.className = "card-body";
+
+    const fullPane = document.createElement("div");
+    fullPane.className = "img-pane";
+    fullPane.innerHTML = `<div class="pane-title">Full Camera Frame (Observable Sensors Only)</div>`;
+    const fullImg = document.createElement("img");
+    fullImg.src = it.full_overlay_data_uri;
+    fullImg.onclick = () => openLightbox(it.full_overlay_data_uri);
+    fullPane.appendChild(fullImg);
+
+    const cropPane = document.createElement("div");
+    cropPane.className = "img-pane";
+    cropPane.innerHTML = `<div class="pane-title">Zoomed Target Crop (2.0&times;)</div>`;
+    const cropImg = document.createElement("img");
+    cropImg.src = it.crop_overlay_data_uri;
+    cropImg.onclick = () => openLightbox(it.crop_overlay_data_uri);
+    cropPane.appendChild(cropImg);
+
+    const metaPane = document.createElement("div");
+    metaPane.className = "meta-pane";
+    metaPane.innerHTML = `
+      <div class="kv-box">
+        <h4>Observable Sensor Telemetry</h4>
+        <div class="kv-grid">
+          <div class="kv-k">Range / Depth</div><div class="kv-v">${fmt(it.range_m, 2, " m")} / ${fmt(it.depth_m, 2, " m")}</div>
+          <div class="kv-k">Speed (comp)</div><div class="kv-v">${fmt(it.speed_comp_mps, 2, " m/s")}</div>
+          <div class="kv-k">RCS (max/mean)</div><div class="kv-v">${fmt(it.max_rcs_dbsm, 1, " dBsm")} / ${fmt(it.mean_rcs_dbsm, 1, " dBsm")}</div>
+          <div class="kv-k">Valid / Total pts</div><div class="kv-v">${it.valid_point_count ?? "—"} / ${it.cluster_point_count ?? "—"}</div>
+          <div class="kv-k">inv / ambig state</div><div class="kv-v">${it.dominant_invalid_state ?? "—"} / ${it.dominant_ambig_state ?? "—"}</div>
+          <div class="kv-k">DET class / score</div><div class="kv-v">${it.det_class ?? "—"} / ${fmt(it.det_score, 2)}</div>
+          <div class="kv-k">Frame luma / glare</div><div class="kv-v">${fmt(it.mean_luma, 1)} / ${fmt(it.glare_ratio, 3)}</div>
+          <div class="kv-k">Ego speed / blur</div><div class="kv-v">${fmt(it.ego_speed_mps, 2, " m/s")} / ${fmt(it.blur_laplacian, 1)}</div>
+          <div class="kv-k">Pixel (u, v)</div><div class="kv-v">(${fmt(it.u_px, 1)}, ${fmt(it.v_px, 1)})</div>
+        </div>
+      </div>
+    `;
+
+    const labelBox = document.createElement("div");
+    labelBox.className = "kv-box";
+    const lh = document.createElement("h4");
+    lh.textContent = "Your Independent Label";
+    labelBox.appendChild(lh);
+    const lgrid = document.createElement("div");
+    lgrid.className = "label-grid";
+    LABELS.forEach(([key, text]) => {
+      const btn = document.createElement("button");
+      btn.className = "lbtn" + (sel === key ? ` sel-${key}` : "");
+      btn.textContent = text;
+      btn.onclick = () => {
+        state[it.spotcheck_id] = { ...(state[it.spotcheck_id] || {}), label: key };
+        saveState();
+        updateStats();
+        renderCards();
+      };
+      lgrid.appendChild(btn);
+    });
+    labelBox.appendChild(lgrid);
+    const noteEl = document.createElement("input");
+    noteEl.className = "note-input";
+    noteEl.style.marginTop = "8px";
+    noteEl.placeholder = "Optional note (e.g., glare, occlusion, barrier)...";
+    noteEl.value = note;
+    noteEl.oninput = (ev) => {
+      state[it.spotcheck_id] = { ...(state[it.spotcheck_id] || {}), note: ev.target.value };
+      saveState();
+    };
+    labelBox.appendChild(noteEl);
+    metaPane.appendChild(labelBox);
+
+    body.appendChild(fullPane);
+    body.appendChild(cropPane);
+    body.appendChild(metaPane);
+    card.appendChild(head);
+    card.appendChild(body);
+    root.appendChild(card);
+  });
+}
+
+function openLightbox(src) {
+  document.getElementById("lightboxImg").src = src;
+  document.getElementById("lightbox").classList.add("open");
+}
+document.getElementById("lightbox").onclick = () => {
+  document.getElementById("lightbox").classList.remove("open");
+};
+
+document.getElementById("btnNextUnlabeled").onclick = () => {
+  for (const it of ITEMS) {
+    if (!state[it.spotcheck_id]?.label) {
+      document.getElementById(`card-${it.spotcheck_id}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
+      return;
+    }
+  }
+  alert("All 50 items are labeled! Click Export JSON.");
+};
+
+document.getElementById("btnClearLocal").onclick = () => {
+  if (!confirm("Reset all blinded labels saved in browser localStorage?")) return;
+  state = {};
+  saveState();
+  updateStats();
+  renderCards();
+};
+
+document.getElementById("btnExport").onclick = () => {
+  const payload = {
+    schema_version: "1.0-blinded",
+    dataset_version: "__VERSION__",
+    reviewer: "human_r2_blinded",
+    exported_at: new Date().toISOString(),
+    items: ITEMS.map((it) => ({
+      spotcheck_id: it.spotcheck_id,
+      conflict_id: it.conflict_id,
+      sample_data_token: it.sample_data_token,
+      label: state[it.spotcheck_id]?.label || null,
+      note: state[it.spotcheck_id]?.note || "",
+    })),
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "oracle_spotcheck_50_r2_blinded.json";
+  a.click();
+  URL.revokeObjectURL(a.href);
+};
+
+updateStats();
+renderCards();
+</script>
+</body>
+</html>

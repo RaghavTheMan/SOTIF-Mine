@@ -18,7 +18,7 @@ from typing import Any
 import duckdb
 import numpy as np
 
-from sotif_mine.config import EVAL_DB_PATH, PROJECT_ROOT, RUNTIME_DB_PATH
+from sotif_mine.config import PROJECT_ROOT, resolve_version_paths
 from sotif_mine.geometry import (
     CameraIntrinsics,
     CppGeometryBackend,
@@ -78,23 +78,55 @@ def _summarize_us(samples_ns: list[int]) -> dict[str, float]:
     }
 
 
-def _load_real_frames(num_frames: int) -> list[dict[str, Any]]:
+def _load_real_frames(
+    num_frames: int,
+    *,
+    version: str = "v1.0-mini",
+    split: str | None = None,
+) -> list[dict[str, Any]]:
+    paths = resolve_version_paths(version)
     num_samples = max(1, (num_frames + 5) // 6)
-    rt_conn = duckdb.connect(str(RUNTIME_DB_PATH), read_only=True)
-    ev_conn = duckdb.connect(str(EVAL_DB_PATH), read_only=True)
+    rt_conn = duckdb.connect(str(paths.runtime_db_path), read_only=True)
+    ev_conn = duckdb.connect(str(paths.eval_db_path), read_only=True)
     try:
-        sample_tokens = [
-            str(r[0])
-            for r in rt_conn.execute(
-                """
-                SELECT sample_token FROM samples
-                WHERE dataset_version = 'v1.0-mini'
-                ORDER BY scene_token, timestamp, sample_token
-                LIMIT ?;
-                """,
-                [num_samples],
-            ).fetchall()
-        ]
+        split_tokens: list[str] | None = None
+        if split is not None:
+            splits_path = paths.eval_dir / "splits.json"
+            if not splits_path.is_file():
+                raise FileNotFoundError(f"Split requested ({split!r}) but missing {splits_path}")
+            splits_data = json.loads(splits_path.read_text(encoding="utf-8"))
+            key = f"{split}_scene_tokens"
+            if key not in splits_data:
+                raise KeyError(f"Missing {key!r} in {splits_path}")
+            split_tokens = [str(t) for t in splits_data[key]]
+
+        if split_tokens:
+            sp_ph = ", ".join(["?"] * len(split_tokens))
+            sample_tokens = [
+                str(r[0])
+                for r in rt_conn.execute(
+                    f"""
+                    SELECT sample_token FROM samples
+                    WHERE dataset_version = ? AND scene_token IN ({sp_ph})
+                    ORDER BY scene_token, timestamp, sample_token
+                    LIMIT ?;
+                    """,
+                    [version, *split_tokens, num_samples],
+                ).fetchall()
+            ]
+        else:
+            sample_tokens = [
+                str(r[0])
+                for r in rt_conn.execute(
+                    """
+                    SELECT sample_token FROM samples
+                    WHERE dataset_version = ?
+                    ORDER BY scene_token, timestamp, sample_token
+                    LIMIT ?;
+                    """,
+                    [version, num_samples],
+                ).fetchall()
+            ]
         placeholders = ", ".join(["?"] * len(sample_tokens))
 
         cal_tfs: dict[str, RigidTransform] = {}
@@ -121,9 +153,9 @@ def _load_real_frames(num_frames: int) -> list[dict[str, Any]]:
                 f"""
                 SELECT ego_pose_token, tx, ty, tz, qw, qx, qy, qz
                 FROM ego_poses
-                WHERE dataset_version = 'v1.0-mini' AND sample_token IN ({placeholders});
+                WHERE dataset_version = ? AND sample_token IN ({placeholders});
                 """,
-                sample_tokens,
+                [version, *sample_tokens],
             ).fetchall()
         }
 
@@ -133,10 +165,10 @@ def _load_real_frames(num_frames: int) -> list[dict[str, Any]]:
             SELECT sample_data_token, sample_token, channel,
                    ego_pose_token, calibrated_sensor_token, width, height
             FROM camera_frames
-            WHERE dataset_version = 'v1.0-mini' AND sample_token IN ({placeholders})
+            WHERE dataset_version = ? AND sample_token IN ({placeholders})
             ORDER BY sample_token, channel;
             """,
-            sample_tokens,
+            [version, *sample_tokens],
         ).fetchall():
             cams_by_sample[str(r[1])].append(r)
 
@@ -146,10 +178,10 @@ def _load_real_frames(num_frames: int) -> list[dict[str, Any]]:
             SELECT sample_data_token, sample_token, channel,
                    ego_pose_token, calibrated_sensor_token
             FROM radar_sweeps
-            WHERE dataset_version = 'v1.0-mini' AND sample_token IN ({placeholders})
+            WHERE dataset_version = ? AND sample_token IN ({placeholders})
             ORDER BY sample_token, channel;
             """,
-            sample_tokens,
+            [version, *sample_tokens],
         ).fetchall():
             sweeps_by_sample[str(r[1])].append(r)
 
@@ -158,10 +190,10 @@ def _load_real_frames(num_frames: int) -> list[dict[str, Any]]:
             f"""
             SELECT sample_data_token, x, y, z, vx_comp, vy_comp
             FROM radar_points
-            WHERE dataset_version = 'v1.0-mini' AND sample_token IN ({placeholders})
+            WHERE dataset_version = ? AND sample_token IN ({placeholders})
             ORDER BY sample_data_token, point_idx;
             """,
-            sample_tokens,
+            [version, *sample_tokens],
         ).fetchall():
             pts_by_sweep[str(r[0])].append(r)
 
@@ -170,13 +202,13 @@ def _load_real_frames(num_frames: int) -> list[dict[str, Any]]:
             f"""
             SELECT sample_data_token, x1, y1, x2, y2
             FROM detector_boxes_2d
-            WHERE dataset_version = 'v1.0-mini'
+            WHERE dataset_version = ?
               AND sample_token IN ({placeholders})
               AND class_name IS NOT NULL
               AND score >= 0.45
             ORDER BY sample_data_token, detection_id;
             """,
-            sample_tokens,
+            [version, *sample_tokens],
         ).fetchall():
             dets_by_cam[str(r[0])].append(r)
 
@@ -185,10 +217,10 @@ def _load_real_frames(num_frames: int) -> list[dict[str, Any]]:
             f"""
             SELECT sample_token, tx, ty, tz, size_w, size_l, size_h, qw, qx, qy, qz
             FROM gt_boxes_3d
-            WHERE dataset_version = 'v1.0-mini' AND sample_token IN ({placeholders})
+            WHERE dataset_version = ? AND sample_token IN ({placeholders})
             ORDER BY sample_token, annotation_token;
             """,
-            sample_tokens,
+            [version, *sample_tokens],
         ).fetchall():
             gts_by_sample[str(r[0])].append(r)
     finally:
@@ -610,6 +642,8 @@ def main() -> int:
     parser = argparse.ArgumentParser(
         description="Benchmark CppGeometryBackend vs NumPyGeometryBackend."
     )
+    parser.add_argument("--version", type=str, default="v1.0-mini")
+    parser.add_argument("--split", type=str, default=None)
     parser.add_argument("--num-frames", type=int, default=240)
     parser.add_argument("--repeats", type=int, default=5)
     parser.add_argument(
@@ -629,9 +663,12 @@ def main() -> int:
 
     cpp = CppGeometryBackend()
     npy = NumPyGeometryBackend()
-    frames = _load_real_frames(args.num_frames)
+    frames = _load_real_frames(args.num_frames, version=args.version, split=args.split)
     if len(frames) < 100:
-        print(f"ERROR: Expected >= 100 real v1.0-mini frames, got {len(frames)}.", file=sys.stderr)
+        print(
+            f"ERROR: Expected >= 100 real {args.version} frames, got {len(frames)}.",
+            file=sys.stderr,
+        )
         return 1
 
     parity = _verify_parity(frames, cpp, npy)
@@ -749,7 +786,8 @@ def main() -> int:
             "cpp_build_info": str(build_info),
         },
         "dataset": {
-            "version": "v1.0-mini",
+            "version": args.version,
+            "split": args.split,
             "camera_frames": len(frames),
             "radar_sweeps_projected": total_sweeps,
             "raw_radar_points_projected": total_pts,

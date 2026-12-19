@@ -1,0 +1,447 @@
+{
+  "benchmark": "sotif_mine_m7_geometry_cpp_vs_numpy",
+  "timestamp_utc": "2026-12-19T10:43:06.139938+00:00",
+  "git_sha": "65a260c",
+  "environment": {
+    "platform": "Linux-5.15.167.4-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+    "in_wsl2": true,
+    "cpu_model": "AMD Ryzen 5 5600X 6-Core Processor",
+    "cpu_count": 12,
+    "python_version": "3.12.3",
+    "numpy_version": "2.4.6",
+    "duckdb_version": "2.0.1",
+    "pybind11_version": "3.1.0",
+    "cpp_build_info": "GCC 13.3.0 C++17 -O3"
+  },
+  "dataset": {
+    "version": "v1.0-trainval",
+    "split": "test",
+    "camera_frames": 600,
+    "radar_sweeps_projected": 2988,
+    "raw_radar_points_projected": 163428,
+    "in_frustum_radar_points_clustered": 25555,
+    "mean_in_frustum_points_per_frame": 42.59,
+    "clusters_matched": 12530,
+    "mean_clusters_per_frame": 20.88,
+    "detector_boxes_2d": 2121,
+    "gt_boxes_3d": 21432
+  },
+  "parity": {
+    "atol": 1e-06,
+    "rtol": 0.0,
+    "near_plane_uv_rtol_gate": 1e-07,
+    "frames_verified": 600,
+    "exact_bool_or_int_mismatches": 0,
+    "max_abs_err": {
+      "u_depth_gt_min_px": 3.457535058259964e-08,
+      "v_depth_gt_min_px": 7.303242455236614e-10,
+      "u_in_frustum_px": 1.1362999430275522e-10,
+      "v_in_frustum_px": 2.4556356947869062e-11,
+      "depth_m": 5.506706202140776e-13,
+      "points_cam_m": 5.506706202140776e-13,
+      "points_ego_cam_m": 5.364597654988756e-13,
+      "vel_ego_cam_mps": 1.4210854715202004e-14,
+      "box_2d_px": 6.821210263296962e-13,
+      "box_depth_m": 2.842170943040401e-14,
+      "box_range_m": 2.842170943040401e-14,
+      "box_center_ego_m": 1.4210854715202004e-14,
+      "cluster_to_box_dist_px": 0.0,
+      "iou_matrix": 0.0
+    },
+    "all_points_near_plane_uv": {
+      "max_abs_err_u_px": 0.0027263015508651733,
+      "max_abs_err_v_px": 0.00013366236817091703,
+      "max_rel_err_uv": 1.4093314830503283e-10,
+      "note": "Includes out-of-frustum points with depth ~3-19 mm (u ~1e6-1.6e7 px) where float64 perspective division amplifies 1e-13 m rounding."
+    },
+    "passed": true
+  },
+  "stages": {
+    "project_radar_to_camera": {
+      "single_frame": {
+        "cpp": {
+          "p50_us": 24.294,
+          "p95_us": 48.522,
+          "p99_us": 81.023,
+          "mean_us": 30.846,
+          "min_us": 17.0,
+          "max_us": 845.259
+        },
+        "numpy": {
+          "p50_us": 303.749,
+          "p95_us": 628.099,
+          "p99_us": 1012.162,
+          "mean_us": 389.905,
+          "min_us": 215.729,
+          "max_us": 14587.778
+        },
+        "speedup_p50_x": 12.503,
+        "speedup_p95_x": 12.945,
+        "speedup_mean_x": 12.64
+      },
+      "batch": {
+        "frames_per_batch": 600,
+        "repeats": 5,
+        "cpp": {
+          "mean_total_ms": 18.678,
+          "median_total_ms": 15.131,
+          "throughput_fps": 32123.26
+        },
+        "numpy": {
+          "mean_total_ms": 234.228,
+          "median_total_ms": 228.35,
+          "throughput_fps": 2561.6
+        },
+        "speedup_mean_x": 12.54,
+        "speedup_median_x": 15.092
+      }
+    },
+    "cluster_radar_points": {
+      "single_frame": {
+        "cpp": {
+          "p50_us": 2.215,
+          "p95_us": 25.919,
+          "p99_us": 38.211,
+          "mean_us": 5.547,
+          "min_us": 0.72,
+          "max_us": 127.57
+        },
+        "numpy": {
+          "p50_us": 86.21,
+          "p95_us": 597.125,
+          "p99_us": 1022.857,
+          "mean_us": 159.822,
+          "min_us": 1.63,
+          "max_us": 1955.712
+        },
+        "speedup_p50_x": 38.921,
+        "speedup_p95_x": 23.038,
+        "speedup_mean_x": 28.812
+      },
+      "batch": {
+        "frames_per_batch": 600,
+        "repeats": 5,
+        "cpp": {
+          "mean_total_ms": 3.439,
+          "median_total_ms": 3.497,
+          "throughput_fps": 174448.97
+        },
+        "numpy": {
+          "mean_total_ms": 96.092,
+          "median_total_ms": 92.631,
+          "throughput_fps": 6244.04
+        },
+        "speedup_mean_x": 27.938,
+        "speedup_median_x": 26.492
+      }
+    },
+    "match_clusters_to_boxes_2d": {
+      "single_frame": {
+        "cpp": {
+          "p50_us": 4.13,
+          "p95_us": 11.341,
+          "p99_us": 18.621,
+          "mean_us": 6.138,
+          "min_us": 1.48,
+          "max_us": 2841.149
+        },
+        "numpy": {
+          "p50_us": 72.095,
+          "p95_us": 301.323,
+          "p99_us": 460.681,
+          "mean_us": 100.831,
+          "min_us": 4.03,
+          "max_us": 3270.698
+        },
+        "speedup_p50_x": 17.456,
+        "speedup_p95_x": 26.569,
+        "speedup_mean_x": 16.427
+      },
+      "batch": {
+        "frames_per_batch": 600,
+        "repeats": 5,
+        "cpp": {
+          "mean_total_ms": 3.918,
+          "median_total_ms": 3.262,
+          "throughput_fps": 153140.31
+        },
+        "numpy": {
+          "mean_total_ms": 60.732,
+          "median_total_ms": 63.98,
+          "throughput_fps": 9879.39
+        },
+        "speedup_mean_x": 15.501,
+        "speedup_median_x": 19.612
+      }
+    },
+    "combined_runtime_frame_pipeline": {
+      "single_frame": {
+        "cpp": {
+          "p50_us": 33.41,
+          "p95_us": 79.223,
+          "p99_us": 134.052,
+          "mean_us": 41.975,
+          "min_us": 19.61,
+          "max_us": 1586.614
+        },
+        "numpy": {
+          "p50_us": 528.228,
+          "p95_us": 1505.157,
+          "p99_us": 2618.738,
+          "mean_us": 696.705,
+          "min_us": 243.769,
+          "max_us": 15617.423
+        },
+        "speedup_p50_x": 15.81,
+        "speedup_p95_x": 18.999,
+        "speedup_mean_x": 16.598
+      },
+      "batch": {
+        "frames_per_batch": 600,
+        "repeats": 5,
+        "cpp": {
+          "mean_total_ms": 25.362,
+          "median_total_ms": 27.311,
+          "throughput_fps": 23657.4
+        },
+        "numpy": {
+          "mean_total_ms": 418.364,
+          "median_total_ms": 432.981,
+          "throughput_fps": 1434.16
+        },
+        "speedup_mean_x": 16.496,
+        "speedup_median_x": 15.854
+      }
+    },
+    "project_boxes_3d_to_2d": {
+      "single_frame": {
+        "cpp": {
+          "p50_us": 8.45,
+          "p95_us": 15.081,
+          "p99_us": 21.182,
+          "mean_us": 9.199,
+          "min_us": 3.9,
+          "max_us": 256.031
+        },
+        "numpy": {
+          "p50_us": 1695.904,
+          "p95_us": 4172.88,
+          "p99_us": 6811.283,
+          "mean_us": 2007.442,
+          "min_us": 291.708,
+          "max_us": 20267.257
+        },
+        "speedup_p50_x": 200.699,
+        "speedup_p95_x": 276.698,
+        "speedup_mean_x": 218.224
+      },
+      "batch": {
+        "frames_per_batch": 600,
+        "repeats": 5,
+        "cpp": {
+          "mean_total_ms": 5.71,
+          "median_total_ms": 5.501,
+          "throughput_fps": 105075.11
+        },
+        "numpy": {
+          "mean_total_ms": 1205.002,
+          "median_total_ms": 1191.321,
+          "throughput_fps": 497.92
+        },
+        "speedup_mean_x": 211.026,
+        "speedup_median_x": 216.574
+      }
+    },
+    "compute_iou_matrix": {
+      "single_frame": {
+        "cpp": {
+          "p50_us": 1.75,
+          "p95_us": 3.84,
+          "p99_us": 5.191,
+          "mean_us": 2.025,
+          "min_us": 0.659,
+          "max_us": 22.5
+        },
+        "numpy": {
+          "p50_us": 20.02,
+          "p95_us": 52.832,
+          "p99_us": 83.53,
+          "mean_us": 18.912,
+          "min_us": 1.01,
+          "max_us": 176.599
+        },
+        "speedup_p50_x": 11.44,
+        "speedup_p95_x": 13.758,
+        "speedup_mean_x": 9.339
+      },
+      "batch": {
+        "frames_per_batch": 600,
+        "repeats": 5,
+        "cpp": {
+          "mean_total_ms": 1.392,
+          "median_total_ms": 1.248,
+          "throughput_fps": 430897.41
+        },
+        "numpy": {
+          "mean_total_ms": 11.53,
+          "median_total_ms": 9.895,
+          "throughput_fps": 52038.17
+        },
+        "speedup_mean_x": 8.28,
+        "speedup_median_x": 7.931
+      }
+    }
+  },
+  "pybind11_boundary_overhead_n1": {
+    "project_radar_to_camera_n1": {
+      "iterations": 5000,
+      "cpp": {
+        "p50_us": 5.08,
+        "p95_us": 10.891,
+        "p99_us": 14.011,
+        "mean_us": 6.808,
+        "min_us": 4.58,
+        "max_us": 475.248
+      },
+      "numpy": {
+        "p50_us": 51.17,
+        "p95_us": 102.524,
+        "p99_us": 163.508,
+        "mean_us": 66.131,
+        "min_us": 48.369,
+        "max_us": 2388.341
+      },
+      "speedup_p50_x": 10.073
+    },
+    "cluster_radar_points_n1": {
+      "iterations": 5000,
+      "cpp": {
+        "p50_us": 0.88,
+        "p95_us": 1.8,
+        "p99_us": 2.36,
+        "mean_us": 1.03,
+        "min_us": 0.78,
+        "max_us": 20.66
+      },
+      "numpy": {
+        "p50_us": 11.1,
+        "p95_us": 20.861,
+        "p99_us": 31.364,
+        "mean_us": 12.945,
+        "min_us": 10.56,
+        "max_us": 225.37
+      },
+      "speedup_p50_x": 12.614
+    },
+    "match_clusters_to_boxes_2d_n1": {
+      "iterations": 5000,
+      "cpp": {
+        "p50_us": 1.82,
+        "p95_us": 3.25,
+        "p99_us": 4.43,
+        "mean_us": 1.996,
+        "min_us": 1.67,
+        "max_us": 16.75
+      },
+      "numpy": {
+        "p50_us": 22.9,
+        "p95_us": 40.332,
+        "p99_us": 52.271,
+        "mean_us": 25.148,
+        "min_us": 21.95,
+        "max_us": 365.498
+      },
+      "speedup_p50_x": 12.582
+    }
+  },
+  "dense_4d_radar_scaling_synthetic": {
+    "project_radar_to_camera_n500": {
+      "n_points": 500,
+      "iterations": 40,
+      "cpp": {
+        "p50_us": 9.8,
+        "p95_us": 11.723,
+        "p99_us": 14.886,
+        "mean_us": 10.355,
+        "min_us": 9.48,
+        "max_us": 16.879
+      },
+      "numpy": {
+        "p50_us": 82.514,
+        "p95_us": 104.335,
+        "p99_us": 144.353,
+        "mean_us": 86.643,
+        "min_us": 80.96,
+        "max_us": 155.3
+      },
+      "speedup_p50_x": 8.42,
+      "speedup_mean_x": 8.367
+    },
+    "cluster_radar_points_n500": {
+      "n_points": 500,
+      "iterations": 40,
+      "cpp": {
+        "p50_us": 192.594,
+        "p95_us": 322.661,
+        "p99_us": 403.004,
+        "mean_us": 214.23,
+        "min_us": 172.419,
+        "max_us": 447.416
+      },
+      "numpy": {
+        "p50_us": 7832.651,
+        "p95_us": 12670.028,
+        "p99_us": 13316.323,
+        "mean_us": 8436.666,
+        "min_us": 6704.525,
+        "max_us": 13326.189
+      },
+      "speedup_p50_x": 40.669,
+      "speedup_mean_x": 39.381
+    },
+    "project_radar_to_camera_n2000": {
+      "n_points": 2000,
+      "iterations": 10,
+      "cpp": {
+        "p50_us": 38.23,
+        "p95_us": 73.78,
+        "p99_us": 91.499,
+        "mean_us": 44.355,
+        "min_us": 35.259,
+        "max_us": 95.929
+      },
+      "numpy": {
+        "p50_us": 276.564,
+        "p95_us": 360.963,
+        "p99_us": 390.551,
+        "mean_us": 291.796,
+        "min_us": 259.949,
+        "max_us": 397.948
+      },
+      "speedup_p50_x": 7.234,
+      "speedup_mean_x": 6.579
+    },
+    "cluster_radar_points_n2000": {
+      "n_points": 2000,
+      "iterations": 10,
+      "cpp": {
+        "p50_us": 3786.061,
+        "p95_us": 5622.721,
+        "p99_us": 6221.413,
+        "mean_us": 3896.411,
+        "min_us": 2753.64,
+        "max_us": 6371.086
+      },
+      "numpy": {
+        "p50_us": 100370.41,
+        "p95_us": 134978.009,
+        "p99_us": 141701.995,
+        "mean_us": 97335.773,
+        "min_us": 61248.125,
+        "max_us": 143382.992
+      },
+      "speedup_p50_x": 26.511,
+      "speedup_mean_x": 24.981
+    }
+  }
+}
