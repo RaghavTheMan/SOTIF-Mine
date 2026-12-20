@@ -1,9 +1,9 @@
 \begin{table*}[t]
 \centering
-\caption{Paired balanced H2 diagnostic on Held-Out \texttt{test} ($n=60$ canonical conflicts across 47 scenes, 15 per class, plus $n=15$ \texttt{AMBIGUOUS\_HEAVY\_OCCLUSION} conflicts across 13 scenes). Both conflict-level and scene-clustered 95\% bootstrap CIs are reported. S/F denotes structured numeric mismatches/fabrications.}
+\caption{Paired balanced H2 diagnostic on Held-Out \texttt{test} ($n=60$ canonical conflicts across 47 scenes, 15 per class, plus $n=15$ \texttt{AMBIGUOUS\_HEAVY\_OCCLUSION} conflicts across 13 scenes). Both conflict-level and scene-clustered 95\% bootstrap CIs are reported (computed jointly with $n_{\mathrm{boot}}=2{,}000$, seed 42 in the v2 multi-VLM run). S/F denotes structured numeric mismatches/fabrications.}
 \label{tab:balanced_h2}
 \footnotesize
-\setlength{\tabcolsep}{3.2pt}
+\setlength{\tabcolsep}{2.6pt}
 \begin{tabular}{lcccccccccc}
 \toprule
 System & Full F1 [95\% CI] & Scene-Clust. CI & Sel. F1 & Cov. & Adm. & CM F1 & Ghost F1 & Ambig. Abs. & Faith. & S/F \\
@@ -14,7 +14,7 @@ B3+Gates & 0.6066 [0.481, 0.709] & [0.468, 0.721] & 0.7804 & 0.617 & 100.0\% & 0
 S4 (Qwen2.5-VL-7B) & 0.5406 [0.446, 0.614] & [0.458, 0.612] & 0.6667 & 0.617 & 100.0\% & 0.000 & 0.516 & 86.7\% & 96.0\% & 0/0 \\
 \textbf{S4 (Gemma 3 12B)} & 0.6255 [0.495, 0.733] & [0.501, 0.734] & 0.8611 & 0.567 & 100.0\% & 0.400 & 0.560 & 80.0\% & 98.7\% & 0/0 \\
 S5 (Qwen2.5-VL-7B) & 0.6066 [0.484, 0.708] & [0.479, 0.729] & 0.7804 & 0.617 & 100.0\% & 0.364 & 0.417 & 80.0\% & 98.7\% & 0/0 \\
-S5 (Gemma 3 12B) & 0.5753 [0.453, 0.671] & [0.451, 0.689] & 0.7333 & 0.617 & 100.0\% & 0.444 & 0.210 & 80.0\% & 98.7\% & 0/0 \\
+S5 (Gemma 3 12B) & 0.5753 [0.453, 0.671] & [0.451, 0.689] & 0.7333 & 0.617 & 100.0\% & 0.444 & 0.211 & 80.0\% & 98.7\% & 0/0 \\
 \bottomrule
 \end{tabular}
 \end{table*}

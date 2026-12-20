@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import json
 import sys
+from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 from typing import Any
 
@@ -2140,8 +2141,12 @@ def build_tables(data: dict[str, Any]) -> None:
         faith: dict[str, Any] | None,
     ) -> str:
         full = attr["full_coverage_macro_f1"]
-        cm_f1 = attr["per_class"]["CAMERA_MISS_RADAR_CATCH"]["f1"]
-        gh_f1 = attr["per_class"]["RADAR_GHOST_CLUTTER"]["f1"]
+        cm_f1 = Decimal(str(attr["per_class"]["CAMERA_MISS_RADAR_CATCH"]["f1"])).quantize(
+            Decimal("0.001"), rounding=ROUND_HALF_UP
+        )
+        gh_f1 = Decimal(str(attr["per_class"]["RADAR_GHOST_CLUTTER"]["f1"])).quantize(
+            Decimal("0.001"), rounding=ROUND_HALF_UP
+        )
         if faith and faith.get("count", 0) > 0:
             fp_s = f"{faith['pass_rate']['mean'] * 100:.1f}\\%"
             sm = faith.get("structured_mismatches", 0)
@@ -2154,7 +2159,7 @@ def build_tables(data: dict[str, Any]) -> None:
             f"[{sc_ci[0]:.3f}, {sc_ci[1]:.3f}] & "
             f"{attr['selective_macro_f1']['mean']:.4f} & {attr['coverage']:.3f} & "
             f"{attr['physically_admissible_rate']['mean'] * 100:.1f}\\% & "
-            f"{cm_f1:.3f} & {gh_f1:.3f} & "
+            f"{cm_f1} & {gh_f1} & "
             f"{attr['ambiguous_abstention_rate']['mean'] * 100:.1f}\\% & {fp_s} & {sf_s} \\\\"
         )
 
@@ -2203,11 +2208,12 @@ def build_tables(data: dict[str, Any]) -> None:
         "\\caption{Paired balanced H2 diagnostic on Held-Out \\texttt{test} "
         "($n=60$ canonical conflicts across 47 scenes, 15 per class, plus $n=15$ "
         "\\texttt{AMBIGUOUS\\_HEAVY\\_OCCLUSION} conflicts across 13 scenes). "
-        "Both conflict-level and scene-clustered 95\\% bootstrap CIs are reported. "
+        "Both conflict-level and scene-clustered 95\\% bootstrap CIs are reported "
+        "(computed jointly with $n_{\\mathrm{boot}}=2{,}000$, seed 42 in the v2 multi-VLM run). "
         "S/F denotes structured numeric mismatches/fabrications.}\n"
         "\\label{tab:balanced_h2}\n"
         "\\footnotesize\n"
-        "\\setlength{\\tabcolsep}{3.2pt}\n"
+        "\\setlength{\\tabcolsep}{2.6pt}\n"
         "\\begin{tabular}{lcccccccccc}\n"
         "\\toprule\n"
         "System & Full F1 [95\\% CI] & Scene-Clust. CI & Sel. F1 & Cov. & Adm. & "
@@ -2309,7 +2315,7 @@ def build_tables(data: dict[str, Any]) -> None:
     stages = geom["stages"]
     stage_names = [
         ("project_radar_to_camera", "Project radar to camera"),
-        ("cluster_radar_points", "DBSCAN radar clustering"),
+        ("cluster_radar_points", "Connected-component clustering"),
         ("match_clusters_to_boxes_2d", "Match clusters to 2D boxes"),
         ("combined_runtime_frame_pipeline", "\\textbf{Combined runtime pipeline}"),
         ("project_boxes_3d_to_2d", "Project 3D GT boxes to 2D"),
@@ -2327,10 +2333,10 @@ def build_tables(data: dict[str, Any]) -> None:
     d4 = geom["dense_4d_radar_scaling_synthetic"]
     t5_rows.append(r"\midrule")
     for k, label in [
-        ("project_radar_to_camera_n500", "Synthetic 4D proj. ($N=500$)"),
-        ("cluster_radar_points_n500", "Synthetic 4D cluster ($N=500$)"),
-        ("project_radar_to_camera_n2000", "Synthetic 4D proj. ($N=2000$)"),
-        ("cluster_radar_points_n2000", "Synthetic 4D cluster ($N=2000$)"),
+        ("project_radar_to_camera_n500", "Synthetic dense proj. ($N=500$)"),
+        ("cluster_radar_points_n500", "Synthetic dense cluster ($N=500$)"),
+        ("project_radar_to_camera_n2000", "Synthetic dense proj. ($N=2000$)"),
+        ("cluster_radar_points_n2000", "Synthetic dense cluster ($N=2000$)"),
     ]:
         blk = d4[k]
         t5_rows.append(
@@ -2353,7 +2359,9 @@ def build_tables(data: dict[str, Any]) -> None:
         f"{ds['gt_boxes_3d']:,} GT 3D boxes; {build_info}, zero \\texttt{{-ffast-math}}). "
         "Numerical parity passed ($\\mathrm{atol}=10^{-6}$, "
         f"{par['exact_bool_or_int_mismatches']} bool/int mismatches, "
-        f"max in-frustum $u$ error ${u_err_tex}$\\,px).}}\n"
+        f"max in-frustum $u$ error ${u_err_tex}$\\,px). "
+        "Synthetic dense rows stress-test point-count scaling without real "
+        "elevation coordinates.}\n"
         "\\label{tab:cpp_geometry_benchmark}\n"
         "\\footnotesize\n"
         "\\setlength{\\tabcolsep}{3.5pt}\n"

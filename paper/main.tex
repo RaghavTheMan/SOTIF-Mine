@@ -12,7 +12,8 @@
 \usepackage{xcolor}
 \usepackage{microtype}
 \usepackage{url}
-\usepackage[hidelinks]{hyperref}
+\usepackage[hidelinks,plainpages=false,pdfpagelabels,hypertexnames=false]{hyperref}
+\pdfstringdefDisableCommands{\def\corref#1{}\def\cnotenum#1{}}
 \emergencystretch=2em
 
 \journal{Robotics and Autonomous Systems}
@@ -32,7 +33,7 @@
             country={[COUNTRY]}}
 
 \begin{abstract}
-Safety of the Intended Functionality (ISO~21448, SOTIF) demands auditing camera--radar disagreements under night, rain, and occlusion without relying on human scene captions or ground-truth leakage. We introduce SOTIF-Mine, a local, zero-leakage multimodal retrieval and conflict-triage system that runs on a single 12\,GB consumer GPU. Runtime DuckDB telemetry (preserving all 18 nuScenes radar fields plus nullable 4D elevation) and LanceDB SigLIP~2 embeddings are physically isolated from a deterministic 3D-projected evaluation oracle across 170 \texttt{nuScenes v1.0-trainval} scenes (41,184 camera keyframes, 1,261,389 projected conflicts). On a frozen, scene-disjoint Held-Out \texttt{test} split (102 scenes, 80 benchmark queries), LLM-planned Hybrid RRF (S4) achieves the highest overall \texttt{Recall@10} (0.5167; $p_{\mathrm{Holm}} \le 0.0290$ vs.\ visual-only, SQL-only, and fixed hybrid baselines), \texttt{mAP@20} (0.4269), and abstention F1 (0.7200, 95.0\% true-conflict recall). Conflict-type-specialized Pydantic JSON schemas raise physically admissible attributions from 52.0\% (ungrounded baseline) to 100.0\% with zero structured numeric mismatches or fabrications across both \texttt{qwen2.5vl:7b} and \texttt{gemma3:12b}. On a balanced 75-conflict diagnostic, unprimed \texttt{gemma3:12b} exceeds an unconfounded gated rule baseline (\texttt{B3+Gates}) on full (0.6255 vs.\ 0.6066) and selective Macro-F1 (0.8611 vs.\ 0.7804), while revealing capability-dependent prior anchoring in rule-primed \texttt{S5}. A strict IEEE-754 C++17 \texttt{pybind11} kernel delivers 15.81$\times$ combined pipeline speedup, cross-detector auditing confirms 66.7\% shared camera misses with Faster R-CNN v2, and a multi-rater 50-frame human audit documents unblinded oracle precision (90.7\%) alongside blinded 6-class annotation difficulty.
+Safety of the Intended Functionality (ISO~21448, SOTIF) demands auditing camera--radar disagreements under night, rain, and occlusion without relying on human scene captions or ground-truth leakage. We introduce SOTIF-Mine, a local, zero-leakage multimodal retrieval and conflict-triage system running on a single 12\,GB consumer GPU. Runtime DuckDB telemetry (all 18 nuScenes radar fields plus nullable 4D elevation) and LanceDB SigLIP~2 embeddings are physically isolated from a deterministic 3D-projected oracle across 170 \texttt{nuScenes v1.0-trainval} scenes (41,184 camera keyframes, 1,261,389 projected conflicts). On a frozen, scene-disjoint Held-Out \texttt{test} split (102 scenes, 80 queries), LLM-planned Hybrid RRF (S4) achieves the highest overall \texttt{Recall@10} (0.5167; $p_{\mathrm{Holm}} \le 0.0290$ vs.\ visual-only, SQL-only, and fixed hybrid baselines), \texttt{mAP@20} (0.4269), and abstention F1 (0.7200, 95.0\% true-conflict recall). Conflict-type-specialized Pydantic JSON schemas raise physically admissible attributions from 52.0\% (\texttt{B1}) to 100.0\% with zero structured numeric mismatches or fabrications across both \texttt{qwen2.5vl:7b} and \texttt{gemma3:12b}. On a balanced 75-conflict diagnostic, unprimed \texttt{gemma3:12b} achieves higher point-estimate full (0.6255 vs.\ 0.6066) and selective Macro-F1 (0.8611 at 56.7\% coverage vs.\ 0.7804 at 61.7\%) than gated rule baseline \texttt{B3+Gates} with overlapping 95\% CIs, while suggesting directional prior anchoring in rule-primed \texttt{S5}. A strict IEEE-754 C++17 kernel delivers 15.81$\times$ combined pipeline speedup, a 75-frame Faster R-CNN v2 audit confirms 66.7\% shared camera misses, and a 50-frame multi-rater human audit documents unblinded oracle precision (90.7\%) alongside blinded 6-class annotation difficulty and rubric errors.
 \end{abstract}
 
 \begin{graphicalabstract}
@@ -44,7 +45,7 @@ Safety of the Intended Functionality (ISO~21448, SOTIF) demands auditing camera-
 \item Zero-leakage SOTIF triage separates runtime stores from isolated 3D oracle.
 \item Hybrid RRF beats baselines on Recall@10 (0.5167, Holm $p \le 0.0290$).
 \item Specialized schemas give 100\% admissible labels and zero numeric fabrications.
-\item Gemma~3~12B beats gated rule baseline on selective Macro-F1 (0.861 vs.\ 0.780).
+\item Unprimed Gemma~3~12B reaches 0.861 selective Macro-F1 (vs.\ 0.780 gated rule).
 \item C++17 geometry kernel runs 15.81$\times$ faster with 0 parity mismatches on test.
 \end{highlights}
 

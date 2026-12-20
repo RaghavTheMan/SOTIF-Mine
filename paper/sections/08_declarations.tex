@@ -4,10 +4,13 @@
 \section*{Declaration of competing interest}
 The author declares that there are no known competing financial interests or personal relationships that could have appeared to influence the work reported in this paper.
 
+\section*{Funding}
+This research did not receive any specific grant from funding agencies in the public, commercial, or not-for-profit sectors.
+
 \section*{Data and code availability}
 \textbf{Reused public dataset:} This study uses the publicly available \texttt{nuScenes v1.0-trainval} dataset (Parts~06 and 10, 170 scenes) \cite{caesar2020nuscenes}, distributed by Motional under the Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International (CC BY-NC-SA 4.0) license at \url{https://www.nuscenes.org/}. No human scene descriptions or raw dataset archives are redistributed in our repository; selective extraction scripts reproduce the exact corpus subset from the official archives.
 
-\textbf{Pretrained model weights:} Frozen open-weight checkpoints were used strictly as released by their publishers: RT-DETRv2 (\texttt{PekingU/rtdetr\_v2\_r50vd}, Apache-2.0), SigLIP~2 (\texttt{google/siglip2-base-patch16-384}, Apache-2.0), Faster R-CNN R50-FPN v2 (\texttt{torchvision}, BSD-3-Clause), \texttt{qwen2.5vl:7b} (via Ollama), and \texttt{gemma3:12b} (via Ollama).
+\textbf{Pretrained model weights:} Frozen open-weight checkpoints were used strictly as released by their publishers: RT-DETRv2 (\texttt{PekingU/rtdetr\_v2\_r50vd}, Apache-2.0), SigLIP~2 (\texttt{google/siglip2-base-patch16-384}, Apache-2.0), Faster R-CNN R50-FPN v2 (\texttt{torchvision}, BSD-3-Clause), \texttt{qwen2.5vl:7b} (Apache-2.0, via Ollama), and \texttt{gemma3:12b} (Gemma Terms of Use, via Ollama).
 
 \textbf{Source code, frozen configs, and derived artifacts:} All SOTIF-Mine source code, C++17 \texttt{pybind11} kernel, FastAPI/React inspector, scene-disjoint split manifests (\path{eval/trainval/splits.json}), 80-query benchmark suite (\path{eval/trainval/benchmark_queries.json}), SHA-256 frozen evaluation configs (\path{configs/frozen_test.yaml}, \path{configs/frozen_test_v2.yaml}), multi-rater human spot-check exports and audit script (\path{scripts/compute_annotator_kappa.py}), programmatic figure/table builders (\path{scripts/build_paper_assets.py}), and bibliography verification logs (\path{paper/ref_verification_audit.json}) are openly available at \url{https://github.com/RaghavTheMan/SOTIF-Mine} under the MIT license.
 
