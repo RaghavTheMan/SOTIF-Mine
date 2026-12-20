@@ -1,5 +1,5 @@
-Zero-leakage SOTIF triage separates runtime stores from isolated 3D oracle.
-Hybrid RRF beats baselines on Recall@10 (0.5167, Holm p <= 0.0290).
-Specialized schemas give 100% admissible labels and zero numeric fabrications.
-Unprimed Gemma 3 12B reaches 0.861 selective Macro-F1 (vs 0.780 gated rule).
-C++17 geometry kernel runs 15.81x faster with 0 parity mismatches on test.
+Zero-leakage SOTIF triage separates runtime stores from an isolated 3D oracle.
+LLM-planned hybrid RRF leads Recall@10 (0.5167, Holm p <= 0.0290).
+Specialized schemas yield 100% admissible labels and 0 numeric fabrications.
+Unprimed Gemma 3 12B reaches 0.861 selective Macro-F1 (vs. 0.780 gated rule).
+Strict IEEE-754 C++17 kernel runs 15.81x faster with 0 parity mismatches.
