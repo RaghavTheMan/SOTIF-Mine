@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "bib_path": "paper/references.bib",
-  "verified_at_utc": "2026-12-20T08:42:37Z",
+  "verified_at_utc": "2026-12-20T15:43:26Z",
   "summary": {
     "total_entries": 45,
     "verified_count": 45,
@@ -485,10 +485,18 @@
       "status": "Verified",
       "title_match": true,
       "first_author_match": true,
-      "author_count_bib": 216,
+      "author_count_bib": 4,
       "author_count_source": 216,
       "year_match": true,
-      "issues": []
+      "issues": [
+        {
+          "severity": "INFO",
+          "field": "author_count",
+          "message": "Consortium author list truncated with 'and others' (3 listed of 216 on arXiv)",
+          "bib_value": "3",
+          "source_value": "216"
+        }
+      ]
     },
     {
       "key": "lewis2020rag",
@@ -711,8 +719,8 @@
       "type": "article",
       "title": "A Simple Sequentially Rejective Multiple Test Procedure",
       "year": "1979",
-      "identifier": "openalex:W2121044470",
-      "source_checked": "openalex",
+      "identifier": "url:https://www.jstor.org/stable/4615733",
+      "source_checked": "official_url",
       "http_status": 200,
       "status": "Verified",
       "title_match": true,
@@ -720,7 +728,15 @@
       "author_count_bib": 1,
       "author_count_source": 1,
       "year_match": true,
-      "issues": []
+      "issues": [
+        {
+          "severity": "INFO",
+          "field": "url",
+          "message": "Official JSTOR URL HTTP 200; metadata cross-verified via OpenAlex (https://openalex.org/W2121044470)",
+          "bib_value": "https://www.jstor.org/stable/4615733",
+          "source_value": "A Simple Sequentially Rejective Multiple Test Procedure"
+        }
+      ]
     },
     {
       "key": "efron1993bootstrap",

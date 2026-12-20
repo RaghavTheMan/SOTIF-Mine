@@ -472,17 +472,38 @@ def _verify_arxiv(client: httpx.Client, entry: dict[str, Any], arxiv_id: str) ->
             )
         )
     if len(bib_authors) != len(src_authors):
-        # For massive consortium reports (e.g. >30 authors), check team/first match
-        sev = "CRITICAL" if len(bib_authors) < len(src_authors) else "WARNING"
-        issues.append(
-            Issue(
-                sev,
-                "author_count",
-                f"Author count mismatch (bib={len(bib_authors)} vs arxiv={len(src_authors)})",
-                str(len(bib_authors)),
-                str(len(src_authors)),
+        # Support standard BibTeX "and others" truncation for large consortium reports.
+        has_others = bool(bib_authors and bib_authors[-1].strip().lower() == "others")
+        listed_surnames = bib_surnames[:-1] if has_others else []
+        if (
+            has_others
+            and listed_surnames
+            and len(src_authors) > len(listed_surnames)
+            and listed_surnames == src_surnames[: len(listed_surnames)]
+        ):
+            issues.append(
+                Issue(
+                    "INFO",
+                    "author_count",
+                    (
+                        f"Consortium author list truncated with 'and others' "
+                        f"({len(listed_surnames)} listed of {len(src_authors)} on arXiv)"
+                    ),
+                    str(len(listed_surnames)),
+                    str(len(src_authors)),
+                )
             )
-        )
+        else:
+            sev = "CRITICAL" if len(bib_authors) < len(src_authors) else "WARNING"
+            issues.append(
+                Issue(
+                    sev,
+                    "author_count",
+                    f"Author count mismatch (bib={len(bib_authors)} vs arxiv={len(src_authors)})",
+                    str(len(bib_authors)),
+                    str(len(src_authors)),
+                )
+            )
     if bib_year != src_year:
         sev = "INFO" if year_ok else "WARNING"
         issues.append(
@@ -618,6 +639,44 @@ def _verify_url(client: httpx.Client, entry: dict[str, Any], url: str) -> AuditR
     t_ok = http_status == 200 and tok_ratio >= 0.6
     year_ok = bib_year in body_norm if bib_year else False
     issues: list[Issue] = []
+    # Cross-verify JSTOR bot-protected HTML shells against OpenAlex bibliographic records.
+    if http_status == 200 and not t_ok and "jstor.org/stable/" in url:
+        try:
+            oa_resp = client.get(
+                "https://api.openalex.org/works",
+                params={"search": bib_title, "per-page": 5},
+                timeout=20.0,
+            )
+            if oa_resp.status_code == 200:
+                b_sur = [_extract_surname(a) for a in bib_authors]
+                for w in oa_resp.json().get("results", []):
+                    oa_title = w.get("title") or ""
+                    oa_year = str(w.get("publication_year") or "")
+                    oa_auths = [
+                        (a.get("author") or {}).get("display_name", "")
+                        for a in (w.get("authorships") or [])
+                    ]
+                    s_sur = [_extract_surname(a) for a in oa_auths]
+                    mt_ok, _ = _compare_title(bib_title, oa_title)
+                    mf_ok = bool(b_sur and s_sur and b_sur[0] == s_sur[0])
+                    if mt_ok and mf_ok and oa_year == bib_year:
+                        t_ok = True
+                        year_ok = True
+                        issues.append(
+                            Issue(
+                                "INFO",
+                                "url",
+                                (
+                                    f"Official JSTOR URL HTTP 200; metadata cross-verified "
+                                    f"via OpenAlex ({w.get('id', '')})"
+                                ),
+                                url,
+                                oa_title,
+                            )
+                        )
+                        break
+        except Exception:
+            pass
     if http_status != 200:
         issues.append(Issue("CRITICAL", "url", f"HTTP {http_status} at {url}", url))
     elif not t_ok:

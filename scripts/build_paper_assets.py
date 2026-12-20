@@ -407,10 +407,13 @@ def build_graphical_abstract(data: dict[str, Any]) -> None:
     ax.text(
         0.1455,
         0.105,
-        f"50-frame human spot-check:\n{spot_cor}/{spot_dec} = {spot_prec:.1f}% decided precision",
+        (
+            f"50-frame human spot-check (R1 unblinded):\n"
+            f"{spot_cor}/{spot_dec} = {spot_prec:.1f}% decided precision"
+        ),
         ha="center",
         va="center",
-        fontsize=6.0,
+        fontsize=5.6,
         fontweight="bold",
         color=COL["warn"],
         linespacing=1.22,
@@ -486,7 +489,10 @@ def build_graphical_abstract(data: dict[str, Any]) -> None:
     ax_mini.set_yticks([0.0, 0.3, 0.6])
     ax_mini.set_ylabel("Recall@10", fontsize=6.0, labelpad=2)
     ax_mini.set_title(
-        "H1 Retrieval (n=60, all p_Holm ≤ 0.029)", fontsize=6.2, fontweight="bold", pad=3
+        r"H1 Retrieval ($n=60$, all $p_{\mathrm{Holm}} \leq 0.029$)",
+        fontsize=6.2,
+        fontweight="bold",
+        pad=3,
     )
     ax_mini.tick_params(axis="both", labelsize=5.9, pad=1.5)
     ax_mini.grid(axis="y", color=COL["grid"], lw=0.45, zorder=0)
@@ -588,8 +594,8 @@ def build_graphical_abstract(data: dict[str, Any]) -> None:
     ax.text(
         0.5,
         0.018,
-        f"Source: Held-Out test (102 scenes). Primary H1 Holm p: S4−B1={hp1:.3f}, "
-        f"S4−B2<0.001, S4−B3={hp3:.3f}. "
+        rf"Source: Held-Out test (102 scenes). Primary H1 $p_{{\mathrm{{Holm}}}}$: "
+        rf"S4−B1={hp1:.3f}, S4−B2<0.001, S4−B3={hp3:.3f}. "
         f"Structured numeric mismatches/fabrications: 0/0.",
         ha="center",
         va="center",
@@ -677,7 +683,7 @@ def build_fig1_architecture(data: dict[str, Any]) -> None:
         0.255,
         0.155,
         "C++17 / NumPy Geometry",
-        f"5-sweep comp. Doppler & DBSCAN\n1,213,880 clusters · {sp_p50:.1f}× p50",
+        f"5-sweep comp. Doppler & CC clustering\n1,213,880 clusters · {sp_p50:.1f}× p50",
         fc="white",
         ec=COL["S4_vlm2"],
     )
@@ -741,7 +747,7 @@ def build_fig1_architecture(data: dict[str, Any]) -> None:
         0.264,
         0.125,
         "6-Class Alignment + Excl. Mask",
-        "Barriers, cones, debris excluded\nfrom CAMERA_MISS / GHOST labels",
+        "Barriers, cones, debris excluded\nfrom Camera-Miss / Radar-Ghost labels",
         fc="white",
         ec=COL["warn"],
     )
@@ -1018,9 +1024,13 @@ def build_fig2_retrieval_h1(data: dict[str, Any]) -> None:
         ax_b.plot(m_blk["mean_delta"], yi - dy, "s", ms=3.8, color=COL["B3"], zorder=4)
         # Annotate Holm p for primary 3 contrasts (overall Recall@10)
         if hp is not None:
-            p_txt = "p_H<0.001" if hp < 0.001 else f"p_H={hp:.3f}"
+            p_txt = (
+                r"$p_{\mathrm{Holm}}<0.001$"
+                if hp < 0.001
+                else rf"$p_{{\mathrm{{Holm}}}}={hp:.3f}$"
+            )
         else:
-            p_txt = f"p={r_blk['p_value']:.3f}"
+            p_txt = rf"$p={r_blk['p_value']:.3f}$"
         ax_b.text(
             r_blk["ci95"][1] + 0.012,
             yi + dy,
@@ -1034,7 +1044,7 @@ def build_fig2_retrieval_h1(data: dict[str, Any]) -> None:
 
     ax_b.set_yticks(y_base)
     ax_b.set_yticklabels([c[1] for c in comps])
-    ax_b.set_xlim(-0.08, 0.34)
+    ax_b.set_xlim(-0.08, 0.365)
     ax_b.set_xticks([-0.05, 0.0, 0.1, 0.2, 0.3])
     ax_b.set_xlabel("Paired Δ metric (95% bootstrap CI, n=60)")
     ax_b.grid(axis="x", color=COL["grid"], lw=0.45, zorder=0)
@@ -1119,7 +1129,7 @@ def build_fig3_attribution_h2(data: dict[str, Any]) -> None:
                 )
 
     ax_a.set_xticks(xv)
-    ax_a.set_xticklabels(["V0\nGeneric", "V1\nSpec.+M4*", "V2\nSpec.+Ref."])
+    ax_a.set_xticklabels(["V0\nGeneric", "V1\nSpec.+Base*", "V2\nSpec.+Ref."])
     ax_a.set_ylabel("Score / Rate (dev, n=40)")
     ax_a.set_ylim(0.0, 1.18)
     ax_a.set_yticks([0.0, 0.25, 0.5, 0.75, 1.0])
@@ -1520,7 +1530,7 @@ def build_fig6_cpp_geometry_scaling(data: dict[str, Any]) -> None:
     stages = geom["stages"]
     stage_order = [
         ("project_radar_to_camera", "Project\nradar"),
-        ("cluster_radar_points", "DBSCAN\ncluster"),
+        ("cluster_radar_points", "CC\nclustering"),
         ("match_clusters_to_boxes_2d", "Match\n2D boxes"),
         ("combined_runtime_frame_pipeline", "Combined\npipeline"),
         ("project_boxes_3d_to_2d", "3D→2D\nboxes"),
@@ -1804,35 +1814,35 @@ def build_fig7_validity_audits(data: dict[str, Any]) -> None:
             COL["pos"],
         ),
         (
-            "CAMERA_MISS\n(13/13)",
+            "Camera-Miss\n(13/13)",
             pl["CAMERA_MISS_RADAR_CATCH"]["decided_precision"] * 100,
             [c * 100 for c in pl["CAMERA_MISS_RADAR_CATCH"]["decided_wilson_95_ci"]],
             pl["CAMERA_MISS_RADAR_CATCH"]["strict_all_frame_rate"] * 100,
             COL["S4_qwen"],
         ),
         (
-            "RADAR_GHOST\n(11/12)",
+            "Radar-Ghost\n(11/12)",
             pl["RADAR_GHOST_CLUTTER"]["decided_precision"] * 100,
             [c * 100 for c in pl["RADAR_GHOST_CLUTTER"]["decided_wilson_95_ci"]],
             pl["RADAR_GHOST_CLUTTER"]["strict_all_frame_rate"] * 100,
             COL["S4_qwen"],
         ),
         (
-            "RADAR_MISS\n(8/10)",
+            "Radar-Miss\n(8/10)",
             pl["RADAR_MISS_CAMERA_CATCH"]["decided_precision"] * 100,
             [c * 100 for c in pl["RADAR_MISS_CAMERA_CATCH"]["decided_wilson_95_ci"]],
             pl["RADAR_MISS_CAMERA_CATCH"]["strict_all_frame_rate"] * 100,
             COL["S4_qwen"],
         ),
         (
-            "CONSISTENT\n(3/4)",
+            "Consistent\n(3/4)",
             pl["CONSISTENT_AGREEMENT"]["decided_precision"] * 100,
             [c * 100 for c in pl["CONSISTENT_AGREEMENT"]["decided_wilson_95_ci"]],
             pl["CONSISTENT_AGREEMENT"]["strict_all_frame_rate"] * 100,
             COL["S4_qwen"],
         ),
         (
-            "EXCLUDED\n(4/4)",
+            "Excluded\n(4/4)",
             pl["EXCLUDED_UNMAPPED_OBJECT"]["decided_precision"] * 100,
             [c * 100 for c in pl["EXCLUDED_UNMAPPED_OBJECT"]["decided_wilson_95_ci"]],
             pl["EXCLUDED_UNMAPPED_OBJECT"]["strict_all_frame_rate"] * 100,
@@ -1949,37 +1959,35 @@ def build_fig7_validity_audits(data: dict[str, Any]) -> None:
 
 
 # ---------------------------------------------------------------------------
-# Figure 8: Qualitative Foxglove-Style Inspector Plates (190 x 72 mm)
+# Figure 8: Qualitative Foxglove-Style Inspector Plates (190 x 226 mm, stacked)
 # ---------------------------------------------------------------------------
 def build_fig8_inspector_qualitative() -> None:
     p1 = REPO_ROOT / "docs" / "assets" / "inspector_camera_miss.png"
     p2 = REPO_ROOT / "docs" / "assets" / "inspector_abstention.png"
     raw1 = Image.open(p1).convert("RGB")
     raw2 = Image.open(p2).convert("RGB")
-    target_w = max(raw1.width, raw2.width)
-    target_h = max(raw1.height, raw2.height)
 
-    def _fit_canvas(im: Image.Image) -> np.ndarray:
-        bg = (11, 17, 32)  # Matches inspector dark UI background (#0b1120)
-        canvas = Image.new("RGB", (target_w, target_h), bg)
-        ox = (target_w - im.width) // 2
-        oy = (target_h - im.height) // 2
-        canvas.paste(im, (ox, oy))
-        return np.asarray(canvas)
+    # Crop right-edge browser scrollbar (12 px) and redundant top nav bar on panel (b).
+    img1 = np.asarray(raw1.crop((0, 0, raw1.width - 12, raw1.height)))
+    img2 = np.asarray(raw2.crop((0, 92, raw2.width - 12, raw2.height)))
 
-    img1 = _fit_canvas(raw1)
-    img2 = _fit_canvas(raw2)
-
-    fig = plt.figure(figsize=(COL_DOUBLE_MM * MM_TO_IN, 86.0 * MM_TO_IN))
+    fig = plt.figure(figsize=(COL_DOUBLE_MM * MM_TO_IN, 226.0 * MM_TO_IN))
     gs = GridSpec(
-        1, 2, width_ratios=[1, 1], wspace=0.04, left=0.015, right=0.985, top=0.91, bottom=0.03
+        2,
+        1,
+        height_ratios=[640, 775],
+        hspace=0.095,
+        left=0.115,
+        right=0.885,
+        top=0.968,
+        bottom=0.012,
     )
     ax_a = fig.add_subplot(gs[0, 0])
-    ax_b = fig.add_subplot(gs[0, 1])
+    ax_b = fig.add_subplot(gs[1, 0])
 
     for ax, img, plab, title in (
-        (ax_a, img1, "a", "cm_20  ·  CAMERA_MISS_RADAR_CATCH (night motorcycle, 5.5 m, 7.2 m/s)"),
-        (ax_b, img2, "b", "abs_11  ·  BEYOND_RELIABLE_RANGE abstention (wet night, 56.0 m > 50 m)"),
+        (ax_a, img1, "a", "cm_20  ·  Camera-Miss (night motorcycle, 5.5 m, 7.2 m/s)"),
+        (ax_b, img2, "b", "abs_11  ·  Beyond-reliable-range abstention (wet night, 56.0 m > 50 m)"),
     ):
         ax.imshow(img)
         ax.set_xticks([])
@@ -1988,7 +1996,7 @@ def build_fig8_inspector_qualitative() -> None:
             sp.set_visible(True)
             sp.set_linewidth(0.75)
             sp.set_color(COL["border"])
-        ax.set_title(title, fontsize=6.2, fontweight="bold", pad=4, color=COL["ink"])
+        ax.set_title(title, fontsize=7.0, fontweight="bold", pad=4, color=COL["ink"])
         add_panel_label(ax, plab, inside=True)
 
     save_fig(
@@ -1997,7 +2005,7 @@ def build_fig8_inspector_qualitative() -> None:
         align_kw={
             "axes": [ax_a, ax_b],
             "panel_ids": ["a", "b"],
-            "row_groups": [["a", "b"]],
+            "column_groups": [["a", "b"]],
             "require_panel_labels": False,
         },
     )
@@ -2097,7 +2105,8 @@ def build_tables(data: dict[str, Any]) -> None:
     for v in dev["variants"]:
         a = v["attribution"]
         f_ = v["faithfulness"]
-        sel = f"\\textbf{{{tex_esc(v['name'])}}}" if v["id"] == "V1" else tex_esc(v["name"])
+        disp_name = v["name"].replace("M4 Prompt", "Baseline Prompt")
+        sel = f"\\textbf{{{tex_esc(disp_name)}}}" if v["id"] == "V1" else tex_esc(disp_name)
         t2_rows.append(
             f"{sel} & {a['physically_admissible_rate']['mean']:.3f} & "
             f"{a['raw_pre_abstention_macro_f1']['mean']:.3f} & "
@@ -2109,8 +2118,8 @@ def build_tables(data: dict[str, Any]) -> None:
         "\\begin{table}[t]\n"
         "\\centering\n"
         "\\caption{Grammar-constrained schema ablation on the stratified \\texttt{dev} subset "
-        "($n=40$ canonical conflicts, \\texttt{qwen2.5vl:7b}). Variant V1 "
-        "(conflict-type-specialized Pydantic schemas with the M4 prompt) was selected and "
+        "($n=40$ canonical conflicts, Qwen2.5-VL-7B). Variant V1 "
+        "(conflict-type-specialized Pydantic schemas with the baseline prompt) was selected and "
         "frozen before Held-Out \\texttt{test}.}\n"
         "\\label{tab:dev_schema_ablation}\n"
         "\\footnotesize\n"
@@ -2207,9 +2216,10 @@ def build_tables(data: dict[str, Any]) -> None:
         "\\centering\n"
         "\\caption{Paired balanced H2 diagnostic on Held-Out \\texttt{test} "
         "($n=60$ canonical conflicts across 47 scenes, 15 per class, plus $n=15$ "
-        "\\texttt{AMBIGUOUS\\_HEAVY\\_OCCLUSION} conflicts across 13 scenes). "
+        "Ambiguous-Occlusion conflicts across 13 scenes). "
         "Both conflict-level and scene-clustered 95\\% bootstrap CIs are reported "
-        "(computed jointly with $n_{\\mathrm{boot}}=2{,}000$, seed 42 in the v2 multi-VLM run). "
+        "(computed jointly with $n_{\\mathrm{boot}}=2{,}000$, seed 42 "
+        "in the multi-VLM evaluation). "
         "S/F denotes structured numeric mismatches/fabrications.}\n"
         "\\label{tab:balanced_h2}\n"
         "\\footnotesize\n"
@@ -2400,7 +2410,7 @@ def build_tables(data: dict[str, Any]) -> None:
         "\\begin{table}[t]\n"
         "\\centering\n"
         "\\caption{Second 2D detector generalization audit comparing BSD-3-Clause "
-        "\\texttt{fasterrcnn\\_resnet50\\_fpn\\_v2} against Apache-2.0 RT-DETRv2 on the "
+        "Faster R-CNN (R50-FPN v2) against Apache-2.0 RT-DETRv2 on the "
         "75 balanced Held-Out \\texttt{test} frames "
         f"(peak VRAM {roi4['hardware']['peak_vram_mb']:.1f}\\,MiB, "
         f"{roi4['hardware']['fps']:.2f}\\,FPS).}}\n"
@@ -2436,11 +2446,11 @@ def build_tables(data: dict[str, Any]) -> None:
 
     t7_rows = []
     for k, label in [
-        ("CAMERA_MISS_RADAR_CATCH", "CAMERA\\_MISS\\_RADAR\\_CATCH"),
-        ("RADAR_GHOST_CLUTTER", "RADAR\\_GHOST\\_CLUTTER"),
-        ("RADAR_MISS_CAMERA_CATCH", "RADAR\\_MISS\\_CAMERA\\_CATCH"),
-        ("CONSISTENT_AGREEMENT", "CONSISTENT\\_AGREEMENT"),
-        ("EXCLUDED_UNMAPPED_OBJECT", "EXCLUDED\\_UNMAPPED\\_OBJECT"),
+        ("CAMERA_MISS_RADAR_CATCH", "Camera-Miss"),
+        ("RADAR_GHOST_CLUTTER", "Radar-Ghost"),
+        ("RADAR_MISS_CAMERA_CATCH", "Radar-Miss"),
+        ("CONSISTENT_AGREEMENT", "Consistent"),
+        ("EXCLUDED_UNMAPPED_OBJECT", "Excluded (Unmapped)"),
     ]:
         p = spot["per_label"][k]
         ci_lo = p["decided_wilson_95_ci"][0] * 100
@@ -2519,7 +2529,7 @@ def build_tables(data: dict[str, Any]) -> None:
         "\\caption{Multi-rater 50-frame human oracle spot-check audit across 50 unique "
         "\\texttt{nuScenes v1.0-trainval} scenes (C/I/U = Correct / Incorrect / Uncertain; "
         "Wilson 95\\% CIs). R1 performed unblinded verification with 3D GT overlays "
-        "(all 7 uncertain frames at night, 5/7 in \\texttt{night\\_rain}); R2 and R3 performed "
+        "(all 7 uncertain frames at night, 5/7 in night-rain); R2 and R3 performed "
         "blinded 6-class annotation with GT and oracle metadata strictly stripped "
         "(shuffled, seed 2026). At least one blinded rater matched the oracle on "
         f"{cons['at_least_one_matches_oracle_count']}/50 "
