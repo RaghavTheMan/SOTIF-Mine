@@ -1,8 +1,8 @@
 # STATE.md — Session Handoff
 
-- **Current Phase:** Phase 5 — Pre-Gate 2 ROI Upgrade Package Complete (`M0–M8` + ROI #1/#2/#3/#4 Passed; Ready for Gate 2)
-- **Last Completed Milestone:** ROI Upgrade Package — `B3+Gates` + Holm-Bonferroni + Scene-Clustered Bootstrap, `gemma3:12b` + Hybrid `S5` Frozen v2 Held-Out `test`, WSL2 C++17 `v1.0-trainval` Benchmark, BSD-3 Faster R-CNN v2 Audit, Blinded R2 Audit Sheet
-- **Next Milestone:** Gate 2 — Verified Literature (`paper/references.bib`) & Publication Figures/Tables for Elsevier *Robotics and Autonomous Systems* (`RAS`) + IEEE TechRxiv preprint
+- **Current Phase:** Phase 6 — Gate 2 Complete (Verified Literature, RAS Vector Figures & LaTeX Tables Ready; Awaiting Approval for Gate 3)
+- **Last Completed Milestone:** Gate 2 — `45/45` Multi-Source Verified Bibliography (`paper/references.bib`), 9 Elsevier *RAS* Vector Figures (incl. Graphical Abstract, `1.5 pt` alignment & `>= 5 pt` glyph QA passed + visually inspected), and 7 Programmatic `booktabs` LaTeX Tables (`paper/tables/`)
+- **Next Milestone:** Gate 3 — Draft full Elsevier *RAS* + IEEE TechRxiv manuscript prose (`paper/main.tex`) after user approval of Gate 2
 - **Latest Verified Commit:** See `git log -1 --oneline`
 - **Verified Environment & `v1.0-mini` CI Stores (preserved untouched):**
   - OS / Env: Windows 11 (PowerShell 5.1), Python `3.11.18` via `uv`, NVIDIA GeForce RTX 4070 (`11.99 GiB` VRAM)
@@ -77,4 +77,10 @@
   - **ROI #4A (WSL2 C++17 `v1.0-trainval` `test` Benchmark, `results_trainval.json`):** `600` frames, `2,988` sweeps, `163,428` radar pts, `21,432` GT 3D boxes; parity `passed=true`, `0` mismatches, combined pipeline p50 `33.41 us` vs `528.23 us` (**`15.81×`**, batch **`16.50×`**, `23,657 fps`), 3D->2D boxes p50 **`200.70×`** (`batch 211.03×`).
   - **ROI #4B (BSD-3 `fasterrcnn_resnet50_fpn_v2` Audit, `roi4_second_detector_audit.json`):** `75` balanced frames, `670.2 MiB` peak VRAM, `12.53 fps`; `@0.45`, **`10/15 (66.7%)`** of RT-DETRv2's `CAMERA_MISS_RADAR_CATCH` conflicts are also missed by Faster R-CNN v2; `13/15` ghosts unmatched; `14/15` agreement (`IoU>=0.50`) on both `RADAR_MISS` and `CONSISTENT`.
   - **ROI #3 (Blinded 2nd Annotator):** Generated `eval/trainval/oracle_spotcheck_blinded_r2.html` (`50` frames, shuffled `seed=2026`, zero GT/oracle leakage verified by `tests/test_roi_upgrade.py`) + `scripts/compute_annotator_kappa.py` (no simulated annotator).
-- **Next Resume Command:** Ready for Gate 2 (`paper/references.bib` + Elsevier *RAS* publication figures & tables).
+- **Verified Gate 2 Publication Assets (`paper/` & `scripts/`):**
+  - Bibliography & Multi-Source Audit (`paper/references.bib`, `paper/ref_verification_audit.json`, `scripts/verify_references.py`): `45/45 Verified`, `0` check_suggested, `0` needs_fix, `0` unverified, `0` critical/warning issues across Crossref, arXiv, OpenAlex, and official JMLR/BSI ISO records (`DriveSOTIF` = *IEEE TVT* 2026 vol. 75(3), pp. 3642–3655, `10.1109/TVT.2025.3608811`; `CODA-LM` = WACV 2025, `arXiv:2404.10595`; `Yao et al.` = *IEEE T-IV* 2024 vol. 9(1), pp. 2094–2128).
+  - Programmatic Asset Builder (`scripts/build_paper_assets.py`): Reads exclusively from verified JSON artifacts (zero hand-typed benchmark numbers); unified Okabe-Ito colorblind-safe palette; `pdf.fonttype = 42` editable TrueType text; 300-DPI PNG + vector PDF; Elsevier 190 mm double-column sizing.
+  - Figures (`paper/figures/`, all 9 visually inspected via `read_file`, all multi-panel `1.5 pt` alignment `PASS`, all PDFs `audit_pdf_text.py --min-pt 5` `PASS` with `0` glyphs below floor): `graphical_abstract` (`2244×1039 px`), `fig1_architecture`, `fig2_retrieval_h1`, `fig3_attribution_h2`, `fig4_confusion_matrices`, `fig5_abstention_h3_latency`, `fig6_cpp_geometry_scaling`, `fig7_validity_audits`, `fig8_inspector_qualitative`.
+  - Programmatic `booktabs` Tables (`paper/tables/`): `tab1_tier1_retrieval.tex`, `tab2_dev_schema_ablation.tex`, `tab3_balanced_h2_multi_vlm.tex`, `tab4_query_abstention_latency.tex`, `tab5_cpp_geometry_benchmark.tex`, `tab6_second_detector_audit.tex`, `tab7_oracle_spotcheck_audit.tex`.
+  - Verification Tests: `tests/test_paper_gate2.py` added.
+- **Next Resume Command:** Awaiting user approval of Gate 2 before starting Gate 3 (`paper/main.tex` manuscript drafting).

@@ -1,0 +1,20 @@
+\begin{table}[t]
+\centering
+\caption{Single-annotator 50-frame human oracle spot-check audit across 50 unique \texttt{nuScenes v1.0-trainval} scenes (C/I/U = Correct / Incorrect / Uncertain; Wilson 95\% CIs). All 7 uncertain frames occurred at night (5/7 in \texttt{night\_rain}).}
+\label{tab:oracle_spotcheck}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lccc}
+\toprule
+Oracle Label & C/I/U & Decided Precision [95\% CI] & Strict Rate \\
+\midrule
+CAMERA\_MISS\_RADAR\_CATCH & 13/0/2 & 100.0\% [77.2, 100.0] & 86.7\% \\
+RADAR\_GHOST\_CLUTTER & 11/1/3 & 91.7\% [64.6, 98.5] & 73.3\% \\
+RADAR\_MISS\_CAMERA\_CATCH & 8/2/0 & 80.0\% [49.0, 94.3] & 80.0\% \\
+CONSISTENT\_AGREEMENT & 3/1/1 & 75.0\% [30.1, 95.4] & 60.0\% \\
+EXCLUDED\_UNMAPPED\_OBJECT & 4/0/1 & 100.0\% [51.0, 100.0] & 80.0\% \\
+\midrule
+\textbf{Overall (50 unique scenes)} & \textbf{39/4/7} & \textbf{90.7\% [78.4, 96.3]} & \textbf{78.0\%} \\
+\bottomrule
+\end{tabular}
+\end{table}

@@ -1,0 +1,16 @@
+\begin{table}[t]
+\centering
+\caption{Second 2D detector generalization audit comparing BSD-3-Clause \texttt{fasterrcnn\_resnet50\_fpn\_v2} against Apache-2.0 RT-DETRv2 on the 75 balanced Held-Out \texttt{test} frames (peak VRAM 670.2\,MiB, 12.53\,FPS).}
+\label{tab:second_detector_audit}
+\footnotesize
+\setlength{\tabcolsep}{3.2pt}
+\begin{tabular}{cccccc}
+\toprule
+Thr. & Boxes/fr. & CM Also Missed & Ghost Unmatched & RM Agree & Consist. Agree \\
+\midrule
+0.30 & 8.81 & 7/15 (46.7\%) & 13/15 (86.7\%) & 14/15 (93.3\%) & 15/15 (100.0\%) \\
+0.45 & 6.76 & 10/15 (66.7\%) & 13/15 (86.7\%) & 14/15 (93.3\%) & 14/15 (93.3\%) \\
+0.50 & 6.21 & 10/15 (66.7\%) & 13/15 (86.7\%) & 14/15 (93.3\%) & 14/15 (93.3\%) \\
+\bottomrule
+\end{tabular}
+\end{table}

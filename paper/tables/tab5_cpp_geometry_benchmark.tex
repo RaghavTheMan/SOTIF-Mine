@@ -1,0 +1,24 @@
+\begin{table}[t]
+\centering
+\caption{WSL2 C++17 \texttt{pybind11} vs.\ NumPy geometry benchmark on \texttt{nuScenes v1.0-trainval} Held-Out \texttt{test} ($n=600$ frames, 2,988 sweeps, 163,428 radar points, 21,432 GT 3D boxes; GCC 13.3.0 C++17 -O3, zero \texttt{-ffast-math}). Numerical parity passed ($\mathrm{atol}=10^{-6}$, 0 bool/int mismatches, max in-frustum $u$ error $1.14 \times 10^{-10}$\,px).}
+\label{tab:cpp_geometry_benchmark}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{lccccc}
+\toprule
+Stage & C++ p50 ($\mu$s) & NumPy p50 ($\mu$s) & p50 Speedup & Batch Speedup & C++ FPS \\
+\midrule
+Project radar to camera & 24.29 & 303.75 & 12.50$\times$ & 12.54$\times$ & 32,123 \\
+DBSCAN radar clustering & 2.21 & 86.21 & 38.92$\times$ & 27.94$\times$ & 174,449 \\
+Match clusters to 2D boxes & 4.13 & 72.09 & 17.46$\times$ & 15.50$\times$ & 153,140 \\
+\textbf{Combined runtime pipeline} & 33.41 & 528.23 & 15.81$\times$ & 16.50$\times$ & 23,657 \\
+Project 3D GT boxes to 2D & 8.45 & 1695.90 & 200.70$\times$ & 211.03$\times$ & 105,075 \\
+Compute 2D IoU matrix & 1.75 & 20.02 & 11.44$\times$ & 8.28$\times$ & 430,897 \\
+\midrule
+Synthetic 4D proj. ($N=500$) & 9.80 & 82.51 & 8.42$\times$ & --- & --- \\
+Synthetic 4D cluster ($N=500$) & 192.59 & 7832.65 & 40.67$\times$ & --- & --- \\
+Synthetic 4D proj. ($N=2000$) & 38.23 & 276.56 & 7.23$\times$ & --- & --- \\
+Synthetic 4D cluster ($N=2000$) & 3786.06 & 100370.41 & 26.51$\times$ & --- & --- \\
+\bottomrule
+\end{tabular}
+\end{table}

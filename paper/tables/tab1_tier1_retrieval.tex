@@ -1,0 +1,32 @@
+\begin{table*}[t]
+\centering
+\caption{Tier 1 retrieval performance on Held-Out \texttt{test} (102 scenes, 60 answerable queries; capped $\mathrm{Recall@}k = |\mathrm{top}_k \cap \mathrm{GT}|/\min(k,|\mathrm{GT}|)$) with 95\% paired bootstrap CIs ($n_{\mathrm{boot}}=2000$). Prespecified primary $\mathrm{Recall@10}$ contrasts with Holm--Bonferroni adjustment: S4$-$B1 $\Delta=+0.1100$ ($p_{\mathrm{Holm}}=0.0220$), S4$-$B2 $\Delta=+0.1400$ ($p_{\mathrm{Holm}}<0.001$), S4$-$B3 $\Delta=+0.0933$ ($p_{\mathrm{Holm}}=0.0290$).}
+\label{tab:tier1_retrieval}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llccccc}
+\toprule
+System & Regime ($n$) & Recall@5 & Recall@10 [95\% CI] & Hit@10 & MRR@20 [95\% CI] & mAP@20 [95\% CI] \\
+\midrule
+B1 Visual-Only & Overall (60) & 0.4000 & 0.4067 [0.305, 0.508] & 0.7000 & 0.5246 [0.415, 0.635] & 0.3296 [0.233, 0.438] \\
+B2 Telemetry-SQL & Overall (60) & 0.3600 & 0.3767 [0.273, 0.483] & 0.6000 & 0.4635 [0.353, 0.580] & 0.3194 [0.224, 0.424] \\
+B3 Hybrid & Overall (60) & 0.4233 & 0.4233 [0.320, 0.525] & 0.7500 & 0.5597 [0.452, 0.667] & 0.3126 [0.227, 0.410] \\
+\textbf{S4 Agentic} & Overall (60) & \textbf{0.5167} & \textbf{0.5167 [0.408, 0.617]} & 0.7667 & 0.6191 [0.510, 0.727] & \textbf{0.4269 [0.329, 0.534]} \\
+\midrule
+B1 Visual-Only & Visual-Sem. (20) & 0.6400 & 0.6450 [0.470, 0.805] & 0.8500 & 0.7408 [0.549, 0.905] & 0.5649 [0.380, 0.749] \\
+B2 Telemetry-SQL & Visual-Sem. (20) & 0.2800 & 0.2900 [0.130, 0.465] & 0.4500 & 0.3785 [0.184, 0.586] & 0.2378 [0.084, 0.410] \\
+B3 Hybrid & Visual-Sem. (20) & 0.6300 & 0.6550 [0.485, 0.810] & 0.8500 & 0.6413 [0.457, 0.817] & 0.5116 [0.346, 0.673] \\
+\textbf{S4 Agentic} & Visual-Sem. (20) & \textbf{0.6400} & \textbf{0.6500 [0.490, 0.815]} & 0.9000 & 0.7446 [0.566, 0.916] & \textbf{0.5568 [0.371, 0.728]} \\
+\midrule
+B1 Visual-Only & Kinematic (20) & 0.2600 & 0.2800 [0.140, 0.435] & 0.6000 & 0.4406 [0.249, 0.631] & 0.2113 [0.086, 0.358] \\
+B2 Telemetry-SQL & Kinematic (20) & 0.4400 & 0.4450 [0.265, 0.635] & 0.6500 & 0.5610 [0.364, 0.757] & 0.3882 [0.213, 0.568] \\
+B3 Hybrid & Kinematic (20) & 0.3000 & 0.3100 [0.170, 0.460] & 0.7000 & 0.5051 [0.302, 0.704] & 0.2110 [0.087, 0.356] \\
+\textbf{S4 Agentic} & Kinematic (20) & \textbf{0.4500} & \textbf{0.4450 [0.265, 0.635]} & 0.6500 & 0.5610 [0.364, 0.757] & \textbf{0.3911 [0.216, 0.571]} \\
+\midrule
+B1 Visual-Only & Cross-Modal (20) & 0.3000 & 0.2950 [0.140, 0.470] & 0.6500 & 0.3924 [0.227, 0.571] & 0.2125 [0.077, 0.378] \\
+B2 Telemetry-SQL & Cross-Modal (20) & 0.3600 & 0.3950 [0.215, 0.590] & 0.7000 & 0.4510 [0.260, 0.637] & 0.3321 [0.166, 0.515] \\
+B3 Hybrid & Cross-Modal (20) & 0.3400 & 0.3050 [0.155, 0.475] & 0.7000 & 0.5326 [0.343, 0.719] & 0.2153 [0.092, 0.366] \\
+\textbf{S4 Agentic} & Cross-Modal (20) & \textbf{0.4600} & \textbf{0.4550 [0.295, 0.625]} & 0.7500 & 0.5517 [0.362, 0.722] & \textbf{0.3327 [0.195, 0.492]} \\
+\bottomrule
+\end{tabular}
+\end{table*}

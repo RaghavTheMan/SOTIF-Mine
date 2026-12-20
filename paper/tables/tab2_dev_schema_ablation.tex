@@ -1,0 +1,16 @@
+\begin{table}[t]
+\centering
+\caption{Grammar-constrained schema ablation on the stratified \texttt{dev} subset ($n=40$ canonical conflicts, \texttt{qwen2.5vl:7b}). Variant V1 (conflict-type-specialized Pydantic schemas with the M4 prompt) was selected and frozen before Held-Out \texttt{test}.}
+\label{tab:dev_schema_ablation}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{lcccccc}
+\toprule
+Variant & Adm. & Raw F1 & Cal. F1 & Sel. F1 & Cov. & Faith. \\
+\midrule
+V0: Generic + M4 Prompt & 0.750 & 0.537 & 0.539 & 0.560 & 0.875 & 1.000 \\
+\textbf{V1: Specialized + M4 Prompt} & 1.000 & 0.657 & 0.629 & 0.648 & 0.875 & 1.000 \\
+V2: Specialized + Refined Prompt & 1.000 & 0.602 & 0.529 & 0.756 & 0.625 & 0.975 \\
+\bottomrule
+\end{tabular}
+\end{table}
