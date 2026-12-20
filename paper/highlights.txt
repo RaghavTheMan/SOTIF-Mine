@@ -1,0 +1,5 @@
+Zero-leakage SOTIF triage separates runtime stores from isolated 3D oracle.
+Hybrid RRF beats baselines on Recall@10 (0.5167, Holm p <= 0.0290).
+Specialized schemas give 100% admissible labels and zero numeric fabrications.
+Gemma 3 12B beats gated rule baseline on selective Macro-F1 (0.861 vs 0.780).
+C++17 geometry kernel runs 15.81x faster with 0 parity mismatches on test.

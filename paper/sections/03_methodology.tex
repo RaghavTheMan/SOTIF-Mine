@@ -1,0 +1,59 @@
+\section{Methodology}
+\label{sec:methodology}
+
+SOTIF-Mine is structured as an offline, two-stage indexing pipeline coupled to a query-time agentic verification loop and a physically isolated evaluation oracle (Figure~\ref{fig:architecture}). All runtime components interact exclusively with \texttt{data/runtime/} stores and never open \texttt{eval/} paths; this invariant is enforced programmatically by \texttt{assert\_runtime\_path\_allowed()} and static/runtime leakage tests.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig1_architecture.pdf}
+\caption{End-to-end SOTIF-Mine architecture enforcing physical database isolation between runtime stores (DuckDB telemetry and LanceDB SigLIP~2 vectors) and the evaluation oracle (\texttt{eval/sotif\_eval.duckdb}). Stage~1 runs perception and embedding extraction on GPU in separate processes from Stage~2 (CPU SigLIP~2 text encoding plus Ollama VLM inference). Grammar-constrained schemas restrict VLM attributions to physically admissible labels per conflict type.}
+\label{fig:architecture}
+\end{figure*}
+
+\subsection{Zero-Leakage Dual-Database Ingestion and 4D Readiness}
+Raw \texttt{nuScenes v1.0-trainval} archives are ingested by streaming selective extraction of \texttt{samples/CAM\_*}, \texttt{samples/RADAR\_*}, and calibration/pose metadata JSONs, skipping non-keyframe sweeps and LiDAR point clouds to remain within 16\,GB RAM. Two physically separate DuckDB databases \cite{raasveldt2019duckdb} are populated:
+\begin{itemize}
+    \item \textbf{Runtime store (\texttt{sotif\_runtime.duckdb}):} Stores scene tokens, sample timestamps, calibrated sensor extrinsics/intrinsics, ego poses, camera frame paths, radar sweeps, and radar points. Human-authored \texttt{scene.description} strings, weather/time tags, and 3D bounding boxes are strictly excluded. All 18 native nuScenes radar fields (\texttt{x}, \texttt{y}, \texttt{z}, \texttt{dyn\_prop}, \texttt{id}, \texttt{rcs}, \texttt{vx}, \texttt{vy}, \texttt{vx\_comp}, \texttt{vy\_comp}, \texttt{is\_quality\_valid}, \texttt{ambig\_state}, \texttt{x\_rms}, \texttt{y\_rms}, \texttt{invalid\_state}, \texttt{pdh0}, \texttt{vx\_rms}, \texttt{vy\_rms}) are preserved verbatim alongside a nullable \texttt{elevation\_deg} column so 4D imaging radar datasets \cite{palffy2022multiclass,paek2022kradar} map into the same schema.
+    \item \textbf{Isolated evaluation store (\texttt{sotif\_eval.duckdb}):} Stores \texttt{eval\_scenes}, 3D ground-truth annotations (\texttt{gt\_boxes\_3d}), projected 2D GT boxes (\texttt{gt\_boxes\_2d\_proj}), and deterministic oracle conflict labels (\texttt{eval\_conflict\_oracle}).
+\end{itemize}
+
+\subsection{Stage~1 Perception, Deterministic Geometry, and Visual Indexing}
+To respect a 12\,GB VRAM envelope, Stage~1 executes as two sequential GPU processes that release VRAM upon exit:
+\begin{enumerate}
+    \item \textbf{Frozen 2D object detection:} RT-DETRv2 (\texttt{PekingU/rtdetr\_v2\_r50vd}, Apache-2.0) \cite{lv2024rtdetrv2} runs in FP16 over all 41,184 camera keyframes, storing raw detections in \texttt{detector\_boxes\_2d} and mapping COCO categories \cite{lin2014coco} onto six canonical overlapping classes shared with nuScenes: \texttt{pedestrian}, \texttt{bicycle}, \texttt{motorcycle}, \texttt{car}, \texttt{bus}, and \texttt{truck}.
+    \item \textbf{Radar--camera projection and clustering:} For each camera keyframe, all five calibrated radar sweeps in the sample are transformed from radar frame to sensor-time ego frame, projected into camera pixel coordinates $(u, v)$ via pinhole intrinsics, and filtered to valid frustum depth and range $\le 80.0$\,m. In-frustum points are grouped with deterministic DBSCAN clustering in ego-frame position and ego-compensated velocity ($\epsilon_{xy} = 2.0$\,m, $\epsilon_v = 2.0$\,m/s), aggregating cluster point count, valid/invalid point counts, mode \texttt{dyn\_prop}, \texttt{invalid\_state}, and \texttt{ambig\_state}, maximum/mean RCS, range, depth, and compensated speed. Clusters are matched against canonical camera boxes (score $\ge 0.45$, area $\ge 400$\,px$^2$) with a 20\,px pixel-margin threshold, assigning every runtime record one of three observable conflict types: \texttt{UNMATCHED\_RADAR\_IN\_FRUSTUM}, \texttt{UNMATCHED\_CAMERA\_DETECTION}, or \texttt{CROSS\_MODAL\_MATCH}.
+    \item \textbf{C++17 geometry kernel:} Every hot-path numeric routine (radar projection, DBSCAN clustering, cluster-to-box matching, 3D-to-2D GT box projection, and 2D IoU matrix) is implemented twice behind a shared backend interface: a portable NumPy reference (\texttt{NumPyGeometryBackend}) and an optional C++17 \texttt{pybind11} kernel compiled with strict IEEE-754 flags (\texttt{-O3 -Wall -Wextra -Wpedantic}, zero \texttt{-ffast-math}) and verified against NumPy at $\mathrm{atol} = 10^{-6}$ across real nuScenes frames.
+    \item \textbf{SigLIP~2 frame and ROI indexing:} Frozen \texttt{google/siglip2-base-patch16-384} \cite{tschannen2025siglip2} encodes 768-dimensional normalized embeddings into LanceDB (\texttt{sotif\_vectors.lance}) for every camera frame (\texttt{frame\_vectors}) plus capped non-match conflict crops (\texttt{roi\_vectors}), excluding \texttt{CROSS\_MODAL\_MATCH} crops to keep disk and memory footprints bounded.
+\end{enumerate}
+
+\subsection{Physically Isolated Deterministic Oracle}
+In \texttt{eval/sotif\_eval.duckdb}, 3D GT boxes are projected into each camera image (requiring projected area $\ge 200$\,px$^2$) and matched to runtime detections ($\mathrm{IoU} \ge 0.35$) and radar clusters within the evaluation radius ($\le 50.0$\,m). Unmapped nuScenes categories (traffic cones, barriers, debris, bicycle racks, strollers) are excluded from camera-miss labeling and retained as an exclusion mask (\texttt{EXCLUDED\_UNMAPPED\_OBJECT}) so genuine reflections off roadside hardware are never mislabeled as ghost clutter. Each runtime conflict receives one deterministic oracle label:
+\begin{itemize}
+    \item \texttt{CAMERA\_MISS\_RADAR\_CATCH}: An unmatched radar cluster matching a visible canonical GT object missed by the camera detector.
+    \item \texttt{RADAR\_GHOST\_CLUTTER}: An unmatched radar cluster within 50.0\,m with no GT object inside the evaluation radius.
+    \item \texttt{RADAR\_MISS\_CAMERA\_CATCH}: An unmatched canonical camera detection matching a visible canonical GT object with no radar return.
+    \item \texttt{CONSISTENT\_AGREEMENT}: A cross-modal match verified against a visible canonical GT object (or radar present in BEV margin).
+    \item \texttt{EXCLUDED\_UNMAPPED\_OBJECT}: A conflict tied to an unmapped nuScenes category inside the exclusion mask.
+    \item \texttt{AMBIGUOUS\_HEAVY\_OCCLUSION}: A conflict beyond the 50.0\,m evaluation radius or under severe visibility occlusion where attribution is unsafe.
+\end{itemize}
+
+\subsection{Stage~2 Agentic Retrieval, Verification, and Grammar-Constrained Triage}
+Stage~2 runs SigLIP~2 text encoding strictly on CPU (\texttt{stage2\_torch\_cuda\_bytes} $= 0$) so the entire GPU budget serves a single local Ollama VLM instance. Given a natural-language engineering query $q$, SOTIF-Mine executes four steps:
+\begin{enumerate}
+    \item \textbf{Query planner:} The local VLM translates $q$ into a structured JSON query plan containing visual search text, optional SQL telemetry filters (conflict type, class name, range, compensated speed, RCS, ego acceleration, luminance/glare bounds), sort mode, and an out-of-corpus support flag (for example, rejecting 4D elevation or off-domain queries).
+    \item \textbf{Split-scoped Hybrid RRF retrieval:} Frame-level SigLIP~2 search ($w_{\mathrm{frame}} = 1.2$), ROI-level SigLIP~2 search ($w_{\mathrm{roi}} = 0.6$), and DuckDB analytical SQL ($w_{\mathrm{sql}} = 1.0$) are fused strictly within the active split's \texttt{scene\_token} allowlist using weighted Reciprocal Rank Fusion \cite{cormack2009rrf} with $k = 60$:
+    \begin{equation}
+    \label{eq:rrf}
+    \mathrm{RRF}(d) = \sum_{m \in \{\mathrm{frame},\,\mathrm{roi},\,\mathrm{sql}\}} \frac{w_m}{k + \mathrm{rank}_m(d)}.
+    \end{equation}
+    \item \textbf{Deterministic geometric verifier:} For the top-$N$ retrieved conflicts ($N = 3$ for query evaluation), the verifier renders two exact diagnostic images: (i) the full frame overlaid with projected radar clusters (cyan), canonical 2D detections (green), the target ROI/crosshair (red/yellow), and a two-line HUD displaying measured telemetry; and (ii) a $1.4\times$ zoomed crop centered on the target conflict. It simultaneously computes observable frame-quality signals (mean luminance, dark-pixel ratio, glare ratio, Laplacian blur variance, ego speed/acceleration) and deterministic abstention triggers: \texttt{BEYOND\_RELIABLE\_RANGE} (range $> 50.0$\,m on unmatched radar), \texttt{LOW\_VISUAL\_QUALITY} (luma $< 16.0$, dark ratio $> 0.88$ with luma $< 18.0$, glare $> 0.20$, or blur $< 25.0$), and \texttt{LOW\_RADAR\_QUALITY} (zero valid points when luma $< 30.0$ or range $> 40.0$\,m).
+    \item \textbf{Grammar-constrained VLM critic and numeric faithfulness audit:} The VLM receives both rendered images plus verbatim \texttt{VERIFIER\_TELEMETRY}. Output decoding is constrained via Ollama JSON schemas specialized to the observable conflict type \cite{willard2023outlines,geng2023grammar,dong2024xgrammar}:
+    \begin{itemize}
+        \item \texttt{UNMATCHED\_RADAR\_\allowbreak IN\_FRUSTUM} $\rightarrow$ \{\texttt{CAMERA\_MISS\_\allowbreak RADAR\_CATCH}, \texttt{RADAR\_GHOST\_\allowbreak CLUTTER}, \texttt{ABSTAIN\_\allowbreak INSUFFICIENT\_\allowbreak EVIDENCE}\};
+        \item \texttt{UNMATCHED\_CAMERA\_\allowbreak DETECTION} $\rightarrow$ \{\texttt{RADAR\_MISS\_\allowbreak CAMERA\_CATCH}, \texttt{ABSTAIN\_\allowbreak INSUFFICIENT\_\allowbreak EVIDENCE}\};
+        \item \texttt{CROSS\_MODAL\_MATCH} $\rightarrow$ \{\texttt{CONSISTENT\_\allowbreak AGREEMENT}, \texttt{ABSTAIN\_\allowbreak INSUFFICIENT\_\allowbreak EVIDENCE}\}.
+    \end{itemize}
+    This prevents physically impossible cross-type attributions by construction. Post-generation, a deterministic verifier checks every cited numeric field (\texttt{range\_m}, \texttt{speed\_comp\_mps}, \texttt{vx\_comp\_mps}, \texttt{vy\_comp\_mps}, \texttt{max\_rcs\_dbsm}, \texttt{u\_px}, \texttt{v\_px}) against measured telemetry within tolerances ($\pm 0.2$\,m, $\pm 0.2$\,m/s, $\pm 0.5$\,dBsm, $\pm 5.0$\,px) and also audits free-text prose via regex extraction. Finally, abstention triggers override non-abstained predictions when deterministic quality gates fail, visual similarity falls below $0.125$ (on queries without conflict filters), or critic confidence falls below $0.55$.
+\end{enumerate}
+
+To test whether supplying a deterministic radar rule as prior knowledge improves VLM triage, we also evaluate a hybrid variant \textbf{S5} (\texttt{B3-Prior} $\rightarrow$ \texttt{VLM}), which passes the dev-calibrated \texttt{B3} rule label (moving speed $\ge 0.5$\,m/s, high RCS $\ge 10.0$\,dBsm, valid point required for camera miss) inside the critic prompt (\texttt{prompt\_prior} mode) before grammar-constrained generation.

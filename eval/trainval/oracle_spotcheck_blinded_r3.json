@@ -1,0 +1,358 @@
+{
+  "schema_version": "1.0-blinded",
+  "dataset_version": "v1.0-trainval",
+  "reviewer": "human_r2_blinded",
+  "exported_at": "2026-12-20T13:21:58.891Z",
+  "items": [
+    {
+      "spotcheck_id": "sc_38",
+      "conflict_id": "2613ab243a2344e8b0c61f1a204591d9:cf009",
+      "sample_data_token": "2613ab243a2344e8b0c61f1a204591d9",
+      "label": "CONSISTENT_AGREEMENT",
+      "note": ""
+    },
+    {
+      "spotcheck_id": "sc_24",
+      "conflict_id": "e3b43e53cce0495da4564d318145d61d:cf017",
+      "sample_data_token": "e3b43e53cce0495da4564d318145d61d",
+      "label": "RADAR_GHOST_CLUTTER",
+      "note": ""
+    },
+    {
+      "spotcheck_id": "sc_30",
+      "conflict_id": "ed082e8e1ff34e09af1474b12bfac0fd:cf008",
+      "sample_data_token": "ed082e8e1ff34e09af1474b12bfac0fd",
+      "label": "UNCERTAIN",
+      "note": ""
+    },
+    {
+      "spotcheck_id": "sc_25",
+      "conflict_id": "1481867e7ffe4e0b991d25628e6b365e:cf006",
+      "sample_data_token": "1481867e7ffe4e0b991d25628e6b365e",
+      "label": "UNCERTAIN",
+      "note": ""
+    },
+    {
+      "spotcheck_id": "sc_23",
+      "conflict_id": "06c0e81c85f44bb29fed8495fc9229a8:cf016",
+      "sample_data_token": "06c0e81c85f44bb29fed8495fc9229a8",
+      "label": "RADAR_MISS_CAMERA_CATCH",
+      "note": ""
+    },
+    {
+      "spotcheck_id": "sc_14",
+      "conflict_id": "9cdea35ac2a7491fbcc95091fc4e87e6:cf005",
+      "sample_data_token": "9cdea35ac2a7491fbcc95091fc4e87e6",
+      "label": "RADAR_GHOST_CLUTTER",
+      "note": ""
+    },
+    {
+      "spotcheck_id": "sc_17",
+      "conflict_id": "703d05d122a94ccc91a797383b72ca3a:cf011",
+      "sample_data_token": "703d05d122a94ccc91a797383b72ca3a",
+      "label": "RADAR_GHOST_CLUTTER",
+      "note": ""
+    },
+    {
+      "spotcheck_id": "sc_43",
+      "conflict_id": "0c013255673c4682b64e27f486b0febc:cf017",
+      "sample_data_token": "0c013255673c4682b64e27f486b0febc",
+      "label": "CONSISTENT_AGREEMENT",
+      "note": ""
+    },
+    {
+      "spotcheck_id": "sc_31",
+      "conflict_id": "8b055c11c8134594be85fecc0c64163c:cf037",
+      "sample_data_token": "8b055c11c8134594be85fecc0c64163c",
+      "label": "CONSISTENT_AGREEMENT",
+      "note": ""
+    },
+    {
+      "spotcheck_id": "sc_05",
+      "conflict_id": "c7a197bde7d34cfa9e4c12fc0c82eafd:cf049",
+      "sample_data_token": "c7a197bde7d34cfa9e4c12fc0c82eafd",
+      "label": "CAMERA_MISS_RADAR_CATCH",
+      "note": ""
+    },
+    {
+      "spotcheck_id": "sc_28",
+      "conflict_id": "2f06f90bbe9e4adfa6d1ebce9cc94bed:cf027",
+      "sample_data_token": "2f06f90bbe9e4adfa6d1ebce9cc94bed",
+      "label": "RADAR_MISS_CAMERA_CATCH",
+      "note": ""
+    },
+    {
+      "spotcheck_id": "sc_20",
+      "conflict_id": "c336f9c6004041279881fe4d98a69904:cf001",
+      "sample_data_token": "c336f9c6004041279881fe4d98a69904",
+      "label": "RADAR_MISS_CAMERA_CATCH",
+      "note": ""
+    },
+    {
+      "spotcheck_id": "sc_02",
+      "conflict_id": "cabf5c8972ad46418d02c575349c7ede:cf012",
+      "sample_data_token": "cabf5c8972ad46418d02c575349c7ede",
+      "label": "CAMERA_MISS_RADAR_CATCH",
+      "note": ""
+    },
+    {
+      "spotcheck_id": "sc_47",
+      "conflict_id": "a69f5b409ddd47379fadaff03d1c71fd:cf003",
+      "sample_data_token": "a69f5b409ddd47379fadaff03d1c71fd",
+      "label": "RADAR_GHOST_CLUTTER",
+      "note": ""
+    },
+    {
+      "spotcheck_id": "sc_18",
+      "conflict_id": "96dcb0dbc8ad49fcb4d85a576babb4a7:cf003",
+      "sample_data_token": "96dcb0dbc8ad49fcb4d85a576babb4a7",
+      "label": "RADAR_GHOST_CLUTTER",
+      "note": ""
+    },
+    {
+      "spotcheck_id": "sc_03",
+      "conflict_id": "52bd36fd15654246a84d9a021f0abeec:cf006",
+      "sample_data_token": "52bd36fd15654246a84d9a021f0abeec",
+      "label": "RADAR_GHOST_CLUTTER",
+      "note": ""
+    },
+    {
+      "spotcheck_id": "sc_49",
+      "conflict_id": "a9fc38dcc5434f26a19021344e46ec1c:cf000",
+      "sample_data_token": "a9fc38dcc5434f26a19021344e46ec1c",
+      "label": "UNCERTAIN",
+      "note": ""
+    },
+    {
+      "spotcheck_id": "sc_19",
+      "conflict_id": "0dd86dbbd6b2458ca162cc9ade6b16be:cf018",
+      "sample_data_token": "0dd86dbbd6b2458ca162cc9ade6b16be",
+      "label": "RADAR_GHOST_CLUTTER",
+      "note": ""
+    },
+    {
+      "spotcheck_id": "sc_12",
+      "conflict_id": "fe9c5baeabb34ca29610e919a61041c4:cf006",
+      "sample_data_token": "fe9c5baeabb34ca29610e919a61041c4",
+      "label": "RADAR_GHOST_CLUTTER",
+      "note": ""
+    },
+    {
+      "spotcheck_id": "sc_09",
+      "conflict_id": "420609a8c2604256adfc4f407f8f4f40:cf027",
+      "sample_data_token": "420609a8c2604256adfc4f407f8f4f40",
+      "label": "RADAR_GHOST_CLUTTER",
+      "note": ""
+    },
+    {
+      "spotcheck_id": "sc_13",
+      "conflict_id": "4fabec6130a74acf9672137970a714ab:cf037",
+      "sample_data_token": "4fabec6130a74acf9672137970a714ab",
+      "label": "RADAR_GHOST_CLUTTER",
+      "note": ""
+    },
+    {
+      "spotcheck_id": "sc_45",
+      "conflict_id": "0c29943e97ac445c9f720c3074603838:cf030",
+      "sample_data_token": "0c29943e97ac445c9f720c3074603838",
+      "label": "CONSISTENT_AGREEMENT",
+      "note": ""
+    },
+    {
+      "spotcheck_id": "sc_11",
+      "conflict_id": "f5be95788aa7472fa43560c402fc3209:cf003",
+      "sample_data_token": "f5be95788aa7472fa43560c402fc3209",
+      "label": "CAMERA_MISS_RADAR_CATCH",
+      "note": ""
+    },
+    {
+      "spotcheck_id": "sc_26",
+      "conflict_id": "ba0c2aba2b07406385fb8a5a74dd95fd:cf014",
+      "sample_data_token": "ba0c2aba2b07406385fb8a5a74dd95fd",
+      "label": "RADAR_GHOST_CLUTTER",
+      "note": ""
+    },
+    {
+      "spotcheck_id": "sc_35",
+      "conflict_id": "7b0bfce2f6ab42fe8f69e6dde1178792:cf030",
+      "sample_data_token": "7b0bfce2f6ab42fe8f69e6dde1178792",
+      "label": "CONSISTENT_AGREEMENT",
+      "note": ""
+    },
+    {
+      "spotcheck_id": "sc_22",
+      "conflict_id": "3d03beb353a84596a22e30c95604ec54:cf023",
+      "sample_data_token": "3d03beb353a84596a22e30c95604ec54",
+      "label": "RADAR_GHOST_CLUTTER",
+      "note": ""
+    },
+    {
+      "spotcheck_id": "sc_34",
+      "conflict_id": "2c7d3e1069e24821aaf53c0cb88471fd:cf068",
+      "sample_data_token": "2c7d3e1069e24821aaf53c0cb88471fd",
+      "label": "CONSISTENT_AGREEMENT",
+      "note": ""
+    },
+    {
+      "spotcheck_id": "sc_44",
+      "conflict_id": "1dd6ebd97b54459683ccae05e7ffccbc:cf048",
+      "sample_data_token": "1dd6ebd97b54459683ccae05e7ffccbc",
+      "label": "CONSISTENT_AGREEMENT",
+      "note": ""
+    },
+    {
+      "spotcheck_id": "sc_04",
+      "conflict_id": "2157e1fa6f0c4d10a932fae339a81519:cf000",
+      "sample_data_token": "2157e1fa6f0c4d10a932fae339a81519",
+      "label": "CAMERA_MISS_RADAR_CATCH",
+      "note": ""
+    },
+    {
+      "spotcheck_id": "sc_46",
+      "conflict_id": "224feb1307d14073aed73aabe7f6a5ca:cf014",
+      "sample_data_token": "224feb1307d14073aed73aabe7f6a5ca",
+      "label": "RADAR_GHOST_CLUTTER",
+      "note": ""
+    },
+    {
+      "spotcheck_id": "sc_10",
+      "conflict_id": "f6325d689f2a44e2bb714ae2fefd439d:cf031",
+      "sample_data_token": "f6325d689f2a44e2bb714ae2fefd439d",
+      "label": "UNCERTAIN",
+      "note": ""
+    },
+    {
+      "spotcheck_id": "sc_50",
+      "conflict_id": "b291c835fe334505baecbc8018eefeba:cf003",
+      "sample_data_token": "b291c835fe334505baecbc8018eefeba",
+      "label": "RADAR_GHOST_CLUTTER",
+      "note": ""
+    },
+    {
+      "spotcheck_id": "sc_06",
+      "conflict_id": "1202aa101dec4e41b4f030edcf97f05f:cf060",
+      "sample_data_token": "1202aa101dec4e41b4f030edcf97f05f",
+      "label": "CAMERA_MISS_RADAR_CATCH",
+      "note": ""
+    },
+    {
+      "spotcheck_id": "sc_01",
+      "conflict_id": "60550a9a33794aea916be0c0adf492d6:cf017",
+      "sample_data_token": "60550a9a33794aea916be0c0adf492d6",
+      "label": "RADAR_GHOST_CLUTTER",
+      "note": ""
+    },
+    {
+      "spotcheck_id": "sc_16",
+      "conflict_id": "ad5f66824e2e4d87aa999705b3118fa4:cf011",
+      "sample_data_token": "ad5f66824e2e4d87aa999705b3118fa4",
+      "label": "CAMERA_MISS_RADAR_CATCH",
+      "note": ""
+    },
+    {
+      "spotcheck_id": "sc_29",
+      "conflict_id": "fc8e1087082246d48f32628c6dcac959:cf028",
+      "sample_data_token": "fc8e1087082246d48f32628c6dcac959",
+      "label": "RADAR_GHOST_CLUTTER",
+      "note": ""
+    },
+    {
+      "spotcheck_id": "sc_32",
+      "conflict_id": "69feca6f435a45999669f940c19496df:cf008",
+      "sample_data_token": "69feca6f435a45999669f940c19496df",
+      "label": "CONSISTENT_AGREEMENT",
+      "note": ""
+    },
+    {
+      "spotcheck_id": "sc_41",
+      "conflict_id": "148285ec2ce8466c8d0a444704114d78:cf011",
+      "sample_data_token": "148285ec2ce8466c8d0a444704114d78",
+      "label": "CONSISTENT_AGREEMENT",
+      "note": ""
+    },
+    {
+      "spotcheck_id": "sc_37",
+      "conflict_id": "c13f1f6ef0b843f291d6c334978ca84d:cf004",
+      "sample_data_token": "c13f1f6ef0b843f291d6c334978ca84d",
+      "label": "CONSISTENT_AGREEMENT",
+      "note": ""
+    },
+    {
+      "spotcheck_id": "sc_27",
+      "conflict_id": "22a879cfc32b45028798a8f4a344daa3:cf000",
+      "sample_data_token": "22a879cfc32b45028798a8f4a344daa3",
+      "label": "RADAR_GHOST_CLUTTER",
+      "note": ""
+    },
+    {
+      "spotcheck_id": "sc_36",
+      "conflict_id": "6f23342a87d6418996e9b066b9820bcd:cf012",
+      "sample_data_token": "6f23342a87d6418996e9b066b9820bcd",
+      "label": "CONSISTENT_AGREEMENT",
+      "note": ""
+    },
+    {
+      "spotcheck_id": "sc_40",
+      "conflict_id": "4f651e1de280459297df4ccf094c6d55:cf049",
+      "sample_data_token": "4f651e1de280459297df4ccf094c6d55",
+      "label": "CONSISTENT_AGREEMENT",
+      "note": ""
+    },
+    {
+      "spotcheck_id": "sc_39",
+      "conflict_id": "12d8afe540f64efe91ed6e9219e24370:cf027",
+      "sample_data_token": "12d8afe540f64efe91ed6e9219e24370",
+      "label": "CONSISTENT_AGREEMENT",
+      "note": ""
+    },
+    {
+      "spotcheck_id": "sc_15",
+      "conflict_id": "9dd0f7f892994f09a6d5d8308b1ec5c4:cf023",
+      "sample_data_token": "9dd0f7f892994f09a6d5d8308b1ec5c4",
+      "label": "RADAR_GHOST_CLUTTER",
+      "note": ""
+    },
+    {
+      "spotcheck_id": "sc_07",
+      "conflict_id": "7f93e363d23049c3a48ee7c18a4c09dc:cf003",
+      "sample_data_token": "7f93e363d23049c3a48ee7c18a4c09dc",
+      "label": "RADAR_GHOST_CLUTTER",
+      "note": ""
+    },
+    {
+      "spotcheck_id": "sc_42",
+      "conflict_id": "2789531d16054572bd75fcaea51de1d1:cf010",
+      "sample_data_token": "2789531d16054572bd75fcaea51de1d1",
+      "label": "CONSISTENT_AGREEMENT",
+      "note": ""
+    },
+    {
+      "spotcheck_id": "sc_48",
+      "conflict_id": "5ffd0e243ea64f06b0a230204020287a:cf000",
+      "sample_data_token": "5ffd0e243ea64f06b0a230204020287a",
+      "label": "RADAR_GHOST_CLUTTER",
+      "note": ""
+    },
+    {
+      "spotcheck_id": "sc_33",
+      "conflict_id": "5c0e31ea361d4736977d8a492ba24ff8:cf040",
+      "sample_data_token": "5c0e31ea361d4736977d8a492ba24ff8",
+      "label": "CONSISTENT_AGREEMENT",
+      "note": ""
+    },
+    {
+      "spotcheck_id": "sc_21",
+      "conflict_id": "c16256a4cabd4949b471e66e75e7ee4d:cf009",
+      "sample_data_token": "c16256a4cabd4949b471e66e75e7ee4d",
+      "label": "RADAR_GHOST_CLUTTER",
+      "note": ""
+    },
+    {
+      "spotcheck_id": "sc_08",
+      "conflict_id": "a49e6da508674bf9a2754ac8c7983ec8:cf057",
+      "sample_data_token": "a49e6da508674bf9a2754ac8c7983ec8",
+      "label": "CAMERA_MISS_RADAR_CATCH",
+      "note": ""
+    }
+  ]
+}

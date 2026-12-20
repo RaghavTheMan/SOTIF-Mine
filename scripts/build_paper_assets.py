@@ -281,6 +281,7 @@ def load_all() -> dict[str, Any]:
         "roi4": load_json("experiments/roi_upgrade/roi4_second_detector_audit.json"),
         "geom": load_json("experiments/geom_benchmark/results_trainval.json"),
         "spot": load_json("eval/trainval/oracle_spotcheck_audit.json"),
+        "multirater": load_json("eval/trainval/oracle_spotcheck_multirater_audit.json"),
         "splits": load_json("eval/trainval/splits.json"),
     }
 
@@ -1698,10 +1699,11 @@ def build_fig6_cpp_geometry_scaling(data: dict[str, Any]) -> None:
 def build_fig7_validity_audits(data: dict[str, Any]) -> None:
     roi4 = data["roi4"]
     spot = data["spot"]
+    mr = data["multirater"]
 
-    fig = plt.figure(figsize=(COL_DOUBLE_MM * MM_TO_IN, 78.0 * MM_TO_IN))
+    fig = plt.figure(figsize=(COL_DOUBLE_MM * MM_TO_IN, 86.0 * MM_TO_IN))
     gs = GridSpec(
-        1, 2, width_ratios=[1.05, 1.18], wspace=0.42, left=0.075, right=0.97, top=0.80, bottom=0.22
+        1, 2, width_ratios=[1.02, 1.24], wspace=0.44, left=0.075, right=0.97, top=0.81, bottom=0.20
     )
     ax_a = fig.add_subplot(gs[0, 0])
     ax_b = fig.add_subplot(gs[0, 1])
@@ -1787,65 +1789,129 @@ def build_fig7_validity_audits(data: dict[str, Any]) -> None:
     )
     add_panel_label(ax_a, "a", x_offset_pt=-24, y_offset_pt=17)
 
-    # Panel (b): 50-frame human oracle spot-check audit (Wilson 95% CIs)
+    # Panel (b): 50-frame multi-rater human oracle spot-check audit (Wilson 95% CIs)
     pl = spot["per_label"]
+    r2 = mr["blinded_raters"]["R2"]
+    r3 = mr["blinded_raters"]["R3"]
+    cons = mr["blinded_consensus"]
     lbl_rows = [
         (
-            "Overall\n(39/43 dec.)",
+            "R1 Overall\n(39/43 dec.)",
             spot["decided_precision"] * 100,
             [c * 100 for c in spot["decided_wilson_95_ci"]],
             spot["strict_all_frame_rate"] * 100,
+            COL["pos"],
         ),
         (
             "CAMERA_MISS\n(13/13)",
             pl["CAMERA_MISS_RADAR_CATCH"]["decided_precision"] * 100,
             [c * 100 for c in pl["CAMERA_MISS_RADAR_CATCH"]["decided_wilson_95_ci"]],
             pl["CAMERA_MISS_RADAR_CATCH"]["strict_all_frame_rate"] * 100,
+            COL["S4_qwen"],
         ),
         (
             "RADAR_GHOST\n(11/12)",
             pl["RADAR_GHOST_CLUTTER"]["decided_precision"] * 100,
             [c * 100 for c in pl["RADAR_GHOST_CLUTTER"]["decided_wilson_95_ci"]],
             pl["RADAR_GHOST_CLUTTER"]["strict_all_frame_rate"] * 100,
+            COL["S4_qwen"],
         ),
         (
             "RADAR_MISS\n(8/10)",
             pl["RADAR_MISS_CAMERA_CATCH"]["decided_precision"] * 100,
             [c * 100 for c in pl["RADAR_MISS_CAMERA_CATCH"]["decided_wilson_95_ci"]],
             pl["RADAR_MISS_CAMERA_CATCH"]["strict_all_frame_rate"] * 100,
+            COL["S4_qwen"],
         ),
         (
             "CONSISTENT\n(3/4)",
             pl["CONSISTENT_AGREEMENT"]["decided_precision"] * 100,
             [c * 100 for c in pl["CONSISTENT_AGREEMENT"]["decided_wilson_95_ci"]],
             pl["CONSISTENT_AGREEMENT"]["strict_all_frame_rate"] * 100,
+            COL["S4_qwen"],
         ),
         (
             "EXCLUDED\n(4/4)",
             pl["EXCLUDED_UNMAPPED_OBJECT"]["decided_precision"] * 100,
             [c * 100 for c in pl["EXCLUDED_UNMAPPED_OBJECT"]["decided_wilson_95_ci"]],
             pl["EXCLUDED_UNMAPPED_OBJECT"]["strict_all_frame_rate"] * 100,
+            COL["S4_qwen"],
+        ),
+        (
+            f"R2 Blinded\n({r2['correct_vs_oracle']}/{r2['n_decided']} dec.)",
+            r2["decided_precision"] * 100,
+            [c * 100 for c in r2["decided_wilson_95_ci"]],
+            r2["strict_all_frame_rate"] * 100,
+            COL["B3+Gates"],
+        ),
+        (
+            f"R3 Blinded\n({r3['correct_vs_oracle']}/{r3['n_decided']} dec.)",
+            r3["decided_precision"] * 100,
+            [c * 100 for c in r3["decided_wilson_95_ci"]],
+            r3["strict_all_frame_rate"] * 100,
+            COL["B3+Gates"],
+        ),
+        (
+            f"R2=R3 Cons.\n({cons['correct_vs_oracle']}/{cons['n_unanimous_decided']})",
+            cons["precision"] * 100,
+            [c * 100 for c in cons["wilson_95_ci"]],
+            None,
+            COL["B3"],
         ),
     ]
     ys = np.arange(len(lbl_rows))[::-1]
+    ax_b.axhline(2.5, color=COL["border"], lw=0.75, ls=":", zorder=1)
     ax_b.axvline(85.0, color=COL["warn"], lw=0.95, ls="--", label="Pass gate (85%)", zorder=1)
-    for yi, (name, dec_p, ci, strict_p) in zip(ys, lbl_rows, strict=True):
-        col = COL["pos"] if name.startswith("Overall") else COL["S4_qwen"]
-        ax_b.plot(ci, [yi, yi], color=col, lw=1.45, zorder=3)
-        ax_b.plot(dec_p, yi, "o", ms=4.3, color=col, markeredgecolor=COL["ink"], mew=0.45, zorder=4)
-        ax_b.plot(
-            strict_p, yi, "D", ms=3.8, color="white", markeredgecolor=COL["B3"], mew=1.15, zorder=5
-        )
+    for yi, (_name, dec_p, ci, strict_p, col) in zip(ys, lbl_rows, strict=True):
+        ax_b.plot(ci, [yi, yi], color=col, lw=1.35, zorder=3)
+        ax_b.plot(dec_p, yi, "o", ms=3.9, color=col, markeredgecolor=COL["ink"], mew=0.4, zorder=4)
+        if strict_p is not None:
+            ax_b.plot(
+                strict_p,
+                yi,
+                "D",
+                ms=3.3,
+                color="white",
+                markeredgecolor=COL["B3"],
+                mew=1.0,
+                zorder=5,
+            )
+
+    rel_dec = mr["multirater_reliability"]["oracle_plus_blinded_5class_all_decided"]
+    pw_r23 = mr["pairwise_blinded_label_agreement"]["R2_vs_R3"]
+    fk_dec = rel_dec["fleiss_kappa"]
+    al_dec = rel_dec["krippendorff_alpha_nominal"]
+    ax_b.text(
+        24.0,
+        -0.72,
+        f"Oracle-R2-R3: F-$\\kappa$={fk_dec:.3f}, $\\alpha$={al_dec:.3f}\n"
+        f"R2-R3: C-$\\kappa$={pw_r23['six_class_cohens_kappa']:.3f} (n=50)",
+        fontsize=5.2,
+        va="center",
+        ha="left",
+        color=COL["muted"],
+        bbox={
+            "boxstyle": "round,pad=0.22",
+            "facecolor": COL["bg_soft"],
+            "edgecolor": COL["border"],
+            "lw": 0.45,
+        },
+        zorder=6,
+    )
 
     ax_b.set_yticks(ys)
-    ax_b.set_yticklabels([r[0] for r in lbl_rows])
+    ax_b.set_yticklabels([r[0] for r in lbl_rows], fontsize=5.3)
     ax_b.set_xlim(22, 106)
+    ax_b.set_ylim(-1.42, len(lbl_rows) - 0.35)
     ax_b.set_xticks([25, 45, 65, 85, 100])
     ax_b.set_xlabel("Precision / Agreement (%, Wilson 95% CI)")
     ax_b.grid(axis="x", color=COL["grid"], lw=0.45, zorder=0)
     ax_b.set_axisbelow(True)
     h_dec = plt.Line2D(
-        [0], [0], marker="o", color=COL["S4_qwen"], ms=4.2, lw=1.2, label="Decided prec."
+        [0], [0], marker="o", color=COL["S4_qwen"], ms=4.0, lw=1.2, label="R1 decided"
+    )
+    h_bld = plt.Line2D(
+        [0], [0], marker="o", color=COL["B3+Gates"], ms=4.0, lw=1.2, label="Blinded R2/R3"
     )
     h_str = plt.Line2D(
         [0],
@@ -1853,16 +1919,16 @@ def build_fig7_validity_audits(data: dict[str, Any]) -> None:
         marker="D",
         color="white",
         markeredgecolor=COL["B3"],
-        mew=1.1,
+        mew=1.0,
         ls="none",
-        ms=3.8,
+        ms=3.4,
         label="Strict all-frame",
     )
     h_gate = plt.Line2D([0], [0], color=COL["warn"], lw=0.95, ls="--", label="85% gate")
     ax_b.legend(
-        handles=[h_dec, h_str, h_gate],
+        handles=[h_dec, h_bld, h_str, h_gate],
         loc="upper center",
-        bbox_to_anchor=(0.45, 1.19),
+        bbox_to_anchor=(0.45, 1.18),
         ncol=2,
         columnspacing=0.8,
         handletextpad=0.35,
@@ -2344,7 +2410,22 @@ def build_tables(data: dict[str, Any]) -> None:
     )
     write_tex("tab6_second_detector_audit.tex", tab6)
 
-    # Table 7: 50-Frame Human Oracle Spot-Check Audit
+    # Table 7: Multi-Rater 50-Frame Human Oracle Spot-Check Audit
+    mr = data["multirater"]
+    r2 = mr["blinded_raters"]["R2"]
+    r3 = mr["blinded_raters"]["R3"]
+    cons = mr["blinded_consensus"]
+    pw_r23 = mr["pairwise_blinded_label_agreement"]["R2_vs_R3"]
+    pw_v12 = mr["pairwise_verdict_agreement"]["R1_vs_R2"]
+    pw_v13 = mr["pairwise_verdict_agreement"]["R1_vs_R3"]
+    pw_v23 = mr["pairwise_verdict_agreement"]["R2_vs_R3"]
+    rel_o6 = mr["multirater_reliability"]["oracle_plus_blinded_6class"]
+    rel_od = mr["multirater_reliability"]["oracle_plus_blinded_5class_all_decided"]
+    rel_o5m = mr["multirater_reliability"]["oracle_plus_blinded_5class_uncertain_missing"]
+    rel_b6 = mr["multirater_reliability"]["blinded_only_6class"]
+    rel_b5m = mr["multirater_reliability"]["blinded_only_5class_uncertain_missing"]
+    rel_v3 = mr["multirater_reliability"]["r1_plus_blinded_3class_verdict"]
+
     t7_rows = []
     for k, label in [
         ("CAMERA_MISS_RADAR_CATCH", "CAMERA\\_MISS\\_RADAR\\_CATCH"),
@@ -2365,24 +2446,82 @@ def build_tables(data: dict[str, Any]) -> None:
     oci_lo = spot["decided_wilson_95_ci"][0] * 100
     oci_hi = spot["decided_wilson_95_ci"][1] * 100
     t7_rows.append(
-        f"\\textbf{{Overall ({spot['total']} unique scenes)}} & "
+        f"\\textbf{{R1 Unblinded Overall ({spot['total']} scenes)}} & "
         f"\\textbf{{{spot['correct']}/{spot['incorrect']}/{spot['uncertain']}}} & "
         f"\\textbf{{{spot['decided_precision'] * 100:.1f}\\% [{oci_lo:.1f}, {oci_hi:.1f}]}} & "
         f"\\textbf{{{spot['strict_all_frame_rate'] * 100:.1f}\\%}} \\\\"
     )
+    t7_rows.append(r"\midrule")
+    for r_lbl, rb in [
+        (
+            f"R2 Blinded (inadm. {r2['inadmissible_count']}/50)",
+            r2,
+        ),
+        (
+            f"R3 Blinded (inadm. {r3['inadmissible_count']}/50)",
+            r3,
+        ),
+    ]:
+        lo = rb["decided_wilson_95_ci"][0] * 100
+        hi = rb["decided_wilson_95_ci"][1] * 100
+        ciu = f"{rb['correct_vs_oracle']}/{rb['incorrect_vs_oracle']}/{rb['n_uncertain']}"
+        t7_rows.append(
+            f"{r_lbl} & {ciu} & "
+            f"{rb['decided_precision'] * 100:.1f}\\% [{lo:.1f}, {hi:.1f}] & "
+            f"{rb['strict_all_frame_rate'] * 100:.1f}\\% \\\\"
+        )
+    c_lo = cons["wilson_95_ci"][0] * 100
+    c_hi = cons["wilson_95_ci"][1] * 100
+    c_inc = cons["n_unanimous_decided"] - cons["correct_vs_oracle"]
+    t7_rows.append(
+        f"R2=R3 Consensus (dec. $n={cons['n_unanimous_decided']}$) & "
+        f"{cons['correct_vs_oracle']}/{c_inc}/0 & "
+        f"{cons['precision'] * 100:.1f}\\% [{c_lo:.1f}, {c_hi:.1f}] & --- \\\\"
+    )
+    t7_rows.append(r"\midrule")
+    kr2 = r2["cohens_kappa_vs_oracle_decided"]
+    kr3 = r3["cohens_kappa_vs_oracle_decided"]
+    o6_f, o6_a = rel_o6["fleiss_kappa"], rel_o6["krippendorff_alpha_nominal"]
+    od_f, od_a = rel_od["fleiss_kappa"], rel_od["krippendorff_alpha_nominal"]
+    t7_rows.append(
+        "\\multicolumn{4}{p{0.94\\columnwidth}}{\\scriptsize "
+        f"Blinded vs.\\ Oracle Cohen's $\\kappa$: R2 $= {kr2:.4f}$ ($n=50$), "
+        f"R3 $= {kr3:.4f}$ ($n=46$). "
+        f"R2 vs.\\ R3 (6-class, $n=50$): {pw_r23['six_class_percent_agreement'] * 100:.1f}\\%, "
+        f"$\\kappa={pw_r23['six_class_cohens_kappa']:.4f}$; "
+        f"5-class dec.\\ ($n={pw_r23['n_both_decided']}$): "
+        f"{pw_r23['five_class_decided_percent_agreement'] * 100:.1f}\\%, "
+        f"$\\kappa={pw_r23['five_class_decided_cohens_kappa']:.4f}$. "
+        f"Oracle--R2--R3 Fleiss' $\\kappa$ / Krippendorff's $\\alpha$: "
+        f"6-class ($n=50$) ${o6_f:.4f} / {o6_a:.4f}$; "
+        f"dec.\\ ($n={rel_od['n_items']}$) ${od_f:.4f} / {od_a:.4f}$; "
+        f"unc.=missing $\\alpha={rel_o5m['krippendorff_alpha_nominal']:.4f}$. "
+        f"R2--R3 Fleiss' $\\kappa$ / $\\alpha$: "
+        f"${rel_b6['fleiss_kappa']:.4f} / {rel_b6['krippendorff_alpha_nominal']:.4f}$ "
+        f"(unc.=missing $\\alpha={rel_b5m['krippendorff_alpha_nominal']:.4f}$). "
+        f"3-class verdict R1--R2--R3: Fleiss' $\\kappa={rel_v3['fleiss_kappa']:.4f}$, "
+        f"$\\alpha={rel_v3['krippendorff_alpha_nominal']:.4f}$ "
+        f"(R1--R2 $\\kappa={pw_v12['three_class_cohens_kappa']:.4f}$, "
+        f"R1--R3 $\\kappa={pw_v13['three_class_cohens_kappa']:.4f}$, "
+        f"R2--R3 $\\kappa={pw_v23['three_class_cohens_kappa']:.4f}$).}} \\\\"
+    )
     tab7 = (
         "\\begin{table}[t]\n"
         "\\centering\n"
-        "\\caption{Single-annotator 50-frame human oracle spot-check audit across 50 unique "
+        "\\caption{Multi-rater 50-frame human oracle spot-check audit across 50 unique "
         "\\texttt{nuScenes v1.0-trainval} scenes (C/I/U = Correct / Incorrect / Uncertain; "
-        "Wilson 95\\% CIs). All 7 uncertain frames occurred at night "
-        "(5/7 in \\texttt{night\\_rain}).}\n"
+        "Wilson 95\\% CIs). R1 performed unblinded verification with 3D GT overlays "
+        "(all 7 uncertain frames at night, 5/7 in \\texttt{night\\_rain}); R2 and R3 performed "
+        "blinded 6-class annotation with GT and oracle metadata strictly stripped "
+        "(shuffled, seed 2026). At least one blinded rater matched the oracle on "
+        f"{cons['at_least_one_matches_oracle_count']}/50 "
+        f"({cons['at_least_one_matches_oracle_rate'] * 100:.1f}\\%) frames.}}\n"
         "\\label{tab:oracle_spotcheck}\n"
         "\\footnotesize\n"
-        "\\setlength{\\tabcolsep}{4pt}\n"
+        "\\setlength{\\tabcolsep}{3.5pt}\n"
         "\\begin{tabular}{lccc}\n"
         "\\toprule\n"
-        "Oracle Label & C/I/U & Decided Precision [95\\% CI] & Strict Rate \\\\\n"
+        "Audit Row / Oracle Label & C/I/U & Decided Precision [95\\% CI] & Strict Rate \\\\\n"
         "\\midrule\n"
         + "\n".join(t7_rows)
         + "\n\\bottomrule\n"

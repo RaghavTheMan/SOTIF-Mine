@@ -32,6 +32,18 @@ web/dist/
 *.pyd
 cpp/build/
 
+# LaTeX build intermediates (keep compiled .pdf deliverables tracked)
+paper/*.aux
+paper/*.bbl
+paper/*.blg
+paper/*.fdb_latexmk
+paper/*.fls
+paper/*.log
+paper/*.out
+paper/*.spl
+paper/*.toc
+paper/*.synctex.gz
+
 # Environment / secrets
 .env
 .env.*

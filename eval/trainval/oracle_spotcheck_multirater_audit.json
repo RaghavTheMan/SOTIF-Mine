@@ -1,0 +1,579 @@
+{
+  "schema_version": "2.0-multirater",
+  "dataset_version": "v1.0-trainval",
+  "n_total": 50,
+  "protocol_note": "Protocol asymmetry: R1 performed unblinded visual verification with 3D GT overlays and runtime conflict context (correct/incorrect/uncertain); blinded raters (R2, R3) performed 6-class annotation with GT boxes and oracle metadata strictly stripped (shuffle_seed=2026).",
+  "r1_unblinded_summary": {
+    "n_total": 50,
+    "n_decided": 43,
+    "n_uncertain": 7,
+    "correct": 39,
+    "incorrect": 4,
+    "decided_precision": 0.907,
+    "decided_wilson_95_ci": [
+      0.784,
+      0.9632
+    ],
+    "strict_all_frame_rate": 0.78,
+    "strict_wilson_95_ci": [
+      0.6476,
+      0.8725
+    ]
+  },
+  "blinded_raters": {
+    "R2": {
+      "rater": "R2",
+      "source_path": "eval\\trainval\\oracle_spotcheck_blinded_r2.json",
+      "n_total": 50,
+      "n_decided": 50,
+      "n_uncertain": 0,
+      "correct_vs_oracle": 27,
+      "incorrect_vs_oracle": 23,
+      "decided_precision": 0.54,
+      "decided_wilson_95_ci": [
+        0.404,
+        0.6703
+      ],
+      "strict_all_frame_rate": 0.54,
+      "strict_wilson_95_ci": [
+        0.404,
+        0.6703
+      ],
+      "cohens_kappa_vs_oracle_decided": 0.4221,
+      "inadmissible_count": 2,
+      "inadmissible_rate": 0.04,
+      "admissible_rate": 0.96,
+      "inadmissible_items": [
+        {
+          "spotcheck_id": "sc_18",
+          "runtime_conflict_type": "UNMATCHED_RADAR_IN_FRUSTUM",
+          "oracle_label": "RADAR_GHOST_CLUTTER",
+          "predicted_label": "RADAR_MISS_CAMERA_CATCH"
+        },
+        {
+          "spotcheck_id": "sc_42",
+          "runtime_conflict_type": "CROSS_MODAL_MATCH",
+          "oracle_label": "CONSISTENT_AGREEMENT",
+          "predicted_label": "RADAR_GHOST_CLUTTER"
+        }
+      ],
+      "label_distribution": {
+        "CAMERA_MISS_RADAR_CATCH": 7,
+        "CONSISTENT_AGREEMENT": 3,
+        "EXCLUDED_UNMAPPED_OBJECT": 15,
+        "RADAR_GHOST_CLUTTER": 13,
+        "RADAR_MISS_CAMERA_CATCH": 12
+      },
+      "per_label": {
+        "CAMERA_MISS_RADAR_CATCH": {
+          "total": 15,
+          "decided": 15,
+          "uncertain": 0,
+          "correct": 5,
+          "incorrect": 10,
+          "decided_precision": 0.3333,
+          "decided_wilson_95_ci": [
+            0.1518,
+            0.5829
+          ],
+          "strict_all_frame_rate": 0.3333
+        },
+        "CONSISTENT_AGREEMENT": {
+          "total": 5,
+          "decided": 5,
+          "uncertain": 0,
+          "correct": 3,
+          "incorrect": 2,
+          "decided_precision": 0.6,
+          "decided_wilson_95_ci": [
+            0.2307,
+            0.8824
+          ],
+          "strict_all_frame_rate": 0.6
+        },
+        "EXCLUDED_UNMAPPED_OBJECT": {
+          "total": 5,
+          "decided": 5,
+          "uncertain": 0,
+          "correct": 3,
+          "incorrect": 2,
+          "decided_precision": 0.6,
+          "decided_wilson_95_ci": [
+            0.2307,
+            0.8824
+          ],
+          "strict_all_frame_rate": 0.6
+        },
+        "RADAR_GHOST_CLUTTER": {
+          "total": 15,
+          "decided": 15,
+          "uncertain": 0,
+          "correct": 6,
+          "incorrect": 9,
+          "decided_precision": 0.4,
+          "decided_wilson_95_ci": [
+            0.1982,
+            0.6425
+          ],
+          "strict_all_frame_rate": 0.4
+        },
+        "RADAR_MISS_CAMERA_CATCH": {
+          "total": 10,
+          "decided": 10,
+          "uncertain": 0,
+          "correct": 10,
+          "incorrect": 0,
+          "decided_precision": 1.0,
+          "decided_wilson_95_ci": [
+            0.7225,
+            1.0
+          ],
+          "strict_all_frame_rate": 1.0
+        }
+      },
+      "per_condition": {
+        "day_dry": {
+          "total": 11,
+          "decided": 11,
+          "uncertain": 0,
+          "correct": 5,
+          "incorrect": 6
+        },
+        "day_rain": {
+          "total": 13,
+          "decided": 13,
+          "uncertain": 0,
+          "correct": 6,
+          "incorrect": 7
+        },
+        "night_dry": {
+          "total": 13,
+          "decided": 13,
+          "uncertain": 0,
+          "correct": 8,
+          "incorrect": 5
+        },
+        "night_rain": {
+          "total": 13,
+          "decided": 13,
+          "uncertain": 0,
+          "correct": 8,
+          "incorrect": 5
+        }
+      },
+      "confusion_vs_oracle": {
+        "CAMERA_MISS_RADAR_CATCH": {
+          "EXCLUDED_UNMAPPED_OBJECT": 6,
+          "RADAR_GHOST_CLUTTER": 4,
+          "CAMERA_MISS_RADAR_CATCH": 5
+        },
+        "RADAR_GHOST_CLUTTER": {
+          "CAMERA_MISS_RADAR_CATCH": 2,
+          "RADAR_GHOST_CLUTTER": 6,
+          "RADAR_MISS_CAMERA_CATCH": 1,
+          "EXCLUDED_UNMAPPED_OBJECT": 6
+        },
+        "RADAR_MISS_CAMERA_CATCH": {
+          "RADAR_MISS_CAMERA_CATCH": 10
+        },
+        "CONSISTENT_AGREEMENT": {
+          "CONSISTENT_AGREEMENT": 3,
+          "RADAR_GHOST_CLUTTER": 1,
+          "RADAR_MISS_CAMERA_CATCH": 1
+        },
+        "EXCLUDED_UNMAPPED_OBJECT": {
+          "RADAR_GHOST_CLUTTER": 2,
+          "EXCLUDED_UNMAPPED_OBJECT": 3
+        }
+      }
+    },
+    "R3": {
+      "rater": "R3",
+      "source_path": "eval\\trainval\\oracle_spotcheck_blinded_r3.json",
+      "n_total": 50,
+      "n_decided": 46,
+      "n_uncertain": 4,
+      "correct_vs_oracle": 20,
+      "incorrect_vs_oracle": 26,
+      "decided_precision": 0.4348,
+      "decided_wilson_95_ci": [
+        0.3021,
+        0.5775
+      ],
+      "strict_all_frame_rate": 0.4,
+      "strict_wilson_95_ci": [
+        0.2761,
+        0.5382
+      ],
+      "cohens_kappa_vs_oracle_decided": 0.2707,
+      "inadmissible_count": 14,
+      "inadmissible_rate": 0.28,
+      "admissible_rate": 0.72,
+      "inadmissible_items": [
+        {
+          "spotcheck_id": "sc_20",
+          "runtime_conflict_type": "UNMATCHED_RADAR_IN_FRUSTUM",
+          "oracle_label": "RADAR_GHOST_CLUTTER",
+          "predicted_label": "RADAR_MISS_CAMERA_CATCH"
+        },
+        {
+          "spotcheck_id": "sc_23",
+          "runtime_conflict_type": "UNMATCHED_RADAR_IN_FRUSTUM",
+          "oracle_label": "RADAR_GHOST_CLUTTER",
+          "predicted_label": "RADAR_MISS_CAMERA_CATCH"
+        },
+        {
+          "spotcheck_id": "sc_28",
+          "runtime_conflict_type": "UNMATCHED_RADAR_IN_FRUSTUM",
+          "oracle_label": "RADAR_GHOST_CLUTTER",
+          "predicted_label": "RADAR_MISS_CAMERA_CATCH"
+        },
+        {
+          "spotcheck_id": "sc_31",
+          "runtime_conflict_type": "UNMATCHED_CAMERA_DETECTION",
+          "oracle_label": "RADAR_MISS_CAMERA_CATCH",
+          "predicted_label": "CONSISTENT_AGREEMENT"
+        },
+        {
+          "spotcheck_id": "sc_32",
+          "runtime_conflict_type": "UNMATCHED_CAMERA_DETECTION",
+          "oracle_label": "RADAR_MISS_CAMERA_CATCH",
+          "predicted_label": "CONSISTENT_AGREEMENT"
+        },
+        {
+          "spotcheck_id": "sc_33",
+          "runtime_conflict_type": "UNMATCHED_CAMERA_DETECTION",
+          "oracle_label": "RADAR_MISS_CAMERA_CATCH",
+          "predicted_label": "CONSISTENT_AGREEMENT"
+        },
+        {
+          "spotcheck_id": "sc_34",
+          "runtime_conflict_type": "UNMATCHED_CAMERA_DETECTION",
+          "oracle_label": "RADAR_MISS_CAMERA_CATCH",
+          "predicted_label": "CONSISTENT_AGREEMENT"
+        },
+        {
+          "spotcheck_id": "sc_35",
+          "runtime_conflict_type": "UNMATCHED_CAMERA_DETECTION",
+          "oracle_label": "RADAR_MISS_CAMERA_CATCH",
+          "predicted_label": "CONSISTENT_AGREEMENT"
+        },
+        {
+          "spotcheck_id": "sc_36",
+          "runtime_conflict_type": "UNMATCHED_CAMERA_DETECTION",
+          "oracle_label": "RADAR_MISS_CAMERA_CATCH",
+          "predicted_label": "CONSISTENT_AGREEMENT"
+        },
+        {
+          "spotcheck_id": "sc_37",
+          "runtime_conflict_type": "UNMATCHED_CAMERA_DETECTION",
+          "oracle_label": "RADAR_MISS_CAMERA_CATCH",
+          "predicted_label": "CONSISTENT_AGREEMENT"
+        },
+        {
+          "spotcheck_id": "sc_38",
+          "runtime_conflict_type": "UNMATCHED_CAMERA_DETECTION",
+          "oracle_label": "RADAR_MISS_CAMERA_CATCH",
+          "predicted_label": "CONSISTENT_AGREEMENT"
+        },
+        {
+          "spotcheck_id": "sc_39",
+          "runtime_conflict_type": "UNMATCHED_CAMERA_DETECTION",
+          "oracle_label": "RADAR_MISS_CAMERA_CATCH",
+          "predicted_label": "CONSISTENT_AGREEMENT"
+        },
+        {
+          "spotcheck_id": "sc_40",
+          "runtime_conflict_type": "UNMATCHED_CAMERA_DETECTION",
+          "oracle_label": "RADAR_MISS_CAMERA_CATCH",
+          "predicted_label": "CONSISTENT_AGREEMENT"
+        },
+        {
+          "spotcheck_id": "sc_45",
+          "runtime_conflict_type": "UNMATCHED_CAMERA_DETECTION",
+          "oracle_label": "CONSISTENT_AGREEMENT",
+          "predicted_label": "CONSISTENT_AGREEMENT"
+        }
+      ],
+      "label_distribution": {
+        "CAMERA_MISS_RADAR_CATCH": 7,
+        "CONSISTENT_AGREEMENT": 15,
+        "RADAR_GHOST_CLUTTER": 21,
+        "RADAR_MISS_CAMERA_CATCH": 3,
+        "UNCERTAIN": 4
+      },
+      "per_label": {
+        "CAMERA_MISS_RADAR_CATCH": {
+          "total": 15,
+          "decided": 14,
+          "uncertain": 1,
+          "correct": 6,
+          "incorrect": 8,
+          "decided_precision": 0.4286,
+          "decided_wilson_95_ci": [
+            0.2138,
+            0.6741
+          ],
+          "strict_all_frame_rate": 0.4
+        },
+        "CONSISTENT_AGREEMENT": {
+          "total": 5,
+          "decided": 5,
+          "uncertain": 0,
+          "correct": 5,
+          "incorrect": 0,
+          "decided_precision": 1.0,
+          "decided_wilson_95_ci": [
+            0.5655,
+            1.0
+          ],
+          "strict_all_frame_rate": 1.0
+        },
+        "EXCLUDED_UNMAPPED_OBJECT": {
+          "total": 5,
+          "decided": 4,
+          "uncertain": 1,
+          "correct": 0,
+          "incorrect": 4,
+          "decided_precision": 0.0,
+          "decided_wilson_95_ci": [
+            0.0,
+            0.4899
+          ],
+          "strict_all_frame_rate": 0.0
+        },
+        "RADAR_GHOST_CLUTTER": {
+          "total": 15,
+          "decided": 13,
+          "uncertain": 2,
+          "correct": 9,
+          "incorrect": 4,
+          "decided_precision": 0.6923,
+          "decided_wilson_95_ci": [
+            0.4237,
+            0.8732
+          ],
+          "strict_all_frame_rate": 0.6
+        },
+        "RADAR_MISS_CAMERA_CATCH": {
+          "total": 10,
+          "decided": 10,
+          "uncertain": 0,
+          "correct": 0,
+          "incorrect": 10,
+          "decided_precision": 0.0,
+          "decided_wilson_95_ci": [
+            0.0,
+            0.2775
+          ],
+          "strict_all_frame_rate": 0.0
+        }
+      },
+      "per_condition": {
+        "day_dry": {
+          "total": 11,
+          "decided": 11,
+          "uncertain": 0,
+          "correct": 4,
+          "incorrect": 7
+        },
+        "day_rain": {
+          "total": 13,
+          "decided": 13,
+          "uncertain": 0,
+          "correct": 4,
+          "incorrect": 9
+        },
+        "night_dry": {
+          "total": 13,
+          "decided": 11,
+          "uncertain": 2,
+          "correct": 7,
+          "incorrect": 4
+        },
+        "night_rain": {
+          "total": 13,
+          "decided": 11,
+          "uncertain": 2,
+          "correct": 5,
+          "incorrect": 6
+        }
+      },
+      "confusion_vs_oracle": {
+        "CAMERA_MISS_RADAR_CATCH": {
+          "RADAR_GHOST_CLUTTER": 8,
+          "CAMERA_MISS_RADAR_CATCH": 6,
+          "UNCERTAIN": 1
+        },
+        "RADAR_GHOST_CLUTTER": {
+          "CAMERA_MISS_RADAR_CATCH": 1,
+          "RADAR_GHOST_CLUTTER": 9,
+          "RADAR_MISS_CAMERA_CATCH": 3,
+          "UNCERTAIN": 2
+        },
+        "RADAR_MISS_CAMERA_CATCH": {
+          "CONSISTENT_AGREEMENT": 10
+        },
+        "CONSISTENT_AGREEMENT": {
+          "CONSISTENT_AGREEMENT": 5
+        },
+        "EXCLUDED_UNMAPPED_OBJECT": {
+          "RADAR_GHOST_CLUTTER": 4,
+          "UNCERTAIN": 1
+        }
+      }
+    }
+  },
+  "pairwise_verdict_agreement": {
+    "R1_vs_R2": {
+      "n_total": 50,
+      "three_class_percent_agreement": 0.5,
+      "three_class_cohens_kappa": 0.0775,
+      "n_both_decided": 43,
+      "both_decided_percent_agreement": 0.5814,
+      "both_decided_cohens_kappa": 0.0349
+    },
+    "R1_vs_R3": {
+      "n_total": 50,
+      "three_class_percent_agreement": 0.4,
+      "three_class_cohens_kappa": 0.0554,
+      "n_both_decided": 41,
+      "both_decided_percent_agreement": 0.439,
+      "both_decided_cohens_kappa": 0.0208
+    },
+    "R2_vs_R3": {
+      "n_total": 50,
+      "three_class_percent_agreement": 0.44,
+      "three_class_cohens_kappa": -0.0279,
+      "n_both_decided": 46,
+      "both_decided_percent_agreement": 0.4783,
+      "both_decided_cohens_kappa": -0.026
+    }
+  },
+  "pairwise_blinded_label_agreement": {
+    "R2_vs_R3": {
+      "n_total": 50,
+      "six_class_percent_agreement": 0.3,
+      "six_class_cohens_kappa": 0.1655,
+      "n_both_decided": 46,
+      "five_class_decided_percent_agreement": 0.3261,
+      "five_class_decided_cohens_kappa": 0.2002
+    }
+  },
+  "multirater_reliability": {
+    "r1_plus_blinded_3class_verdict": {
+      "raters": [
+        "R1",
+        "R2",
+        "R3"
+      ],
+      "n_items": 50,
+      "fleiss_kappa": -0.0227,
+      "krippendorff_alpha_nominal": -0.0159
+    },
+    "r1_plus_blinded_binary_verdict_uncertain_missing": {
+      "raters": [
+        "R1",
+        "R2",
+        "R3"
+      ],
+      "n_items": 50,
+      "krippendorff_alpha_nominal": -0.0462
+    },
+    "oracle_plus_blinded_6class": {
+      "raters": [
+        "Oracle",
+        "R2",
+        "R3"
+      ],
+      "n_items": 50,
+      "fleiss_kappa": 0.2537,
+      "krippendorff_alpha_nominal": 0.2587
+    },
+    "oracle_plus_blinded_5class_uncertain_missing": {
+      "raters": [
+        "Oracle",
+        "R2",
+        "R3"
+      ],
+      "n_items": 50,
+      "krippendorff_alpha_nominal": 0.2715
+    },
+    "oracle_plus_blinded_5class_all_decided": {
+      "raters": [
+        "Oracle",
+        "R2",
+        "R3"
+      ],
+      "n_items": 46,
+      "fleiss_kappa": 0.2851,
+      "krippendorff_alpha_nominal": 0.2903
+    },
+    "blinded_only_6class": {
+      "raters": [
+        "R2",
+        "R3"
+      ],
+      "n_items": 50,
+      "fleiss_kappa": 0.1092,
+      "krippendorff_alpha_nominal": 0.1181
+    },
+    "blinded_only_5class_uncertain_missing": {
+      "raters": [
+        "R2",
+        "R3"
+      ],
+      "n_items": 50,
+      "krippendorff_alpha_nominal": 0.1399
+    }
+  },
+  "blinded_consensus": {
+    "raters": [
+      "R2",
+      "R3"
+    ],
+    "n_unanimous_decided": 15,
+    "correct_vs_oracle": 11,
+    "precision": 0.7333,
+    "wilson_95_ci": [
+      0.4805,
+      0.891
+    ],
+    "at_least_one_matches_oracle_count": 36,
+    "at_least_one_matches_oracle_rate": 0.72
+  },
+  "r1_incorrect_items_cross_check": [
+    {
+      "spotcheck_id": "sc_25",
+      "oracle_label": "RADAR_GHOST_CLUTTER",
+      "blinded_labels": {
+        "R2": "CAMERA_MISS_RADAR_CATCH",
+        "R3": "UNCERTAIN"
+      }
+    },
+    {
+      "spotcheck_id": "sc_35",
+      "oracle_label": "RADAR_MISS_CAMERA_CATCH",
+      "blinded_labels": {
+        "R2": "RADAR_MISS_CAMERA_CATCH",
+        "R3": "CONSISTENT_AGREEMENT"
+      }
+    },
+    {
+      "spotcheck_id": "sc_37",
+      "oracle_label": "RADAR_MISS_CAMERA_CATCH",
+      "blinded_labels": {
+        "R2": "RADAR_MISS_CAMERA_CATCH",
+        "R3": "CONSISTENT_AGREEMENT"
+      }
+    },
+    {
+      "spotcheck_id": "sc_45",
+      "oracle_label": "CONSISTENT_AGREEMENT",
+      "blinded_labels": {
+        "R2": "RADAR_MISS_CAMERA_CATCH",
+        "R3": "CONSISTENT_AGREEMENT"
+      }
+    }
+  ]
+}
