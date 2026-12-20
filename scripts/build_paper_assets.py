@@ -1959,7 +1959,7 @@ def build_fig7_validity_audits(data: dict[str, Any]) -> None:
 
 
 # ---------------------------------------------------------------------------
-# Figure 8: Qualitative Foxglove-Style Inspector Plates (190 x 226 mm, stacked)
+# Figure 8: Qualitative Foxglove-Style Inspector Plates (190 x 214 mm, stacked)
 # ---------------------------------------------------------------------------
 def build_fig8_inspector_qualitative() -> None:
     p1 = REPO_ROOT / "docs" / "assets" / "inspector_camera_miss.png"
@@ -1967,19 +1967,19 @@ def build_fig8_inspector_qualitative() -> None:
     raw1 = Image.open(p1).convert("RGB")
     raw2 = Image.open(p2).convert("RGB")
 
-    # Crop right-edge browser scrollbar (12 px) and redundant top nav bar on panel (b).
-    img1 = np.asarray(raw1.crop((0, 0, raw1.width - 12, raw1.height)))
+    # Crop right-edge browser scrollbar (12 px) and redundant top nav bar on both panels.
+    img1 = np.asarray(raw1.crop((0, 75, raw1.width - 12, raw1.height)))
     img2 = np.asarray(raw2.crop((0, 92, raw2.width - 12, raw2.height)))
 
-    fig = plt.figure(figsize=(COL_DOUBLE_MM * MM_TO_IN, 226.0 * MM_TO_IN))
+    fig = plt.figure(figsize=(COL_DOUBLE_MM * MM_TO_IN, 214.0 * MM_TO_IN))
     gs = GridSpec(
         2,
         1,
-        height_ratios=[640, 775],
+        height_ratios=[565, 775],
         hspace=0.095,
         left=0.115,
         right=0.885,
-        top=0.968,
+        top=0.966,
         bottom=0.012,
     )
     ax_a = fig.add_subplot(gs[0, 0])

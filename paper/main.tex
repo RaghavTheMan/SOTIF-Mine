@@ -11,6 +11,7 @@
 \usepackage{tabularx}
 \usepackage{xcolor}
 \usepackage{microtype}
+\usepackage{placeins}
 \usepackage{url}
 \usepackage[hidelinks,plainpages=false,pdfpagelabels,hypertexnames=false]{hyperref}
 \pdfstringdefDisableCommands{\def\corref#1{}\def\cnotenum#1{}}
@@ -24,13 +25,13 @@
 
 \title{SOTIF-Mine: Auditable, Zero-Leakage Multimodal Retrieval and Sensor-Conflict Triage for Autonomous Driving Perception}
 
-\author[inst1]{[AUTHOR\_NAME]\corref{cor1}}
-\ead{[EMAIL]}
+\author[inst1]{Raghav Pareek\corref{cor1}}
+\ead{rusherclash99@gmail.com}
 \cortext[cor1]{Corresponding author.}
 
-\affiliation[inst1]{organization={[AFFILIATION]},
-            city={[CITY]},
-            country={[COUNTRY]}}
+\affiliation[inst1]{organization={SRM Institute of Science and Technology},
+            city={Chennai},
+            country={India}}
 
 \begin{abstract}
 Safety of the Intended Functionality (ISO~21448, SOTIF) requires auditing camera--radar disagreements under night, rain, and occlusion without human scene captions or ground-truth leakage. We introduce SOTIF-Mine, a local, zero-leakage multimodal retrieval and conflict-triage system that runs on a single 12\,GB consumer GPU. Runtime DuckDB telemetry (all 18 nuScenes radar fields plus nullable 4D elevation) and LanceDB SigLIP~2 embeddings remain physically isolated from a deterministic 3D-projected oracle across 170 nuScenes v1.0-trainval scenes (41,184 camera keyframes, 1,261,389 projected conflicts). On a frozen, scene-disjoint held-out test split (102 scenes, 80 queries), LLM-planned Hybrid RRF (S4) leads overall Recall@10 (0.5167; $p_{\mathrm{Holm}} \le 0.0290$ vs.\ visual-only, SQL-only, and fixed hybrid baselines), mAP@20 (0.4269), and abstention F1 (0.7200, 95.0\% true-conflict recall). Conflict-type-specialized Pydantic JSON schemas raise physically admissible attributions from 52.0\% (B1) to 100.0\% with zero structured numeric mismatches or fabrications across Qwen2.5-VL-7B and Gemma~3~12B. On a balanced 75-conflict diagnostic, unprimed Gemma~3~12B attains higher point-estimate full (0.6255 vs.\ 0.6066) and selective Macro-F1 (0.8611 at 56.7\% coverage vs.\ 0.7804 at 61.7\%) than the gated rule baseline B3+Gates, with overlapping 95\% CIs; comparing unprimed S4 against rule-primed S5 indicates directional prior anchoring. A strict IEEE-754 C++17 kernel yields a 15.81$\times$ combined pipeline speedup, a 75-frame Faster R-CNN (R50-FPN v2) audit finds 66.7\% shared camera misses, and a 50-frame multi-rater human audit records 90.7\% unblinded oracle precision alongside blinded 6-class annotation difficulty and rubric errors.
@@ -65,6 +66,7 @@ Selective abstention
 \input{sections/03_methodology}
 \input{sections/04_experimental_protocol}
 \input{sections/05_results}
+\FloatBarrier
 \input{sections/06_discussion}
 \input{sections/07_conclusion}
 \input{sections/08_declarations}
